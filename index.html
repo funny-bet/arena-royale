@@ -11,8 +11,23 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>아레나 배틀로얄 · 공정한 내기·추첨 배틀</title>
-  <meta name="description" content="이름만 넣으면 배틀로얄로 승부를 가리는 내기·추첨 게임. 챔피언, 팀전, 순위 지정까지. 모든 참가자가 같은 조건으로 싸웁니다." />
+  <title>아레나 배틀로얄 · 커피 내기·당첨자 뽑기·팀 나누기 무료 게임</title>
+  <meta name="description" content="이름만 넣으면 배틀로얄로 당첨자를 뽑는 무료 내기·추첨 게임. 커피 내기, 점심 내기, 순서 정하기, 팀 나누기까지. 설치·로그인 없이 2~40명이 같은 조건으로 공정하게 대결합니다." />
+  <link rel="canonical" href="https://funny-bet.github.io/arena-royale/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "아레나 배틀로얄",
+    "url": "https://funny-bet.github.io/arena-royale/",
+    "description": "이름만 넣으면 배틀로얄로 당첨자를 뽑는 무료 내기·추첨 게임. 챔피언, 팀전, 순위 지정 방식을 지원합니다.",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko",
+    "image": "https://funny-bet.github.io/arena-royale/og-image.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+  }
+  </script>
   <meta name="theme-color" content="#04060d" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="아레나 배틀로얄" />
@@ -59,7 +74,7 @@
     button { font-family: inherit; cursor: pointer; }
     button:disabled, textarea:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .app-wrap { flex: 1; display: flex; min-height: 0; }
+    .app-wrap { height: calc(100vh - 28px); flex: none; display: flex; min-height: 0; }
 
     /* ---------- 사이드바 ---------- */
     .sidebar {
@@ -509,7 +524,22 @@
       .rb.compact .rb-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
-    .footer-bar { background: #03050b; border-top: 1px solid var(--line); padding: 5px 18px; display: flex; justify-content: space-between; font-size: 0.74rem; color: #56627f; }
+    /* ---------- 소개·FAQ (게임 화면 아래) ---------- */
+    .about { background: var(--panel); border-top: 1px solid var(--line); padding: 40px 24px 44px; }
+    .about-in { max-width: 980px; margin: 0 auto; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+    .about h2 { color: var(--text); font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .about h3 { color: var(--text); font-size: 1rem; font-weight: 900; margin: 26px 0 10px; }
+    .about b { color: var(--text); }
+    .about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .about-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .about-card h4 { color: var(--text); font-size: 0.95rem; margin-bottom: 4px; }
+    .about ol { padding-left: 20px; }
+    .about details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; }
+    .about summary { color: var(--text); font-weight: 800; cursor: pointer; }
+    .about details p { margin-top: 6px; }
+    @media (max-width: 860px) { .about-grid { grid-template-columns: minmax(0, 1fr); } .about { padding: 28px 16px 32px; } }
+
+    .footer-bar { height: 28px; flex: none; align-items: center; background: #03050b; border-top: 1px solid var(--line); padding: 0 18px; display: flex; justify-content: space-between; font-size: 0.74rem; color: #56627f; }
 
     /* ---------- 라이트 테마 (경기장 화면은 네온 가독성을 위해 어두운 톤 유지) ---------- */
     .theme-btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 9px; color: #fde68a; }
@@ -551,7 +581,7 @@
     html[data-theme="light"] .footer-bar { background: #e6ebf3; color: #64748b; }
 
     @media (max-width: 860px) {
-      .app-wrap { flex-direction: column; }
+      .app-wrap { flex-direction: column; height: auto; }
       .stage { order: -1; flex: none; height: 58vh; min-height: 380px; }
       .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--line); overflow: visible; }
       .hud { top: 10px; left: 10px; right: 10px; }
@@ -682,9 +712,36 @@
   </div>
 
   <footer class="footer-bar">
-    <span>아레나 배틀로얄</span>
+    <span>아레나 배틀로얄 v8</span>
     <span>모든 참가자 동일 조건 · 매 판 무작위 배치</span>
   </footer>
+
+  <section class="about" aria-labelledby="aboutTitle">
+    <div class="about-in">
+      <h2 id="aboutTitle">아레나 배틀로얄 — 이름만 넣으면 끝나는 내기·추첨 게임</h2>
+      <p>커피 내기, 점심 내기, 발표 순서 정하기, 청소 당번 뽑기, 경품 추첨, 팀 나누기까지. 참가자 이름을 쉼표로 입력하고 <b>대결 시작</b>을 누르면 캐릭터들이 아레나에서 싸우고, 탈락 순서대로 순위가 정해집니다. 설치나 로그인 없이 무료로 쓸 수 있습니다.</p>
+
+      <h3>당첨 방식 3가지</h3>
+      <div class="about-grid">
+        <div class="about-card"><h4>👑 챔피언</h4>끝까지 살아남은 1명이 챔피언입니다. 한턱 쏘기나 1등 상품을 정할 때 좋습니다.</div>
+        <div class="about-card"><h4>🛡️ 팀전</h4>참가자를 두 팀으로 나눠 싸웁니다. 랜덤으로 나누거나 직접 지정할 수 있고, 인원이 적은 팀은 보정을 받습니다.</div>
+        <div class="about-card"><h4>🎯 순위 지정</h4>원하는 등수를 당첨으로 정합니다. 꼴찌(첫 탈락) 당첨이나 3~4등 두 명 당첨처럼 여러 명도 뽑을 수 있습니다.</div>
+      </div>
+
+      <h3>사용 방법</h3>
+      <ol>
+        <li>참가자 이름을 쉼표로 구분해 입력합니다. 예: 윤재, 석진, 병화, 찬영 (2~40명)</li>
+        <li>당첨 방식과 아레나(맵)를 고릅니다. 맵마다 레이저, 용암 분화, 블랙홀, 포털 같은 장치가 다릅니다.</li>
+        <li>대결 시작을 누르고 결과를 확인합니다. 결과 복사와 게임 링크 복사로 단톡방에 바로 공유할 수 있습니다.</li>
+      </ol>
+
+      <h3>자주 묻는 질문</h3>
+      <details><summary>결과는 공정한가요?</summary><p>모든 참가자가 같은 체력과 공격력으로 시작하고, 시작 위치와 아이템은 매 판 암호학적 난수로 무작위 배치됩니다. 입력한 순서는 결과에 영향을 주지 않습니다.</p></details>
+      <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>윤재*2</b>라고 쓰면 윤재가 2장으로 참가합니다.</p></details>
+      <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>게임 링크 복사 버튼을 누르면 지금 명단과 설정이 담긴 링크가 복사됩니다. 링크를 받은 사람은 같은 명단으로 바로 시작할 수 있습니다.</p></details>
+      <details><summary>휴대폰에서도 되나요?</summary><p>네. 별도 앱 없이 모바일 브라우저에서 그대로 실행됩니다.</p></details>
+    </div>
+  </section>
 
   <script>
     // ================= 설정 =================
