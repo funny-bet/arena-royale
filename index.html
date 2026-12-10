@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>아레나 배틀로얄 내기 게임 (2인 이상 참여)</title>
+  <title>아레나 배틀로얄</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #131c31;
-      --border: #27354f;
+      --bg: #060913;
+      --panel: #0f172a;
+      --panel-sub: #090e1c;
+      --border: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -24,6 +25,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
     .app-wrap {
       flex: 1;
@@ -37,43 +39,62 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       overflow-y: auto;
-    }
-    .header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      z-index: 10;
     }
     .header-row h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--accent);
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    label {
+    label.section-label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mode-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-sub);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active.survivor {
+      border-color: var(--success);
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--success);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.18);
+    }
+    .mode-btn.active.first-out {
+      border-color: var(--danger);
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--danger);
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.18);
     }
     textarea {
       width: 100%;
-      height: 128px;
-      background: #090e1a;
+      height: 118px;
+      background: var(--panel-sub);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 0.9rem;
       line-height: 1.45;
       resize: vertical;
@@ -82,80 +103,88 @@
       outline: none;
       border-color: var(--accent);
     }
-    .mode-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .mode-btn {
-      padding: 9px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #090e1a;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .mode-btn.active.survivor {
-      border-color: var(--success);
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--success);
-    }
-    .mode-btn.active.first-out {
-      border-color: var(--danger);
-      background: rgba(251, 113, 133, 0.14);
-      color: var(--danger);
-    }
     .btn-row {
       display: flex;
       gap: 8px;
     }
     button.btn {
       flex: 1;
-      padding: 11px;
+      padding: 12px;
       border: none;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.92rem;
       cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
     }
-    .btn-start { background: var(--accent); color: #061224; }
-    .btn-shuffle { background: #26344d; color: var(--text); flex: 0.65; }
-    .btn-reset { background: #3b4b6b; color: var(--text); flex: 0.65; }
-    .log-box {
+    button.btn:hover { filter: brightness(1.08); }
+    button.btn:active { transform: scale(0.97); }
+    .btn-start {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3);
+    }
+    .btn-shuffle { background: #1e293b; color: var(--text); flex: 0.6; }
+    .btn-reset { background: #334155; color: var(--text); flex: 0.6; }
+
+    /* 좌측 맵 선택 영역 (기존 전투 로그 대체) */
+    .map-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       flex: 1;
-      min-height: 110px;
-      background: #090e1a;
+    }
+    .map-card {
+      background: var(--panel-sub);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 0.78rem;
-      overflow-y: auto;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
     }
-    .log-box h2 {
-      font-size: 0.75rem;
+    .map-card:hover { border-color: #475569; }
+    .map-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+    }
+    .map-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .map-card.active .map-card-top { color: var(--accent); }
+    .map-badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
-      margin-bottom: 6px;
     }
-    .log-item {
-      padding: 4px 0;
-      border-bottom: 1px dashed #1a253a;
-      color: #cbd5e1;
+    .map-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.35;
     }
+
     .stage {
       flex: 1;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at center, #162238 0%, #060913 100%);
+      background: radial-gradient(circle at center, #111b33 0%, #04070f 100%);
       overflow: hidden;
     }
     canvas {
       display: block;
-      max-width: 100%;
-      max-height: 100%;
+      width: 100%;
+      height: 100%;
     }
     .hud {
       position: absolute;
@@ -165,13 +194,19 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
     }
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .hud-pill {
-      background: rgba(11, 17, 32, 0.82);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
+      background: rgba(9, 14, 28, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.8rem;
       color: var(--muted);
@@ -180,31 +215,39 @@
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(6, 9, 19, 0.8);
+      background: rgba(4, 7, 15, 0.82);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 20;
     }
     .modal-card {
-      background: var(--panel);
+      background: linear-gradient(180deg, #16213e 0%, #0f172a 100%);
       border: 2px solid var(--gold);
-      border-radius: 16px;
-      padding: 26px 30px;
+      border-radius: 18px;
+      padding: 28px 32px;
       width: 90%;
-      max-width: 380px;
+      max-width: 400px;
       text-align: center;
+      box-shadow: 0 0 40px rgba(250, 204, 21, 0.28);
+      animation: popIn 0.25s ease-out;
     }
-    .modal-sub { font-size: 0.88rem; color: var(--muted); }
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-sub { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
     .modal-winner {
-      font-size: 2rem;
+      font-size: 2.2rem;
       font-weight: 900;
       color: var(--gold);
-      margin: 12px 0 20px;
+      text-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+      margin: 12px 0 22px;
       word-break: keep-all;
     }
     .footer-bar {
-      background: #090e1a;
+      background: #070b16;
       border-top: 1px solid var(--border);
       padding: 10px 18px;
       display: flex;
@@ -221,16 +264,16 @@
       font-weight: 700;
       border: 1px solid rgba(253, 224, 71, 0.35);
       background: rgba(253, 224, 71, 0.08);
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
+      transition: background 0.15s;
     }
-    .coffee-link:hover {
-      background: rgba(253, 224, 71, 0.16);
-    }
+    .coffee-link:hover { background: rgba(253, 224, 71, 0.18); }
+
     @media (max-width: 820px) {
       .app-wrap { flex-direction: column; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-      .stage { min-height: 460px; }
+      .stage { min-height: 480px; height: 62vh; }
     }
   </style>
 </head>
@@ -239,11 +282,10 @@
     <aside class="sidebar">
       <div class="header-row">
         <h1>⚔️ 아레나 배틀로얄</h1>
-        <span class="tag">2인 이상 참여</span>
       </div>
 
       <div>
-        <label>당첨 조건</label>
+        <label class="section-label">당첨 조건</label>
         <div class="mode-grid">
           <button type="button" id="modeSurvivor" class="mode-btn active survivor" onclick="setWinMode('survivor')">🏆 최후 생존자 당첨</button>
           <button type="button" id="modeFirstOut" class="mode-btn first-out" onclick="setWinMode('firstOut')">💀 첫 탈락자 당첨</button>
@@ -251,28 +293,61 @@
       </div>
 
       <div>
-        <label for="participantsInput">참가자 입력 (2명 이상, 줄바꿈/쉼표 구분, 이름*수량 가능)</label>
+        <label class="section-label" for="participantsInput">참가자 명단 (줄바꿈/쉼표 구분, 이름*수량 가능)</label>
         <textarea id="participantsInput">지훈
-서연</textarea>
+서연
+민재
+하은
+도윤
+수빈</textarea>
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-start" onclick="startMatch()">대결 시작</button>
+        <button type="button" class="btn btn-start" onclick="startMatch()">⚡ 대결 시작</button>
         <button type="button" class="btn btn-shuffle" onclick="shuffleInput()">섞기</button>
         <button type="button" class="btn btn-reset" onclick="resetMatch()">초기화</button>
       </div>
 
-      <div class="log-box">
-        <h2>실시간 전투 로그</h2>
-        <div id="battleLog"></div>
+      <div class="map-selector">
+        <label class="section-label">아레나 맵 선택</label>
+
+        <button type="button" class="map-card active" data-map="neon" onclick="selectMap('neon', this)">
+          <div class="map-card-top">
+            <span>🌌 네온 콜로세움</span>
+            <span class="map-badge">표준 밸런스</span>
+          </div>
+          <div class="map-desc">전기 자기장이 조여오며 필드 아이템(광폭화·보호막·폭탄)이 등장하는 기본 경기장</div>
+        </button>
+
+        <button type="button" class="map-card" data-map="lava" onclick="selectMap('lava', this)">
+          <div class="map-card-top">
+            <span>🌋 용암 분화구</span>
+            <span class="map-badge">초고속·고화력</span>
+          </div>
+          <div class="map-desc">외곽 용암이 빠르게 차오르고 중앙 고반발 범퍼가 난전을 유도하는 화끈한 맵</div>
+        </button>
+
+        <button type="button" class="map-card" data-map="ice" onclick="selectMap('ice', this)">
+          <div class="map-card-top">
+            <span>❄️ 사이버 빙판</span>
+            <span class="map-badge">미끄럼·장외 역전</span>
+          </div>
+          <div class="map-desc">마찰력이 낮아 한 번 부딪히면 끝까지 미끄러지며 장외 아웃이 속출하는 맵</div>
+        </button>
       </div>
     </aside>
 
     <main class="stage" id="stageArea">
       <div class="hud">
-        <div class="hud-pill">생존: <b id="hudAlive">0</b> / <b id="hudTotal">0</b></div>
-        <div class="hud-pill">안전구역 축소: <b id="hudZone">100%</b></div>
+        <div class="hud-group">
+          <div class="hud-pill">맵: <b id="hudMapName">네온 콜로세움</b></div>
+          <div class="hud-pill">생존: <b id="hudAlive">0</b> / <b id="hudTotal">0</b></div>
+        </div>
+        <div class="hud-group">
+          <div class="hud-pill">안전구역: <b id="hudZone">100%</b></div>
+        </div>
       </div>
+
       <canvas id="arenaCanvas"></canvas>
 
       <div class="modal-backdrop" id="resultModal">
@@ -286,7 +361,7 @@
   </div>
 
   <footer class="footer-bar">
-    <span>내기·추첨용 시뮬레이션 도구 · 2인 이상 자유 참가</span>
+    <span>내기·추첨 시뮬레이션 아레나</span>
     <a id="coffeeLink" class="coffee-link" href="https://example.com/coffee" target="_blank" rel="noopener noreferrer">☕ 개발자에게 커피 한 잔 선물하기</a>
   </footer>
 
@@ -295,36 +370,114 @@
     const COFFEE_URL = 'https://example.com/coffee';
     document.getElementById('coffeeLink').href = COFFEE_URL;
 
-    const WEAPON_TYPES = [
-      { name: '검', color: '#38bdf8', knockback: 5.2, cooldown: 950 },
-      { name: '망치', color: '#fbbf24', knockback: 7.4, cooldown: 1350 },
-      { name: '방패', color: '#34d399', knockback: 4.0, cooldown: 1100 },
-      { name: '부스터', color: '#c084fc', knockback: 4.6, cooldown: 850 }
+    const MAP_CONFIGS = {
+      neon: {
+        name: '네온 콜로세움',
+        ringColor: '#38bdf8',
+        bgGlow: 'rgba(56, 189, 248, 0.14)',
+        dangerGlow: 'rgba(244, 63, 94, 0.18)',
+        friction: 0.968,
+        shrinkSpeed: 0.011,
+        centerBumper: false
+      },
+      lava: {
+        name: '용암 분화구',
+        ringColor: '#fb923c',
+        bgGlow: 'rgba(251, 146, 60, 0.16)',
+        dangerGlow: 'rgba(239, 68, 68, 0.28)',
+        friction: 0.972,
+        shrinkSpeed: 0.015,
+        centerBumper: true
+      },
+      ice: {
+        name: '사이버 빙판',
+        ringColor: '#22d3ee',
+        bgGlow: 'rgba(34, 211, 238, 0.18)',
+        dangerGlow: 'rgba(99, 102, 241, 0.2)',
+        friction: 0.991,
+        shrinkSpeed: 0.010,
+        centerBumper: false
+      }
+    };
+
+    const WEAPONS = [
+      { name: '광선검', icon: '⚔️', color: '#38bdf8', knockback: 6.8, dmg: 18, cd: 820 },
+      { name: '중력망치', icon: '🔨', color: '#facc15', knockback: 9.8, dmg: 26, cd: 1250 },
+      { name: '충격방패', icon: '🛡️', color: '#34d399', knockback: 5.5, dmg: 15, cd: 950 },
+      { name: '플라즈마', icon: '⚡', color: '#e879f9', knockback: 6.2, dmg: 20, cd: 760 }
+    ];
+
+    const ITEM_TYPES = [
+      { type: 'rage', label: '⚡광폭화', color: '#facc15' },
+      { type: 'shield', label: '🛡️보호막', color: '#34d399' },
+      { type: 'bomb', label: '💣충격파', color: '#fb7185' }
     ];
 
     const canvas = document.getElementById('arenaCanvas');
     const ctx = canvas.getContext('2d');
     const stageArea = document.getElementById('stageArea');
 
+    let currentMapKey = 'neon';
+    let winMode = 'survivor';
     let fighters = [];
     let particles = [];
+    let shockwaves = [];
+    let floatingTexts = [];
+    let fieldItems = [];
     let eliminatedOrder = [];
-    let winMode = 'survivor';
     let running = false;
     let matchStartTime = 0;
-    let arenaRadius = 260;
+    let lastItemSpawn = 0;
     let baseRadius = 260;
+    let arenaRadius = 260;
+    let shakePower = 0;
+    let slowMoScale = 1.0;
+
+    // 효과음 신디사이저
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function playTone(freq, type = 'triangle', dur = 0.07, vol = 0.08) {
+      if (!AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(60, freq * 0.55), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function playFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 'sine', 0.28, 0.1), idx * 95);
+      });
+    }
 
     function resizeArena() {
-      const w = stageArea.clientWidth || 600;
-      const h = stageArea.clientHeight || 540;
+      const w = stageArea.clientWidth || 640;
+      const h = stageArea.clientHeight || 560;
       canvas.width = w;
       canvas.height = h;
-      baseRadius = Math.max(130, Math.min(w, h) * 0.4);
+      baseRadius = Math.max(140, Math.min(w, h) * 0.42);
       if (!running) arenaRadius = baseRadius;
     }
     window.addEventListener('resize', resizeArena);
     resizeArena();
+
+    function selectMap(key, el) {
+      currentMapKey = key;
+      document.querySelectorAll('.map-card').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.getElementById('hudMapName').textContent = MAP_CONFIGS[key].name;
+      if (!running) resetMatch();
+    }
 
     function setWinMode(mode) {
       winMode = mode;
@@ -358,22 +511,23 @@
       document.getElementById('participantsInput').value = list.join('\n');
     }
 
-    function addLog(text) {
-      const box = document.getElementById('battleLog');
-      const div = document.createElement('div');
-      div.className = 'log-item';
-      div.textContent = text;
-      box.prepend(div);
+    function addShockwave(x, y, color, maxR = 70) {
+      shockwaves.push({ x, y, r: 8, maxR, color, alpha: 0.9 });
     }
 
-    function spawnSparks(x, y, color, count = 8) {
+    function addFloatingText(x, y, text, color = '#ffffff') {
+      floatingTexts.push({ x, y, text, color, life: 36 });
+    }
+
+    function spawnSparks(x, y, color, count = 12) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 1.5 + Math.random() * 4;
+        const spd = 2 + Math.random() * 5.5;
         particles.push({
           x, y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
+          size: 2 + Math.random() * 2.5,
           life: 24 + Math.random() * 14,
           color
         });
@@ -388,52 +542,64 @@
         return;
       }
 
-      document.getElementById('battleLog').innerHTML = '';
       document.getElementById('resultModal').style.display = 'none';
-
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
       arenaRadius = baseRadius;
-      const spawnRing = Math.min(arenaRadius * 0.52, 130);
-      const radiusScale = names.length <= 4 ? 1.18 : names.length <= 12 ? 1.0 : 0.85;
+
+      const spawnR = Math.min(arenaRadius * 0.56, 155);
+      const scale = names.length <= 4 ? 1.15 : names.length <= 12 ? 1.0 : 0.86;
 
       fighters = names.map((name, idx) => {
-        const weapon = WEAPON_TYPES[idx % WEAPON_TYPES.length];
-        const angle = (Math.PI * 2 * idx) / names.length + (Math.random() * 0.35 - 0.175);
-        const r = names.length === 2 ? spawnRing * 0.75 : spawnRing * (0.55 + Math.random() * 0.45);
+        const weapon = WEAPONS[idx % WEAPONS.length];
+        const angle = (Math.PI * 2 * idx) / names.length + (Math.random() * 0.3 - 0.15);
+        const r = names.length === 2 ? spawnR * 0.78 : spawnR * (0.55 + Math.random() * 0.45);
         return {
           id: idx + 1,
           name,
           weapon,
           x: cx + Math.cos(angle) * r,
           y: cy + Math.sin(angle) * r,
-          vx: (Math.random() - 0.5) * 3,
-          vy: (Math.random() - 0.5) * 3,
-          radius: 17 * radiusScale,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4,
+          radius: 18 * scale,
           hp: 100,
           maxHp: 100,
           alive: true,
-          lastHitAt: 0
+          lastHitAt: 0,
+          rageUntil: 0,
+          shieldUntil: 0,
+          trail: []
         };
       });
 
       particles = [];
+      shockwaves = [];
+      floatingTexts = [];
+      fieldItems = [];
       eliminatedOrder = [];
+      shakePower = 0;
+      slowMoScale = 1.0;
       matchStartTime = performance.now();
+      lastItemSpawn = matchStartTime;
       running = true;
 
       document.getElementById('hudTotal').textContent = fighters.length;
       document.getElementById('hudAlive').textContent = fighters.length;
-      addLog(`⚔️ ${fighters.length}명 대결 시작! (${winMode === 'survivor' ? '최후 생존자 당첨' : '첫 탈락자 당첨'})`);
+      playTone(440, 'sine', 0.14, 0.08);
     }
 
     function resetMatch() {
       running = false;
       fighters = [];
       particles = [];
+      shockwaves = [];
+      floatingTexts = [];
+      fieldItems = [];
       eliminatedOrder = [];
       arenaRadius = baseRadius;
-      document.getElementById('battleLog').innerHTML = '';
+      shakePower = 0;
+      slowMoScale = 1.0;
       document.getElementById('resultModal').style.display = 'none';
       document.getElementById('hudAlive').textContent = '0';
       document.getElementById('hudTotal').textContent = '0';
@@ -446,87 +612,183 @@
 
     function finishMatch(winnerName) {
       running = false;
+      playFanfare();
       document.getElementById('resultSub').textContent =
-        winMode === 'survivor' ? '🏆 최후까지 살아남은 당첨자' : '💀 가장 먼저 탈락한 당첨자';
+        winMode === 'survivor' ? '🏆 최후까지 살아남은 최종 당첨자' : '💀 가장 먼저 탈락한 당첨자';
       document.getElementById('resultWinner').textContent = winnerName;
       document.getElementById('resultModal').style.display = 'flex';
     }
 
-    function eliminateFighter(f, reason) {
+    function eliminateFighter(f) {
       if (!f.alive) return;
       f.alive = false;
       eliminatedOrder.push(f);
-      spawnSparks(f.x, f.y, f.weapon.color, 16);
-      addLog(`❌ ${f.name} 탈락 (${reason})`);
+      shakePower = 11;
+      spawnSparks(f.x, f.y, f.weapon.color, 26);
+      addShockwave(f.x, f.y, '#fb7185', 95);
+      addFloatingText(f.x, f.y - 12, 'OUT!', '#fb7185');
+      playTone(170, 'sawtooth', 0.22, 0.11);
 
       const aliveList = fighters.filter(item => item.alive);
       document.getElementById('hudAlive').textContent = aliveList.length;
 
       if (winMode === 'firstOut' && eliminatedOrder.length === 1) {
-        finishMatch(eliminatedOrder[0].name);
+        slowMoScale = 0.25;
+        setTimeout(() => finishMatch(eliminatedOrder[0].name), 420);
         return;
       }
       if (winMode === 'survivor' && aliveList.length <= 1) {
+        slowMoScale = 0.25;
         const lastOne = aliveList[0] || eliminatedOrder[eliminatedOrder.length - 1];
-        finishMatch(lastOne ? lastOne.name : '-');
+        setTimeout(() => finishMatch(lastOne ? lastOne.name : '-'), 450);
       }
+    }
+
+    function spawnFieldItem(cx, cy) {
+      if (fieldItems.length >= 3 || arenaRadius < 95) return;
+      const spec = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
+      const ang = Math.random() * Math.PI * 2;
+      const dist = (0.2 + Math.random() * 0.55) * arenaRadius;
+      fieldItems.push({
+        ...spec,
+        x: cx + Math.cos(ang) * dist,
+        y: cy + Math.sin(ang) * dist,
+        r: 14,
+        born: performance.now()
+      });
     }
 
     function updateSimulation(now) {
       if (!running) return;
 
+      const mapCfg = MAP_CONFIGS[currentMapKey];
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
       const elapsedSec = (now - matchStartTime) / 1000;
 
-      // 2인 대결은 템포를 빠르게, 다수는 점진적으로 안전구역 축소
-      const shrinkRate = fighters.length <= 2 ? 0.014 : 0.008;
-      const ratio = Math.max(0.28, 1 - elapsedSec * shrinkRate);
+      // 안전구역 점진 축소
+      const speedFactor = fighters.length <= 2 ? 1.35 : 1.0;
+      const ratio = Math.max(0.26, 1 - elapsedSec * mapCfg.shrinkSpeed * speedFactor);
       arenaRadius = baseRadius * ratio;
       document.getElementById('hudZone').textContent = `${Math.round(ratio * 100)}%`;
+
+      // 필드 아이템 주기적 생성
+      if (now - lastItemSpawn > 3200) {
+        lastItemSpawn = now;
+        spawnFieldItem(cx, cy);
+      }
 
       const alive = fighters.filter(f => f.alive);
 
       alive.forEach(f => {
-        // 가장 가까운 상대 추적 + 미세 랜덤 회피
-        let nearest = null;
+        // 잔상 저장
+        f.trail.push({ x: f.x, y: f.y });
+        if (f.trail.length > 8) f.trail.shift();
+
+        // 가까운 상대 or 아이템 추적
+        let targetX = cx;
+        let targetY = cy;
         let minDist = Infinity;
+
         alive.forEach(other => {
           if (other.id === f.id) return;
           const d = Math.hypot(other.x - f.x, other.y - f.y);
           if (d < minDist) {
             minDist = d;
-            nearest = other;
+            targetX = other.x;
+            targetY = other.y;
           }
         });
 
-        if (nearest) {
-          const ang = Math.atan2(nearest.y - f.y, nearest.x - f.x) + (Math.random() - 0.5) * 0.45;
-          const accel = f.weapon.name === '부스터' ? 0.24 : 0.19;
-          f.vx += Math.cos(ang) * accel;
-          f.vy += Math.sin(ang) * accel;
+        fieldItems.forEach(it => {
+          const d = Math.hypot(it.x - f.x, it.y - f.y);
+          if (d < minDist * 0.72) {
+            minDist = d;
+            targetX = it.x;
+            targetY = it.y;
+          }
+        });
+
+        const isRaged = now < f.rageUntil;
+        const ang = Math.atan2(targetY - f.y, targetX - f.x) + (Math.random() - 0.5) * 0.42;
+        const accel = (f.weapon.name === '플라즈마' ? 0.28 : 0.22) * (isRaged ? 1.35 : 1.0) * slowMoScale;
+        f.vx += Math.cos(ang) * accel;
+        f.vy += Math.sin(ang) * accel;
+
+        // 용암 분화구 중앙 고반발 범퍼
+        if (mapCfg.centerBumper) {
+          const cdx = f.x - cx;
+          const cdy = f.y - cy;
+          const cdist = Math.hypot(cdx, cdy);
+          const bumperR = 30;
+          if (cdist < bumperR + f.radius && cdist > 0) {
+            const nx = cdx / cdist;
+            const ny = cdy / cdist;
+            f.x = cx + nx * (bumperR + f.radius + 2);
+            f.y = cy + ny * (bumperR + f.radius + 2);
+            f.vx = nx * 8.5;
+            f.vy = ny * 8.5;
+            addShockwave(cx, cy, '#fb923c', 65);
+            playTone(620, 'triangle', 0.06, 0.07);
+          }
         }
 
-        // 안전구역 밖으로 밀려나면 중앙 복귀 힘과 장외 데미지
+        // 안전구역 이탈 시 장외 데미지 및 복귀 반발
         const dx = f.x - cx;
         const dy = f.y - cy;
         const distFromCenter = Math.hypot(dx, dy);
         if (distFromCenter + f.radius > arenaRadius) {
-          f.vx -= (dx / (distFromCenter || 1)) * 0.42;
-          f.vy -= (dy / (distFromCenter || 1)) * 0.42;
-          f.hp -= 0.45;
-          if (f.hp <= 0) {
-            eliminateFighter(f, '장외 이탈');
+          f.vx -= (dx / (distFromCenter || 1)) * 0.48 * slowMoScale;
+          f.vy -= (dy / (distFromCenter || 1)) * 0.48 * slowMoScale;
+          if (now >= f.shieldUntil) {
+            f.hp -= (currentMapKey === 'lava' ? 0.75 : 0.52) * slowMoScale;
+            if (Math.random() < 0.25) spawnSparks(f.x, f.y, '#fb7185', 2);
+            if (f.hp <= 0) eliminateFighter(f);
           }
         }
 
-        f.vx *= 0.965;
-        f.vy *= 0.965;
-        f.x += f.vx;
-        f.y += f.vy;
+        f.vx *= mapCfg.friction;
+        f.vy *= mapCfg.friction;
+        f.x += f.vx * slowMoScale;
+        f.y += f.vy * slowMoScale;
+
+        // 아이템 획득 판정
+        for (let idx = fieldItems.length - 1; idx >= 0; idx--) {
+          const it = fieldItems[idx];
+          if (Math.hypot(f.x - it.x, f.y - it.y) < f.radius + it.r) {
+            fieldItems.splice(idx, 1);
+            addShockwave(it.x, it.y, it.color, 65);
+            playTone(880, 'sine', 0.1, 0.08);
+            if (it.type === 'rage') {
+              f.rageUntil = now + 4500;
+              addFloatingText(f.x, f.y - 24, '⚡광폭화!', '#facc15');
+            } else if (it.type === 'shield') {
+              f.shieldUntil = now + 4500;
+              f.hp = Math.min(f.maxHp, f.hp + 20);
+              addFloatingText(f.x, f.y - 24, '🛡️보호막 +20', '#34d399');
+            } else if (it.type === 'bomb') {
+              shakePower = 8;
+              addFloatingText(f.x, f.y - 24, '💣충격파!', '#fb7185');
+              alive.forEach(other => {
+                if (other.id === f.id) return;
+                const bdx = other.x - f.x;
+                const bdy = other.y - f.y;
+                const bd = Math.hypot(bdx, bdy);
+                if (bd < 150 && bd > 0) {
+                  other.vx += (bdx / bd) * 11;
+                  other.vy += (bdy / bd) * 11;
+                  if (now >= other.shieldUntil) {
+                    other.hp -= 16;
+                    if (other.hp <= 0) eliminateFighter(other);
+                  }
+                }
+              });
+            }
+          }
+        }
       });
 
-      // 충돌 및 넉백 판정
+      // 참가자 간 충돌 및 무기 타격
       for (let i = 0; i < alive.length; i++) {
         for (let j = i + 1; j < alive.length; j++) {
           const a = alive[i];
@@ -542,47 +804,173 @@
             const nx = dx / dist;
             const ny = dy / dist;
             const overlap = minSep - dist;
-
             a.x -= nx * overlap * 0.5;
             a.y -= ny * overlap * 0.5;
             b.x += nx * overlap * 0.5;
             b.y += ny * overlap * 0.5;
 
-            if (now - a.lastHitAt > a.weapon.cooldown) {
+            const hitX = (a.x + b.x) / 2;
+            const hitY = (a.y + b.y) / 2;
+
+            if (now - a.lastHitAt > a.weapon.cd) {
               a.lastHitAt = now;
-              b.vx += nx * a.weapon.knockback;
-              b.vy += ny * a.weapon.knockback;
-              b.hp -= a.weapon.name === '망치' ? 22 : 16;
-              spawnSparks((a.x + b.x) / 2, (a.y + b.y) / 2, a.weapon.color, 7);
-              if (b.hp <= 0) eliminateFighter(b, `${a.name}의 ${a.weapon.name} 공격`);
+              const rageMult = now < a.rageUntil ? 1.45 : 1.0;
+              const isCrit = Math.random() < 0.24;
+              const critMult = isCrit ? 1.45 : 1.0;
+              b.vx += nx * a.weapon.knockback * rageMult;
+              b.vy += ny * a.weapon.knockback * rageMult;
+
+              if (now >= b.shieldUntil) {
+                const dmg = Math.round(a.weapon.dmg * rageMult * critMult);
+                b.hp -= dmg;
+                addFloatingText(b.x, b.y - 20, isCrit ? `-${dmg} CRIT!` : `-${dmg}`, isCrit ? '#facc15' : '#ffffff');
+              } else {
+                addFloatingText(b.x, b.y - 20, 'BLOCK!', '#34d399');
+              }
+
+              shakePower = Math.max(shakePower, isCrit ? 7 : 3.5);
+              spawnSparks(hitX, hitY, a.weapon.color, isCrit ? 14 : 7);
+              addShockwave(hitX, hitY, a.weapon.color, isCrit ? 52 : 34);
+              playTone(isCrit ? 760 : 460, 'triangle', 0.06, 0.07);
+              if (b.hp <= 0) eliminateFighter(b);
             }
 
-            if (b.alive && now - b.lastHitAt > b.weapon.cooldown) {
+            if (b.alive && now - b.lastHitAt > b.weapon.cd) {
               b.lastHitAt = now;
-              a.vx -= nx * b.weapon.knockback;
-              a.vy -= ny * b.weapon.knockback;
-              a.hp -= b.weapon.name === '망치' ? 22 : 16;
-              spawnSparks((a.x + b.x) / 2, (a.y + b.y) / 2, b.weapon.color, 7);
-              if (a.hp <= 0) eliminateFighter(a, `${b.name}의 ${b.weapon.name} 공격`);
+              const rageMult = now < b.rageUntil ? 1.45 : 1.0;
+              const isCrit = Math.random() < 0.24;
+              const critMult = isCrit ? 1.45 : 1.0;
+              a.vx -= nx * b.weapon.knockback * rageMult;
+              a.vy -= ny * b.weapon.knockback * rageMult;
+
+              if (now >= a.shieldUntil) {
+                const dmg = Math.round(b.weapon.dmg * rageMult * critMult);
+                a.hp -= dmg;
+                addFloatingText(a.x, a.y - 20, isCrit ? `-${dmg} CRIT!` : `-${dmg}`, isCrit ? '#facc15' : '#ffffff');
+              } else {
+                addFloatingText(a.x, a.y - 20, 'BLOCK!', '#34d399');
+              }
+
+              shakePower = Math.max(shakePower, isCrit ? 7 : 3.5);
+              spawnSparks(hitX, hitY, b.weapon.color, isCrit ? 14 : 7);
+              addShockwave(hitX, hitY, b.weapon.color, isCrit ? 52 : 34);
+              playTone(isCrit ? 760 : 460, 'triangle', 0.06, 0.07);
+              if (a.hp <= 0) eliminateFighter(a);
             }
           }
         }
       }
     }
 
-    function renderArena() {
+    function renderArena(now) {
+      ctx.save();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 화면 흔들림(카메라 셰이크) 적용
+      if (shakePower > 0.2) {
+        const sx = (Math.random() - 0.5) * shakePower;
+        const sy = (Math.random() - 0.5) * shakePower;
+        ctx.translate(sx, sy);
+        shakePower *= 0.86;
+      }
+
+      const mapCfg = MAP_CONFIGS[currentMapKey];
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
 
-      // 안전구역 원형 경기장
+      // 외곽 위험 영역 표시
+      const outerGrad = ctx.createRadialGradient(cx, cy, arenaRadius * 0.7, cx, cy, baseRadius * 1.15);
+      outerGrad.addColorStop(0, 'rgba(6, 9, 19, 0)');
+      outerGrad.addColorStop(1, mapCfg.dangerGlow);
+      ctx.fillStyle = outerGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 아레나 바닥 및 격자
+      ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, arenaRadius, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#38bdf8';
+      ctx.clip();
+
+      const arenaGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, arenaRadius);
+      arenaGrad.addColorStop(0, mapCfg.bgGlow);
+      arenaGrad.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
+      ctx.fillStyle = arenaGrad;
+      ctx.fillRect(cx - arenaRadius, cy - arenaRadius, arenaRadius * 2, arenaRadius * 2);
+
+      // 전술 그리드 라인
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+      ctx.lineWidth = 1;
+      const step = 36;
+      for (let gx = cx - arenaRadius; gx <= cx + arenaRadius; gx += step) {
+        ctx.beginPath();
+        ctx.moveTo(gx, cy - arenaRadius);
+        ctx.lineTo(gx, cy + arenaRadius);
+        ctx.stroke();
+      }
+      for (let gy = cy - arenaRadius; gy <= cy + arenaRadius; gy += step) {
+        ctx.beginPath();
+        ctx.moveTo(cx - arenaRadius, gy);
+        ctx.lineTo(cx + arenaRadius, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 네온 자기장 테두리
+      ctx.beginPath();
+      ctx.arc(cx, cy, arenaRadius, 0, Math.PI * 2);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = mapCfg.ringColor;
+      ctx.shadowColor = mapCfg.ringColor;
+      ctx.shadowBlur = 18;
       ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 용암 분화구 중앙 범퍼
+      if (mapCfg.centerBumper) {
+        const pulse = 30 + Math.sin(now * 0.01) * 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fb923c';
+        ctx.stroke();
+      }
+
+      // 필드 아이템
+      fieldItems.forEach(it => {
+        const bob = Math.sin(now * 0.008 + it.born) * 3;
+        ctx.beginPath();
+        ctx.arc(it.x, it.y + bob, it.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = it.color;
+        ctx.stroke();
+
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = it.color;
+        ctx.fillText(it.label, it.x, it.y + bob - 18);
+      });
+
+      // 충격파 링
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 3.2;
+        sw.alpha -= 0.045;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, sw.alpha);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       // 파티클
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -595,45 +983,105 @@
           continue;
         }
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
         ctx.fill();
       }
 
-      // 참가자 렌더
+      // 참가자 렌더 (잔상 + 글로우 + 무기 아이콘 + HP바)
       fighters.forEach(f => {
         if (!f.alive) return;
 
+        // 모션 트레일
+        f.trail.forEach((pt, idx) => {
+          const alpha = ((idx + 1) / f.trail.length) * 0.24;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, f.radius * (0.5 + idx * 0.06), 0, Math.PI * 2);
+          ctx.fillStyle = f.weapon.color;
+          ctx.globalAlpha = alpha;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // 보호막 오라
+        if (now < f.shieldUntil) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // 광폭화 오라
+        if (now < f.rageUntil) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 본체 구슬
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
         ctx.fillStyle = f.weapon.color;
+        ctx.shadowColor = f.weapon.color;
+        ctx.shadowBlur = 12;
         ctx.fill();
-        ctx.lineWidth = 2;
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2.2;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
 
-        // HP 바
-        const barW = f.radius * 2;
+        // 중앙 무기 아이콘
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(f.weapon.icon, f.x, f.y + 1);
+        ctx.textBaseline = 'alphabetic';
+
+        // 체력 바
+        const barW = f.radius * 2.2;
         const hpRatio = Math.max(0, f.hp / f.maxHp);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctx.fillStyle = 'rgba(6, 9, 19, 0.85)';
         ctx.fillRect(f.x - barW / 2, f.y - f.radius - 13, barW, 5);
         ctx.fillStyle = hpRatio > 0.35 ? '#34d399' : '#fb7185';
         ctx.fillRect(f.x - barW / 2, f.y - f.radius - 13, barW * hpRatio, 5);
 
-        // 이름 & 무기
+        // 이름 라벨
         ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'center';
         ctx.fillStyle = '#f8fafc';
-        ctx.fillText(`${f.name}(${f.weapon.name})`, f.x, f.y - f.radius - 17);
+        ctx.fillText(f.name, f.x, f.y - f.radius - 18);
       });
+
+      // 데미지 & 상태 플로팅 텍스트
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 0.9;
+        ft.life -= 1;
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.min(1, ft.life / 12);
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
     }
 
-    function frame(now) {
+    function loop(now) {
       updateSimulation(now);
-      renderArena();
-      requestAnimationFrame(frame);
+      renderArena(now);
+      requestAnimationFrame(loop);
     }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
