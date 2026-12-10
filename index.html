@@ -3,7 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>아레나 배틀로얄</title>
+  <title>아레나 배틀로얄 · 공정한 내기·추첨 배틀</title>
+  <meta name="description" content="이름만 넣으면 배틀로얄로 승부를 가리는 내기·추첨 게임. 챔피언, 팀전, 순위 지정까지. 모든 참가자가 같은 조건으로 싸웁니다." />
+  <meta name="theme-color" content="#04060d" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="아레나 배틀로얄" />
+  <meta property="og:title" content="아레나 배틀로얄 · 오늘 커피는 누가 살까?" />
+  <meta property="og:description" content="이름만 넣으면 배틀로얄로 당첨자를 뽑습니다. 챔피언 · 팀전 · 순위 지정" />
+  <meta property="og:url" content="https://funny-bet.github.io/arena-royale/" />
+  <meta property="og:image" content="https://funny-bet.github.io/arena-royale/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://funny-bet.github.io/arena-royale/og-image.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1122' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M32 12l6 14h-12z' fill='%23facc15'/%3E%3Crect x='17' y='33' width='13' height='13' rx='3' fill='%23f472b6'/%3E%3Ccircle cx='42' cy='40' r='7' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #04060d;
@@ -141,11 +155,13 @@
     .team-col.a h4 { color: #93c5fd; }
     .team-col.b h4 { color: #fdba74; }
     .team-col .names { display: flex; flex-wrap: wrap; gap: 4px; }
-    .team-col .names span { font-size: 0.74rem; color: var(--text); background: rgba(0,0,0,0.25); border-radius: 6px; padding: 2px 6px; }
+    .team-col .names span, .team-col .names button { font-size: 0.74rem; color: var(--text); background: rgba(0,0,0,0.25); border-radius: 6px; padding: 2px 6px; border: 1px solid transparent; }
+    .team-col .names button { padding: 5px 9px; font-weight: 700; border-color: rgba(255,255,255,0.18); }
+    .team-col .names button:hover:not(:disabled) { border-color: rgba(255,255,255,0.5); }
 
     textarea {
       width: 100%;
-      min-height: 76px;
+      min-height: 52px;
       overflow: hidden;
       background: #060a16;
       color: var(--text);
@@ -162,6 +178,8 @@
     .notice-msg { color: var(--danger); }
 
     .btn-row { display: flex; gap: 8px; }
+    .share-btn { width: 100%; margin-top: 8px; border: 1px dashed var(--line-2); background: transparent; color: #93c5fd; border-radius: 12px; padding: 10px; font-size: 0.84rem; font-weight: 800; }
+    .share-btn:hover { background: rgba(56, 189, 248, 0.08); }
     .btn {
       border: none;
       border-radius: 12px;
@@ -227,7 +245,7 @@
 
     .toast {
       position: absolute;
-      top: 58px;
+      top: 74px;
       left: 50%;
       transform: translate(-50%, -6px);
       background: rgba(20, 16, 4, 0.92);
@@ -244,6 +262,13 @@
       z-index: 7;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .team-gauge { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); width: min(360px, 60%); height: 10px; border-radius: 999px; background: rgba(5, 9, 20, 0.8); border: 1px solid rgba(148, 163, 184, 0.2); display: none; overflow: hidden; z-index: 6; pointer-events: none; }
+    .team-gauge.show { display: flex; }
+    .team-gauge i { display: block; height: 100%; transition: width 0.25s; }
+    .team-gauge i.a { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+    .team-gauge i.b { background: linear-gradient(90deg, #fdba74, #ea580c); margin-left: auto; }
+    .stage.hot::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.85), inset 0 0 60px rgba(250, 204, 21, 0.35); animation: hotPulse 0.7s ease-in-out infinite alternate; }
+    @keyframes hotPulse { from { opacity: 0.45; } to { opacity: 1; } }
 
     .kill-feed { position: absolute; top: 58px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; pointer-events: none; z-index: 6; }
     .kill-item {
@@ -388,6 +413,7 @@
       .pill { padding: 5px 9px; font-size: 0.72rem; }
       .pill.map-pill { display: none; }
       .toast { top: 46px; font-size: 0.76rem; }
+      .team-gauge { top: 44px; }
       .kill-feed { top: 46px; right: 10px; }
       .kill-item { font-size: 0.68rem; padding: 4px 8px; }
       .r-name { font-size: 1.9rem; }
@@ -418,14 +444,17 @@
         </div>
 
         <div id="optTeam" class="opt-box">
-          <div class="row">
-            <span>참가자를 자동으로 두 팀으로 나눕니다. 홀수면 한 팀이 1명 더 많고, <b>적은 팀은 체력·공격력 보정</b>을 받습니다.</span>
+          <div class="row" style="justify-content:flex-start; gap:6px;">
+            <b style="margin-right:4px;">팀 편성</b>
+            <button type="button" id="teamPickRandom" class="chip team-ctl active" onclick="setTeamPick('random')">🎲 랜덤</button>
+            <button type="button" id="teamPickManual" class="chip team-ctl" onclick="setTeamPick('manual')">✋ 직접 지정</button>
           </div>
+          <div id="teamHint">자동으로 두 팀을 나눕니다. 홀수면 한 팀이 1명 더 많고, <b>적은 팀은 체력·공격력 보정</b>을 받습니다.</div>
           <div class="team-cols">
             <div class="team-col a"><h4 id="teamAHead">블루</h4><div class="names" id="teamANames"></div></div>
             <div class="team-col b"><h4 id="teamBHead">오렌지</h4><div class="names" id="teamBNames"></div></div>
           </div>
-          <button type="button" id="btnRebalanceTeam" class="mini-btn" onclick="reshuffleTeamsPreview()">🔀 팀 다시 짜기</button>
+          <button type="button" id="btnRebalanceTeam" class="mini-btn team-ctl" onclick="reshuffleTeamsPreview()">🔀 팀 다시 짜기</button>
         </div>
 
         <div id="optRank" class="opt-box">
@@ -442,11 +471,8 @@
 
       <div>
         <label class="sec-label" for="participantsInput">참가자 명단</label>
-        <textarea id="participantsInput" rows="4" oninput="onNamesInput()">윤재
-석진
-병화
-찬영</textarea>
-        <div class="names-meta"><span id="noticeMsg" class="notice-msg"></span><span id="countMeta">4명 · 이름*2 = 2장</span></div>
+        <textarea id="participantsInput" rows="2" placeholder="이름을 쉼표로 구분해 입력 (예: 윤재, 석진)" oninput="onNamesInput()">윤재, 석진, 병화, 찬영</textarea>
+        <div class="names-meta"><span id="noticeMsg" class="notice-msg"></span><span id="countMeta">4명 · 쉼표로 구분 · 이름*2 = 2장</span></div>
       </div>
 
       <div class="btn-row">
@@ -454,6 +480,7 @@
         <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()">섞기</button>
         <button type="button" id="btnReset" class="btn btn-sub" onclick="resetMatch()">초기화</button>
       </div>
+      <button type="button" id="btnShare" class="share-btn" onclick="copyShareLink()">🔗 이 명단으로 같이 하기 링크 복사</button>
 
       <div>
         <span class="sec-label">아레나</span>
@@ -489,6 +516,7 @@
           <div class="pill">안전구역 <b id="hudZone">100%</b></div>
         </div>
       </div>
+      <div id="teamGauge" class="team-gauge"><i class="a" id="teamGaugeA"></i><i class="b" id="teamGaugeB"></i></div>
       <div id="toastBanner" class="toast"></div>
       <div id="killFeed" class="kill-feed"></div>
       <div id="rankStrip" class="rank-strip"></div>
@@ -569,6 +597,7 @@
     let fighters = [], projectiles = [], particles = [], rings = [], floatTexts = [], fieldItems = [];
     let eliminatedOrder = [];
     let teamPreview = null;
+    let teamPickMode = 'random';
     let hz = null;
 
     let running = false;
@@ -579,6 +608,7 @@
     let crown = { id: null, since: 0, lastToast: -1e9 };
     let pendingResult = null, finishAtSim = 0, slowMoScale = 1, hitstopUntilSim = 0;
     let shake = 0, flash = 0, flashColor = '255,255,255';
+    let zoomPulse = 0, vignettePulse = 0, rankHotToast = false, gaugeTick = 0;
     let cam = { x: 0, y: 0, z: 1 };
     let announce = null;
     let headlessMode = false;
@@ -727,14 +757,71 @@
         shape: SHAPE_ORDER[origIdx % SHAPE_ORDER.length], spin: ang,
         bumperAt: -1e9, coreAt: -1e9,
         flash: 0, squash: 0, sqAng: 0, bob: slotIdx * 0.9,
+        z: 0, zv: 0, hop: 0, crownHit: 0,
         trail: []
       };
     }
 
     function ensureTeamPreview(names) {
       const key = namesKey(names);
-      if (!teamPreview || teamPreview.key !== key) teamPreview = { key, map: buildTeams(names.length) };
+      if (!teamPreview || teamPreview.key !== key) {
+        if (teamPickMode === 'manual' && teamPreview) {
+          // 직접 지정: 기존 지정은 유지하고 새로 추가된 사람만 인원이 적은 팀으로
+          const map = new Map();
+          let ca = 0, cb = 0;
+          for (let i = 0; i < names.length; i++) {
+            const t = teamPreview.map.get(i);
+            if (t) { map.set(i, t); if (t === 'A') ca++; else cb++; }
+          }
+          for (let i = 0; i < names.length; i++) {
+            if (map.has(i)) continue;
+            const t = ca <= cb ? 'A' : 'B';
+            map.set(i, t); if (t === 'A') ca++; else cb++;
+          }
+          teamPreview = { key, map };
+        } else {
+          teamPreview = { key, map: buildTeams(names.length) };
+        }
+      }
       return teamPreview.map;
+    }
+
+    function setTeamPick(mode) {
+      if (running) return;
+      const next = mode === 'manual' ? 'manual' : 'random';
+      if (next === 'random' && teamPickMode === 'manual') teamPreview = null;
+      teamPickMode = next;
+      $('teamPickRandom')?.classList.toggle('active', teamPickMode === 'random');
+      $('teamPickManual')?.classList.toggle('active', teamPickMode === 'manual');
+      const btn = $('btnRebalanceTeam');
+      if (btn) btn.style.display = teamPickMode === 'random' ? '' : 'none';
+      const hint = $('teamHint');
+      if (hint) {
+        hint.textContent = '';
+        if (teamPickMode === 'manual') {
+          hint.appendChild(document.createTextNode('이름을 누르면 다른 팀으로 옮겨집니다. 인원이 적은 팀은 '));
+          hint.appendChild(el('b', null, '체력·공격력 보정'));
+          hint.appendChild(document.createTextNode('을 받습니다.'));
+        } else {
+          hint.appendChild(document.createTextNode('자동으로 두 팀을 나눕니다. 홀수면 한 팀이 1명 더 많고, '));
+          hint.appendChild(el('b', null, '적은 팀은 체력·공격력 보정'));
+          hint.appendChild(document.createTextNode('을 받습니다.'));
+        }
+      }
+      layoutPreviewFighters();
+    }
+
+    function toggleTeamMember(i) {
+      if (running || !teamPreview) return;
+      const cur = teamPreview.map.get(i);
+      teamPreview.map.set(i, cur === 'A' ? 'B' : 'A');
+      layoutPreviewFighters();
+    }
+
+    function teamCounts(map) {
+      let ca = 0, cb = 0;
+      map.forEach((t) => { if (t === 'A') ca++; else cb++; });
+      return [ca, cb];
     }
 
     function layoutPreviewFighters() {
@@ -750,7 +837,7 @@
     }
 
     function updateNamesMeta(count) {
-      setText('countMeta', `${Math.min(count, 40)}명 · 이름*2 = 2장`);
+      setText('countMeta', `${Math.min(count, 40)}명 · 쉼표로 구분 · 이름*2 = 2장`);
       setText('noticeMsg', count > 40 ? `40명까지만 참가합니다 (${count - 40}명 제외)` : '');
     }
 
@@ -760,13 +847,22 @@
       a.textContent = ''; b.textContent = '';
       if (!teamMap) return;
       let ca = 0, cb = 0;
+      const manual = teamPickMode === 'manual';
       names.forEach((n, i) => {
-        const s = document.createElement('span');
+        const s = document.createElement(manual ? 'button' : 'span');
         s.textContent = n;
+        if (manual) {
+          s.type = 'button';
+          s.className = 'team-ctl';
+          s.title = '눌러서 팀 바꾸기';
+          s.addEventListener('click', () => toggleTeamMember(i));
+        }
         if (teamMap.get(i) === 'A') { a.appendChild(s); ca++; } else { b.appendChild(s); cb++; }
       });
       setText('teamAHead', `블루 · ${ca}명`);
       setText('teamBHead', `오렌지 · ${cb}명`);
+      if (manual && (ca === 0 || cb === 0)) setText('noticeMsg', '두 팀 모두 1명 이상 있어야 합니다.');
+      else if (manual && Math.abs(ca - cb) >= 2) setText('noticeMsg', '인원 차이가 2명 이상이면 보정이 정확하지 않을 수 있어요.');
     }
 
     // ================= UI 컨트롤 =================
@@ -774,7 +870,7 @@
       ['modeChampion', 'modeTeam', 'modeRank', 'participantsInput', 'btnStart', 'btnShuffle', 'btnReset', 'btnRebalanceTeam'].forEach((id) => {
         const el = $(id); if (el) el.disabled = locked;
       });
-      document.querySelectorAll('.map-card, .rank-ctl').forEach((el) => { el.disabled = locked; });
+      document.querySelectorAll('.map-card, .rank-ctl, .team-ctl').forEach((el) => { el.disabled = locked; });
     }
 
     function onNamesInput() { autoGrowNames(); if (!running) layoutPreviewFighters(); }
@@ -826,7 +922,7 @@
       const ta = $('participantsInput');
       if (!ta || !ta.style || typeof ta.scrollHeight !== 'number') return;
       ta.style.height = 'auto';
-      ta.style.height = `${Math.max(76, ta.scrollHeight + 2)}px`;
+      ta.style.height = `${Math.max(52, ta.scrollHeight + 2)}px`;
     }
 
     function selectMap(key, el) {
@@ -845,7 +941,7 @@
       const list = parsePlayers();
       if (list.length < 2) { setText('noticeMsg', '섞을 참가자를 2명 이상 입력해 주세요.'); return; }
       const ta = $('participantsInput');
-      if (ta) ta.value = shuffleArray(list).join('\n');
+      if (ta) ta.value = shuffleArray(list).join(', ');
       autoGrowNames();
       layoutPreviewFighters();
     }
@@ -1028,6 +1124,7 @@
             f.coreAt = now;
             f.x = (f.x / d) * (34 + f.r + 1); f.y = (f.y / d) * (34 + f.r + 1);
             f.vx = (f.x / d) * 8.6; f.vy = (f.y / d) * 8.6;
+            f.hop = 8;
             rings.push({ x: 0, y: 0, r: 30, max: 70, life: 1, color: '#fdba74', w: 4 });
             sfx('bumper');
             applyDamage(null, f, 3, 0, 0, now, '코어', '#fb923c');
@@ -1048,6 +1145,7 @@
               const sp = Math.max(9.5, Math.hypot(f.vx, f.vy) * 1.2);
               f.vx = nx * sp; f.vy = ny * sp;
               hz.bumperFlash[i] = 1;
+              f.hop = 9;
               if (!headlessMode) rings.push({ x: b.x, y: b.y, r: b.r, max: b.r + 34, life: 1, color: '#a5f3fc', w: 4 });
               sfx('bumper');
               applyDamage(null, f, 3, 0, 0, now, '범퍼', '#67e8f9');
@@ -1095,6 +1193,12 @@
       if (attacker) attacker.dmgDealt += dmg;
       target.flash = 1;
       target.squash = 1;
+      const kmag = Math.hypot(kx, ky);
+      if (kmag > 5) target.hop = Math.max(target.hop, Math.min(9, kmag * 0.7));
+      if (gameMode !== 'team' && crown.id === target.id && !headlessMode) {
+        target.crownHit = 1;
+        sparks(target.x, target.y - target.r * 1.6, '#facc15', 8, 4);
+      }
       target.sqAng = Math.atan2(ky || target.vy, kx || target.vx);
       if (!headlessMode) {
         sparks(target.x, target.y, attacker ? attacker.color : labelColor, crit ? 16 : 7, crit ? 7 : 4.5);
@@ -1132,6 +1236,7 @@
         floatText(f.x, f.y - f.r - 6, 'OUT', '#fb7185', 17);
         shake = Math.max(shake, 11);
         flash = Math.max(flash, 0.18); flashColor = '255,255,255';
+        zoomPulse = 0.06; vignettePulse = 1;
         pushKillFeed(byName, byColor, f);
       }
       hitstopUntilSim = Math.max(hitstopUntilSim, now + 70);
@@ -1288,6 +1393,7 @@
       currentPhase = 0; suddenDeath = false;
       resetHazards();
       shake = 0; flash = 0; cam = { x: 0, y: 0, z: 1 }; announce = null;
+      zoomPulse = 0; vignettePulse = 0; rankHotToast = false;
 
       countdownUntil = simTime + (headlessMode ? 0 : 2700);
       matchStartSim = countdownUntil;
@@ -1310,10 +1416,98 @@
       }
     }
 
+    // ================= 공유 링크·최근 명단 =================
+    const SITE_URL = 'https://funny-bet.github.io/arena-royale/';
+    const STORE_KEY = 'arenaRoyale.last';
+
+    function namesForShare() {
+      return ($('participantsInput')?.value || '').split(/[\n,]+/).map((x) => x.trim()).filter(Boolean).join(',');
+    }
+
+    function buildShareUrl() {
+      let base = SITE_URL;
+      try { if (/^https?:$/.test(location.protocol)) base = location.origin + location.pathname; } catch (_) {}
+      const q = new URLSearchParams();
+      q.set('n', namesForShare());
+      q.set('m', gameMode);
+      q.set('map', currentMapKey);
+      if (gameMode === 'rank') q.set('r', String(targetRank));
+      if (gameMode === 'team' && teamPickMode === 'manual') {
+        const names = parsePlayers().slice(0, 40);
+        const map = ensureTeamPreview(names);
+        q.set('tm', 'manual');
+        q.set('ta', names.map((_, i) => i).filter((i) => map.get(i) === 'A').join('.'));
+      }
+      return `${base}?${q.toString()}`;
+    }
+
+    function copyText(text, okMsg) {
+      const fallback = () => {
+        try {
+          const t = document.createElement('textarea');
+          t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select();
+          const ok = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(t);
+          showToast(ok ? okMsg : '복사하지 못했습니다');
+        } catch (_) { showToast('복사하지 못했습니다'); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(okMsg), fallback);
+      else fallback();
+    }
+
+    function copyShareLink() {
+      if (parsePlayers().length < 2) { setText('noticeMsg', '2명 이상 입력한 뒤 공유해 주세요.'); return; }
+      copyText(buildShareUrl(), '링크를 복사했습니다. 단톡방에 붙여 넣어 보세요');
+    }
+
+    function saveSettings() {
+      try {
+        let ta = null;
+        if (teamPickMode === 'manual') {
+          const names = parsePlayers().slice(0, 40);
+          const map = ensureTeamPreview(names);
+          ta = names.map((_, i) => i).filter((i) => map.get(i) === 'A').join('.');
+        }
+        localStorage.setItem(STORE_KEY, JSON.stringify({ names: $('participantsInput')?.value || '', mode: gameMode, map: currentMapKey, rank: targetRank, tm: teamPickMode, ta }));
+      } catch (_) {}
+    }
+
+    function restoreSettings() {
+      let cfg = null;
+      try {
+        const q = new URLSearchParams(location.search);
+        if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), rank: q.get('r'), tm: q.get('tm'), ta: q.get('ta'), fromUrl: true };
+      } catch (_) {}
+      if (!cfg) { try { cfg = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) {} }
+      if (!cfg || typeof cfg !== 'object') return;
+      const ta = $('participantsInput');
+      if (ta && typeof cfg.names === 'string' && cfg.names.trim()) ta.value = cfg.names.slice(0, 2000);
+      if (cfg.map && MAP_CONFIGS[cfg.map]) selectMap(cfg.map);
+      const r = parseInt(cfg.rank, 10);
+      if (r > 0) targetRank = r;
+      if (cfg.tm === 'manual') {
+        const names = parsePlayers(ta ? ta.value : '').slice(0, 40);
+        const aSet = new Set(String(cfg.ta || '').split('.').filter((x) => x !== '').map((x) => parseInt(x, 10)));
+        const map = new Map();
+        names.forEach((_, i) => map.set(i, aSet.has(i) ? 'A' : 'B'));
+        teamPreview = { key: namesKey(names), map };
+        teamPickMode = 'manual';
+        setTeamPick('manual');
+      }
+      if (['champion', 'team', 'rank'].includes(cfg.mode)) setGameMode(cfg.mode);
+      if (cfg.fromUrl) setTimeout(() => showToast('공유받은 명단을 불러왔습니다'), 400);
+    }
+
     function startMatch() {
       const names = parsePlayers().slice(0, 40);
       if (names.length < 2) { setText('noticeMsg', '2명 이상 입력해야 시작할 수 있습니다.'); return; }
+      if (gameMode === 'team') {
+        const [ca, cb] = teamCounts(ensureTeamPreview(names));
+        if (ca === 0 || cb === 0) { setText('noticeMsg', '두 팀 모두 1명 이상 있어야 합니다.'); return; }
+      }
       headlessMode = false;
+      saveSettings();
       beginMatchInternal(names, { fromUI: true });
     }
 
@@ -1329,6 +1523,8 @@
       resetHazards();
       setPhaseHud('대기 중', '');
       setText('hudZone', '100%');
+      stageArea.classList.remove('hot');
+      $('teamGauge')?.classList.remove('show');
       const modal = $('resultModal');
       if (modal) modal.classList.remove('show');
       const feed = $('killFeed');
@@ -1510,7 +1706,7 @@
       } else {
         text = `[아레나 배틀로얄] 챔피언: ${res.winners[0]}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('결과를 복사했습니다'), () => showToast('복사하지 못했습니다'));
+      copyText(`${text}\n\n같은 명단으로 하기: ${buildShareUrl()}`, '결과를 복사했습니다');
     }
 
     // ================= 시뮬레이션 =================
@@ -1686,6 +1882,7 @@
             att.lastHitAt = now;
             const phaseMult = currentPhase === 3 ? 1.25 : 1;
             applyDamage(att, def, MELEE_DMG * phaseMult, nx * s * 4.6, ny * s * 4.6, now);
+            if (!headlessMode) particles.push({ kind: 'slash', x: def.x, y: def.y, ang: Math.atan2(ny * s, nx * s), r: def.r + 10, life: 12, max: 12, color: att.color });
           }
         }
       }
@@ -1893,18 +2090,36 @@
           const x1 = px - tx * h, y1 = py - ty * h, x2 = px + tx * h, y2 = py + ty * h;
           if (!L.done) {
             const k = Math.min(1, (now - L.warnAt) / (L.fireAt - L.warnAt));
+            const blink = 0.5 + 0.5 * Math.sin(now / (110 - 85 * k));
             ctx.save();
-            ctx.strokeStyle = `rgba(244,63,94,${0.12 + 0.12 * k})`;
-            ctx.lineWidth = 22;
+            ctx.strokeStyle = `rgba(244,63,94,${0.1 + 0.2 * k})`;
+            ctx.lineWidth = 18 + 10 * k;
             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
             ctx.setLineDash([12, 10]); ctx.lineDashOffset = -now / 20;
-            ctx.strokeStyle = `rgba(254,205,211,${0.45 + 0.5 * Math.abs(Math.sin(now / 70))})`;
-            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = `rgba(254,205,211,${0.35 + 0.6 * blink})`;
+            ctx.lineWidth = 1.5 + 4 * k;
             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.setLineDash([]);
+            // 양 끝에서 중앙으로 차오르는 충전 게이지
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = `rgba(251,113,133,${0.55 + 0.4 * k})`;
+            ctx.lineWidth = 3 + 5 * k;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + (px - x1) * k, y1 + (py - y1) * k); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 + (px - x2) * k, y2 + (py - y2) * k); ctx.stroke();
+            const g = glowSprite('#fb7185');
+            if (g) {
+              const gs = 30 + 50 * k;
+              ctx.globalAlpha = 0.5 + 0.5 * blink;
+              ctx.drawImage(g, x1 - gs / 2, y1 - gs / 2, gs, gs);
+              ctx.drawImage(g, x2 - gs / 2, y2 - gs / 2, gs, gs);
+              if (k > 0.6) { const cs = (k - 0.6) * 160; ctx.drawImage(g, px - cs / 2, py - cs / 2, cs, cs); }
+            }
             ctx.restore();
             [[x1, y1], [x2, y2]].forEach(([ex, ey]) => {
-              ctx.beginPath(); ctx.arc(ex, ey, 7 + k * 4, 0, Math.PI * 2);
+              ctx.beginPath(); ctx.arc(ex, ey, 6 + k * 6, 0, Math.PI * 2);
               ctx.fillStyle = '#f43f5e'; ctx.fill();
+              ctx.strokeStyle = '#ffe4e6'; ctx.lineWidth = 2; ctx.stroke();
             });
           } else {
             const k = Math.max(0, 1 - (now - L.fireAt) / (L.endAt - L.fireAt));
@@ -1937,11 +2152,31 @@
           ctx.setLineDash([]);
           ctx.beginPath(); ctx.arc(e.x, e.y, e.r * k, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(251,146,60,0.28)'; ctx.fill();
+          // 카운트다운 링 (남은 시간만큼 원호가 줄어듦)
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 9, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = k > 0.7 ? '#fde047' : '#fb923c'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - k)); ctx.stroke();
+          ctx.restore();
           ctx.fillStyle = '#fecaca';
-          ctx.font = `900 ${18}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `900 ${16 + 8 * k}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText('!', e.x, e.y);
           ctx.textBaseline = 'alphabetic';
         });
+        if (!headlessMode) {
+          hz.pools.forEach((p) => {
+            if (rand() < 0.35) {
+              const a = rand() * Math.PI * 2, d = p.r * (0.55 + rand() * 0.45);
+              particles.push({ kind: 'bubble', x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, vx: 0, vy: -0.15, life: 26 + rand() * 14, max: 40, size: 2 + rand() * 3.5, color: rand() < 0.5 ? '#fde047' : '#fb923c' });
+            }
+            if (rand() < 0.2) {
+              const a = rand() * Math.PI * 2, d = p.r * rand();
+              particles.push({ kind: 'ember', x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, vx: (rand() - 0.5) * 0.4, vy: -0.8 - rand() * 0.8, life: 30, max: 30, size: 1.5 + rand() * 2, color: '#fdba74' });
+            }
+          });
+        }
         const pulse = 34 + Math.sin(now / 160) * 3;
         const g = glowSprite('#fb923c');
         if (g) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(g, -pulse * 2.4, -pulse * 2.4, pulse * 4.8, pulse * 4.8); ctx.restore(); }
@@ -1955,20 +2190,40 @@
         const w = hz.wind;
         if (running && simTime >= w.warnAt && simTime < w.endAt) {
           const active = simTime >= w.startAt;
-          ctx.save();
-          ctx.globalAlpha = active ? 0.55 : 0.3 + 0.3 * Math.abs(Math.sin(simTime / 90));
-          ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.lineCap = 'round';
           const dx = Math.cos(w.ang), dy = Math.sin(w.ang);
-          for (let k = 0; k < 14; k++) {
-            const off = ((k * 53 + (active ? simTime / 4 : 0)) % (zoneR * 2)) - zoneR;
-            const side = ((k * 97) % (zoneR * 2)) - zoneR;
-            const x = dx * off - dy * side, y = dy * off + dx * side;
-            if (Math.hypot(x, y) > zoneR) continue;
-            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx * 28, y + dy * 28);
-            ctx.lineTo(x + dx * 20 - dy * 6, y + dy * 20 + dx * 6);
-            ctx.stroke();
+          ctx.save();
+          ctx.lineCap = 'round';
+          if (!active) {
+            // 예고: 큰 화살표 3개가 깜빡이며 방향을 알림
+            ctx.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(simTime / 90));
+            ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 6;
+            [-1, 0, 1].forEach((k) => {
+              const cx2 = -dy * k * zoneR * 0.4, cy2 = dx * k * zoneR * 0.4;
+              ctx.beginPath(); ctx.moveTo(cx2 - dx * 40, cy2 - dy * 40); ctx.lineTo(cx2 + dx * 40, cy2 + dy * 40);
+              ctx.moveTo(cx2 + dx * 40, cy2 + dy * 40); ctx.lineTo(cx2 + dx * 22 - dy * 16, cy2 + dy * 22 + dx * 16);
+              ctx.moveTo(cx2 + dx * 40, cy2 + dy * 40); ctx.lineTo(cx2 + dx * 22 + dy * 16, cy2 + dy * 22 - dx * 16);
+              ctx.stroke();
+            });
+          } else {
+            // 발동: 흐르는 바람 줄기
+            ctx.globalCompositeOperation = 'lighter';
+            for (let k = 0; k < 26; k++) {
+              const lane = ((k * 97) % (zoneR * 2)) - zoneR;
+              const off = ((k * 61 + simTime * 0.45) % (zoneR * 2.4)) - zoneR * 1.2;
+              const x = dx * off - dy * lane, y = dy * off + dx * lane;
+              if (Math.hypot(x, y) > zoneR) continue;
+              const len = 40 + (k % 4) * 18;
+              const grd = ctx.createLinearGradient(x - dx * len, y - dy * len, x, y);
+              grd.addColorStop(0, 'rgba(224,242,254,0)'); grd.addColorStop(1, 'rgba(224,242,254,0.7)');
+              ctx.strokeStyle = grd; ctx.lineWidth = 2 + (k % 3);
+              ctx.beginPath(); ctx.moveTo(x - dx * len, y - dy * len); ctx.lineTo(x, y); ctx.stroke();
+            }
           }
           ctx.restore();
+          if (active && !headlessMode && rand() < 0.8) {
+            const lane = (rand() * 2 - 1) * zoneR, back = -zoneR;
+            particles.push({ kind: 'frost', x: dx * back - dy * lane, y: dy * back + dx * lane, vx: dx * (5 + rand() * 3), vy: dy * (5 + rand() * 3), life: 70, max: 70, size: 1.5 + rand() * 2, color: '#e0f2fe' });
+          }
         }
         bumperPositions().forEach((b, i) => {
           const fl = hz.bumperFlash[i] || 0;
@@ -2021,10 +2276,19 @@
       const r = f.r;
       const lab = 1 / Math.max(worldScale, 0.45);
       const bob = running ? 0 : Math.sin(now / 300 + f.bob) * 2.5;
-      const x = f.x, y = f.y + bob;
-      // 그림자
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath(); ctx.ellipse(x, f.y + r * 0.8, r * 0.95, r * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+      if (f.hop > 0) { f.zv = Math.max(f.zv, f.hop); f.hop = 0; }
+      if (f.z > 0 || f.zv > 0) {
+        f.z += f.zv; f.zv -= 0.75;
+        if (f.z <= 0) {
+          f.z = 0; f.zv = 0;
+          if (!headlessMode) rings.push({ x: f.x, y: f.y + r * 0.6, r: r * 0.6, max: r * 1.6, life: 0.7, color: 'rgba(255,255,255,0.5)', w: 3 });
+        }
+      }
+      const x = f.x, y = f.y + bob - f.z;
+      // 그림자 (공중에 뜨면 작고 옅어짐)
+      const hk = Math.min(1, f.z / 40);
+      ctx.fillStyle = `rgba(0,0,0,${0.35 - 0.2 * hk})`;
+      ctx.beginPath(); ctx.ellipse(f.x, f.y + r * 0.8, r * 0.95 * (1 - 0.35 * hk), r * 0.38 * (1 - 0.35 * hk), 0, 0, Math.PI * 2); ctx.fill();
       // 잔상
       const sp = Math.hypot(f.vx, f.vy);
       if (running && sp > 3.2) {
@@ -2112,7 +2376,8 @@
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(f.name, x, ny);
 
-      if (crown.id === f.id && running) drawCrown(x, ny - 24 * lab, 12 * lab, now);
+      if (crown.id === f.id && running) drawCrown(x, ny - 24 * lab, 12 * lab, now, f.crownHit);
+      f.crownHit = Math.max(0, f.crownHit - 0.06);
     }
 
     function shapePath(shape, r) {
@@ -2143,11 +2408,12 @@
       else ctx.arc(0, 0, r, 0, Math.PI * 2);
     }
 
-    function drawCrown(x, y, s, now) {
+    function drawCrown(x, y, s, now, hit) {
       const g = glowSprite('#facc15');
       if (g) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(g, x - s * 2, y - s * 1.8, s * 4, s * 4); ctx.restore(); }
       ctx.save();
-      ctx.translate(x, y + Math.sin(now / 250) * s * 0.08);
+      ctx.translate(x, y + Math.sin(now / 250) * s * 0.08 - (hit || 0) * s * 0.5);
+      if (hit) ctx.rotate(Math.sin(now / 30) * 0.35 * hit);
       ctx.beginPath();
       ctx.moveTo(-s, s * 0.55); ctx.lineTo(-s * 1.05, -s * 0.35); ctx.lineTo(-s * 0.5, s * 0.05); ctx.lineTo(0, -s * 0.7);
       ctx.lineTo(s * 0.5, s * 0.05); ctx.lineTo(s * 1.05, -s * 0.35); ctx.lineTo(s, s * 0.55); ctx.closePath();
@@ -2187,6 +2453,27 @@
           ctx.fillStyle = p.color;
           ctx.beginPath(); ctx.moveTo(0, -p.size); ctx.lineTo(p.size * 0.8, p.size * 0.6); ctx.lineTo(-p.size * 0.7, p.size * 0.5); ctx.closePath(); ctx.fill();
           ctx.restore();
+        } else if (p.kind === 'slash') {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = k;
+          ctx.strokeStyle = p.color; ctx.lineWidth = 5 * k + 1; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (1 - k) * 8, p.ang + Math.PI - 0.9, p.ang + Math.PI + 0.9); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5 * k;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (1 - k) * 8, p.ang + Math.PI - 0.6, p.ang + Math.PI + 0.6); ctx.stroke();
+        } else if (p.kind === 'bubble') {
+          p.y += p.vy;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = Math.min(1, k * 1.6);
+          ctx.strokeStyle = p.color; ctx.lineWidth = 1.5;
+          const rr = p.size * (1 + (1 - k) * 0.6);
+          ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.stroke();
+          if (p.life < 1) sparks(p.x, p.y, p.color, 3, 1.5);
+        } else if (p.kind === 'frost') {
+          p.x += p.vx; p.y += p.vy;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.min(1, k * 2) * 0.8;
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
         } else if (p.kind === 'beam') {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = k;
@@ -2313,7 +2600,8 @@
       const sx = shake > 0.3 ? (rand() - 0.5) * shake : 0;
       const sy = shake > 0.3 ? (rand() - 0.5) * shake : 0;
       shake *= 0.86;
-      const s = worldScale * cam.z;
+      const s = worldScale * (cam.z + zoomPulse);
+      zoomPulse *= 0.88;
       ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (viewW / 2 + sx - cam.x * s), dpr * (viewH / 2 + sy - cam.y * s));
 
       drawZone(now);
@@ -2335,14 +2623,44 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // 비네트
       const vg = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.35, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.75);
-      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(${Math.round(60 * vignettePulse)},0,${Math.round(10 * vignettePulse)},${0.55 + 0.25 * vignettePulse})`);
       ctx.fillStyle = vg; ctx.fillRect(0, 0, viewW, viewH);
+      vignettePulse *= 0.94;
+      updateLiveUi();
       if (flash > 0.01) {
         ctx.fillStyle = `rgba(${flashColor},${flash})`;
         ctx.fillRect(0, 0, viewW, viewH);
         flash *= 0.85;
       }
       drawAnnounce(now);
+    }
+
+    function updateLiveUi() {
+      if (headlessMode) return;
+      const live = running || Boolean(pendingResult);
+      // 팀 체력 게이지
+      const gauge = $('teamGauge');
+      if (gauge) {
+        const show = live && gameMode === 'team';
+        gauge.classList.toggle('show', show);
+        if (show && (gaugeTick++ % 6 === 0)) {
+          let ha = 0, hb = 0;
+          fighters.forEach((f) => { if (!f.alive) return; const v = Math.max(0, f.hp / f.maxHp); if (f.team === 'A') ha += v; else hb += v; });
+          const tot = ha + hb || 1;
+          const ga = $('teamGaugeA'), gb = $('teamGaugeB');
+          if (ga) ga.style.width = `${(ha / tot) * 100}%`;
+          if (gb) gb.style.width = `${(hb / tot) * 100}%`;
+        }
+      }
+      // 순위 지정: 다음 탈락자가 당첨일 때 화면 테두리 강조
+      const aliveN = fighters.filter((f) => f.alive).length;
+      const hot = live && !pendingResult && gameMode === 'rank' && targetRank > 1 && aliveN === targetRank && simTime >= countdownUntil;
+      stageArea.classList.toggle('hot', hot);
+      if (hot && !rankHotToast) {
+        rankHotToast = true;
+        showToast(`⚠️ 다음 탈락자가 ${targetRank}등 당첨!`);
+        sfx('phase');
+      }
     }
 
     // ================= 루프 =================
@@ -2375,6 +2693,7 @@
 
     resetHazards();
     resizeArena();
+    restoreSettings();
     autoGrowNames();
     layoutPreviewFighters();
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loop);
