@@ -349,6 +349,19 @@
       animation: cardIn 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
       text-align: center;
     }
+    .r-card { position: relative; }
+    .r-close {
+      position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 11px;
+      border: 1px solid #2c3a66; background: rgba(255,255,255,0.04); color: #94a3b8;
+      font-size: 1.2rem; line-height: 1; display: flex; align-items: center; justify-content: center;
+    }
+    .r-close:hover { color: #f1f5fb; background: rgba(255,255,255,0.1); }
+    .reopen-btn {
+      position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 8; display: none;
+      border: 1px solid rgba(250, 204, 21, 0.6); background: rgba(20, 16, 4, 0.92); color: #fde68a;
+      border-radius: 999px; padding: 10px 18px; font-size: 0.86rem; font-weight: 900; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .reopen-btn.show { display: block; }
     @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(0.92); } to { opacity: 1; transform: none; } }
     .r-tag { display: inline-block; font-size: 0.74rem; font-weight: 900; letter-spacing: 0.12em; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
     .r-tag.gold { color: #fde68a; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.45); }
@@ -428,7 +441,10 @@
     <aside class="sidebar">
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
-        <button type="button" id="btnSound" class="icon-btn on" onclick="toggleSound()">🔊 효과음</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btnSpeed" class="icon-btn" onclick="setSpeed(speedMult === 2 ? 1 : 2)" aria-pressed="false">⏩ 1배속</button>
+          <button type="button" id="btnSound" class="icon-btn on" onclick="toggleSound()">🔊 효과음</button>
+        </div>
       </div>
 
       <div>
@@ -465,7 +481,14 @@
               <span id="targetRankLabel">등 / 4명</span>
             </div>
           </div>
-          <div>탈락 순서가 곧 순위입니다. 1이면 최후 생존자, 참가 인원과 같은 숫자면 꼴찌(첫 탈락)가 당첨됩니다.</div>
+          <div class="row">
+            <label for="winCountInput"><b>당첨 인원</b></label>
+            <div class="rank-input">
+              <input type="number" id="winCountInput" class="rank-ctl" min="1" value="1" inputmode="numeric" oninput="onRankInput()" onblur="onRankBlur()" />
+              <span id="winCountLabel">명</span>
+            </div>
+          </div>
+          <div id="rankHint">탈락 순서가 곧 순위입니다. 1이면 최후 생존자, 참가 인원과 같은 숫자면 꼴찌(첫 탈락)가 당첨됩니다. 당첨 인원을 2 이상으로 하면 그 등수부터 여러 명이 당첨됩니다.</div>
         </div>
       </div>
 
@@ -520,7 +543,8 @@
       <div id="toastBanner" class="toast"></div>
       <div id="killFeed" class="kill-feed"></div>
       <div id="rankStrip" class="rank-strip"></div>
-      <div class="result" id="resultModal"><div class="r-card" id="resultCard"></div></div>
+      <button type="button" id="btnReopen" class="reopen-btn" onclick="reopenResult()">🏆 결과 다시 보기</button>
+      <div class="result" id="resultModal"><div class="r-card" id="resultCard" role="dialog" aria-modal="true" aria-label="경기 결과"></div></div>
     </main>
   </div>
 
@@ -593,6 +617,8 @@
     let currentMapKey = 'neon';
     let gameMode = 'champion';
     let targetRank = 1;
+    let winCount = 1;
+    let speedMult = 1;
 
     let fighters = [], projectiles = [], particles = [], rings = [], floatTexts = [], fieldItems = [];
     let eliminatedOrder = [];
@@ -660,8 +686,15 @@
       else if (kind === 'count') tone(660, 'sine', 0.12, 0.06);
       else if (kind === 'fight') { tone(523, 'sawtooth', 0.25, 0.05); tone(784, 'sawtooth', 0.3, 0.04); }
       else if (kind === 'phase') { tone(392, 'sawtooth', 0.2, 0.05, 784); }
+      else if (kind === 'beat') { tone(70, 'sine', 0.12, 0.12, 45); tone(62, 'sine', 0.12, 0.09, 40, 0.16); }
       else if (kind === 'win') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 'triangle', 0.35, 0.06, null, i * 0.09));
     }
+    function setSpeed(v) {
+      speedMult = v === 2 ? 2 : 1;
+      const b = $('btnSpeed');
+      if (b) { b.textContent = speedMult === 2 ? '⏩ 2배속' : '⏩ 1배속'; b.classList.toggle('on', speedMult === 2); b.setAttribute('aria-pressed', String(speedMult === 2)); }
+    }
+
     function toggleSound() {
       soundOn = !soundOn;
       const b = $('btnSound');
@@ -901,14 +934,27 @@
         if (document.activeElement !== inp) inp.value = String(targetRank);
       }
       setText('targetRankLabel', targetRank === n ? `등 (꼴찌) / ${n}명` : `등 / ${n}명`);
+      const maxCount = Math.max(1, Math.min(n - targetRank + 1, n - 1));
+      winCount = Math.min(Math.max(Math.round(winCount) || 1, 1), maxCount);
+      const ci = $('winCountInput');
+      if (ci) {
+        ci.max = String(maxCount);
+        if (document.activeElement !== ci) ci.value = String(winCount);
+      }
+      const last = targetRank + winCount - 1;
+      setText('winCountLabel', winCount > 1 ? `명 (${targetRank}~${last}등)` : '명');
     }
+
+    function rankLabelText(t, c) { return c > 1 ? `${t}~${t + c - 1}등` : `${t}등`; }
 
     function onRankInput() {
       if (running) return;
       const inp = $('targetRankInput');
       const v = parseInt(inp ? inp.value : '', 10);
-      if (Number.isNaN(v)) return;
-      targetRank = v;
+      const ci = $('winCountInput');
+      const c = parseInt(ci ? ci.value : '', 10);
+      if (!Number.isNaN(v)) targetRank = v;
+      if (!Number.isNaN(c)) winCount = c;
       updateRankLabel();
       renderRankStrip();
     }
@@ -916,6 +962,8 @@
     function onRankBlur() {
       const inp = $('targetRankInput');
       if (inp) inp.value = String(targetRank);
+      const ci = $('winCountInput');
+      if (ci) ci.value = String(winCount);
     }
 
     function autoGrowNames() {
@@ -989,8 +1037,8 @@
         const b = fighters.filter((f) => f.alive && f.team === 'B').length;
         add('블루 '); add(String(a), true, '#93c5fd'); add(' : '); add(String(b), true, '#fdba74'); add(' 오렌지');
       } else if (gameMode === 'rank') {
-        const left = Math.max(0, alive - targetRank);
-        add(`${targetRank}등 확정까지 `); add(String(left), true); add('명 탈락');
+        const left = Math.max(0, alive - (targetRank + winCount - 1));
+        add(`${rankLabelText(targetRank, winCount)} 확정까지 `); add(String(left), true); add('명 탈락');
       } else {
         add('생존 '); add(String(alive), true); add(` / ${total}`);
       }
@@ -1009,7 +1057,7 @@
         const slot = document.createElement('div');
         slot.className = 'slot';
         const f = byRank[r];
-        const isTarget = (gameMode === 'rank' && r === targetRank) || (gameMode === 'champion' && r === 1);
+        const isTarget = (gameMode === 'rank' && r >= targetRank && r < targetRank + winCount) || (gameMode === 'champion' && r === 1);
         if (f) slot.classList.add('filled');
         if (isTarget) slot.classList.add('target');
         if (gameMode === 'team' && f) slot.classList.add(f.team === 'A' ? 'team-a' : 'team-b');
@@ -1223,7 +1271,14 @@
       f.outAt = now;
       f.outBy = byName;
       eliminatedOrder.push(f);
-      if (killer) killer.kills += 1;
+      if (killer) {
+        killer.kills += 1;
+        if (!headlessMode && killer.alive && killer.hp < killer.maxHp * 0.2) {
+          floatText(killer.x, killer.y - killer.r - 14, '역전!', '#fb7185', 18);
+          rings.push({ x: killer.x, y: killer.y, r: killer.r, max: killer.r + 60, life: 1, color: '#fb7185', w: 6 });
+          showToast(`🔥 빈사 상태의 ${killer.name}, ${f.name}을(를) 쓰러뜨렸다!`);
+        }
+      }
       if (crown.id === f.id) crown.id = null;
       if (!headlessMode) {
         for (let k = 0; k < 12; k++) {
@@ -1362,6 +1417,8 @@
       if (opts.map && MAP_CONFIGS[opts.map]) currentMapKey = opts.map;
       if (typeof opts.rank === 'number' && !Number.isNaN(opts.rank)) targetRank = Math.round(opts.rank);
       targetRank = Math.min(Math.max(targetRank, 1), names.length);
+      if (typeof opts.count === 'number' && !Number.isNaN(opts.count)) winCount = Math.round(opts.count);
+      winCount = Math.min(Math.max(winCount, 1), Math.max(1, Math.min(names.length - targetRank + 1, names.length - 1)));
 
       const order = shuffleArray(names.map((name, origIdx) => ({ name, origIdx })));
       let teamMap = null;
@@ -1406,6 +1463,7 @@
 
       const modal = $('resultModal');
       if (modal) modal.classList.remove('show');
+      $('btnReopen')?.classList.remove('show');
       const feed = $('killFeed');
       if (feed) feed.textContent = '';
       setControlsLocked(true);
@@ -1431,7 +1489,7 @@
       q.set('n', namesForShare());
       q.set('m', gameMode);
       q.set('map', currentMapKey);
-      if (gameMode === 'rank') q.set('r', String(targetRank));
+      if (gameMode === 'rank') { q.set('r', String(targetRank)); if (winCount > 1) q.set('c', String(winCount)); }
       if (gameMode === 'team' && teamPickMode === 'manual') {
         const names = parsePlayers().slice(0, 40);
         const map = ensureTeamPreview(names);
@@ -1469,7 +1527,7 @@
           const map = ensureTeamPreview(names);
           ta = names.map((_, i) => i).filter((i) => map.get(i) === 'A').join('.');
         }
-        localStorage.setItem(STORE_KEY, JSON.stringify({ names: $('participantsInput')?.value || '', mode: gameMode, map: currentMapKey, rank: targetRank, tm: teamPickMode, ta }));
+        localStorage.setItem(STORE_KEY, JSON.stringify({ names: $('participantsInput')?.value || '', mode: gameMode, map: currentMapKey, rank: targetRank, count: winCount, tm: teamPickMode, ta, speed: speedMult }));
       } catch (_) {}
     }
 
@@ -1477,7 +1535,7 @@
       let cfg = null;
       try {
         const q = new URLSearchParams(location.search);
-        if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), rank: q.get('r'), tm: q.get('tm'), ta: q.get('ta'), fromUrl: true };
+        if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), rank: q.get('r'), count: q.get('c'), tm: q.get('tm'), ta: q.get('ta'), fromUrl: true };
       } catch (_) {}
       if (!cfg) { try { cfg = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) {} }
       if (!cfg || typeof cfg !== 'object') return;
@@ -1486,6 +1544,9 @@
       if (cfg.map && MAP_CONFIGS[cfg.map]) selectMap(cfg.map);
       const r = parseInt(cfg.rank, 10);
       if (r > 0) targetRank = r;
+      const c = parseInt(cfg.count, 10);
+      if (c > 0) winCount = c;
+      if (cfg.speed === 2) setSpeed(2);
       if (cfg.tm === 'manual') {
         const names = parsePlayers(ta ? ta.value : '').slice(0, 40);
         const aSet = new Set(String(cfg.ta || '').split('.').filter((x) => x !== '').map((x) => parseInt(x, 10)));
@@ -1525,6 +1586,7 @@
       setText('hudZone', '100%');
       stageArea.classList.remove('hot');
       $('teamGauge')?.classList.remove('show');
+      $('btnReopen')?.classList.remove('show');
       const modal = $('resultModal');
       if (modal) modal.classList.remove('show');
       const feed = $('killFeed');
@@ -1552,7 +1614,8 @@
         res.winners = winner === 'A' ? A.slice() : B.slice();
       } else if (gameMode === 'rank') {
         const idx = Math.min(Math.max(targetRank, 1), ranking.length) - 1;
-        res.winners = [ranking[idx]];
+        res.winners = ranking.slice(idx, idx + winCount);
+        res.count = winCount;
       } else {
         res.winners = [ranking[0]];
       }
@@ -1567,7 +1630,7 @@
       if (!headlessMode) {
         const pr = pendingResult;
         if (gameMode === 'team') doAnnounce(`${TEAM_INFO[pr.teams.winner].name} 팀 승리`, '', pr.teams.winner === 'A' ? '#93c5fd' : '#fdba74');
-        else if (gameMode === 'rank') doAnnounce(`${pr.target}등 확정`, pr.winners[0] || '', '#fde047');
+        else if (gameMode === 'rank') doAnnounce(`${rankLabelText(pr.target, pr.count || 1)} 확정`, pr.winners.join(' · '), '#fde047');
         else doAnnounce('CHAMPION', pr.ranking[0] || '', '#fde047');
         sfx('win');
       }
@@ -1623,6 +1686,12 @@
       const modal = $('resultModal');
       if (!card || !modal) return;
       card.textContent = '';
+      const closeBtn = el('button', 'r-close', '✕');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', '결과 창 닫기');
+      closeBtn.onclick = closeResult;
+      card.appendChild(closeBtn);
+      $('btnReopen')?.classList.remove('show');
       const top = res.rankingFighters[0];
 
       if (res.mode === 'team') {
@@ -1650,13 +1719,24 @@
         card.appendChild(teams);
       } else if (res.mode === 'rank') {
         const idx = Math.min(Math.max(res.target, 1), res.rankingFighters.length) - 1;
-        const pick = res.rankingFighters[idx];
-        card.appendChild(el('div', 'r-tag sky', `${idx + 1}등 당첨`));
-        card.appendChild(avatarEl(pick));
-        card.appendChild(el('div', 'r-name gold', pick.name));
-        card.appendChild(el('div', 'r-sub', idx === res.rankingFighters.length - 1 ? '가장 먼저 탈락했습니다' : idx === 0 ? '끝까지 살아남았습니다' : `${res.rankingFighters.length}명 중 ${idx + 1}등`));
+        const cnt = Math.max(1, res.count || 1);
+        const picks = res.rankingFighters.slice(idx, idx + cnt);
+        const pick = picks[0];
+        card.appendChild(el('div', 'r-tag sky', `${rankLabelText(idx + 1, cnt)} 당첨`));
+        if (cnt > 1) {
+          const row = el('div');
+          row.style.cssText = 'display:flex;justify-content:center;gap:10px;margin-bottom:10px;';
+          picks.forEach((f) => { const av = avatarEl(f, 'md'); av.style.margin = '0'; row.appendChild(av); });
+          card.appendChild(row);
+          card.appendChild(el('div', 'r-name gold', picks.map((f) => f.name).join(' · ')));
+          card.appendChild(el('div', 'r-sub', `${res.rankingFighters.length}명 중 ${cnt}명 당첨`));
+        } else {
+          card.appendChild(avatarEl(pick));
+          card.appendChild(el('div', 'r-name gold', pick.name));
+          card.appendChild(el('div', 'r-sub', idx === res.rankingFighters.length - 1 ? '가장 먼저 탈락했습니다' : idx === 0 ? '끝까지 살아남았습니다' : `${res.rankingFighters.length}명 중 ${idx + 1}등`));
+        }
         const chips = el('div', 'r-chips');
-        res.rankingFighters.forEach((f, i) => chips.appendChild(rankChip(f, i, i === idx)));
+        res.rankingFighters.forEach((f, i) => chips.appendChild(rankChip(f, i, i >= idx && i < idx + cnt)));
         card.appendChild(chips);
       } else {
         card.appendChild(el('div', 'r-tag gold', 'CHAMPION'));
@@ -1696,13 +1776,24 @@
       modal.classList.add('show');
     }
 
+    function closeResult() {
+      const modal = $('resultModal');
+      if (!modal || !modal.classList.contains('show')) return;
+      modal.classList.remove('show');
+      if (lastResult && !running) $('btnReopen')?.classList.add('show');
+    }
+
+    function reopenResult() {
+      if (lastResult && !running) openResultModal(lastResult);
+    }
+
     function copyResult(res) {
       let text;
       if (res.mode === 'team') {
         const w = res.teams.winner, l = w === 'A' ? 'B' : 'A';
         text = `[아레나 배틀로얄] ${TEAM_INFO[w].name} 팀 승리\n승리: ${res.teams[w].join(', ')}\n패배: ${res.teams[l].join(', ')}`;
       } else if (res.mode === 'rank') {
-        text = `[아레나 배틀로얄] ${res.target}등 당첨: ${res.winners[0]}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
+        text = `[아레나 배틀로얄] ${rankLabelText(res.target, res.count || 1)} 당첨: ${res.winners.join(', ')}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
       } else {
         text = `[아레나 배틀로얄] 챔피언: ${res.winners[0]}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
       }
@@ -2304,6 +2395,18 @@
         });
         ctx.restore();
       }
+      // 속도선
+      if (running && sp > 7.5) {
+        const ux = f.vx / sp, uy = f.vy / sp;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        for (let k = -1; k <= 1; k++) {
+          const ox = -uy * k * r * 0.6, oy = ux * k * r * 0.6;
+          const len = r * (1.4 + (sp - 7.5) * 0.3) * (k === 0 ? 1.3 : 1);
+          ctx.beginPath(); ctx.moveTo(x - ux * r * 1.1 + ox, y - uy * r * 1.1 + oy); ctx.lineTo(x - ux * (r * 1.1 + len) + ox, y - uy * (r * 1.1 + len) + oy); ctx.stroke();
+        }
+        ctx.restore();
+      }
       // 발광
       const g = glowSprite(f.color);
       if (g) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + (now < f.rageUntil ? 0.35 : 0); ctx.drawImage(g, x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8); ctx.restore(); }
@@ -2376,7 +2479,18 @@
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(f.name, x, ny);
 
-      if (crown.id === f.id && running) drawCrown(x, ny - 24 * lab, 12 * lab, now, f.crownHit);
+      if (crown.id === f.id && running) {
+        const danger = f.hp < f.maxHp * 0.4 || Math.hypot(f.x, f.y) > zoneR - f.r * 2.5;
+        if (danger) {
+          const t = (now % 700) / 700;
+          ctx.save();
+          ctx.strokeStyle = `rgba(244,63,94,${0.8 * (1 - t)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(x, y, r + 6 + t * 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        drawCrown(x, ny - 24 * lab, 12 * lab, now, f.crownHit);
+      }
       f.crownHit = Math.max(0, f.crownHit - 0.06);
     }
 
@@ -2626,6 +2740,14 @@
       vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(${Math.round(60 * vignettePulse)},0,${Math.round(10 * vignettePulse)},${0.55 + 0.25 * vignettePulse})`);
       ctx.fillStyle = vg; ctx.fillRect(0, 0, viewW, viewH);
       vignettePulse *= 0.94;
+      if (running && !pendingResult && currentPhase === 3) {
+        const beat = (simTime % 900) / 900;
+        const pulseA = beat < 0.12 ? (1 - beat / 0.12) : beat > 0.18 && beat < 0.3 ? (1 - (beat - 0.18) / 0.12) * 0.6 : 0;
+        ctx.fillStyle = `rgba(190,18,60,${0.07 + 0.08 * pulseA})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+        const bi = Math.floor(simTime / 900);
+        if (bi !== renderArena._beat) { renderArena._beat = bi; sfx('beat'); }
+      }
       updateLiveUi();
       if (flash > 0.01) {
         ctx.fillStyle = `rgba(${flashColor},${flash})`;
@@ -2654,11 +2776,11 @@
       }
       // 순위 지정: 다음 탈락자가 당첨일 때 화면 테두리 강조
       const aliveN = fighters.filter((f) => f.alive).length;
-      const hot = live && !pendingResult && gameMode === 'rank' && targetRank > 1 && aliveN === targetRank && simTime >= countdownUntil;
+      const hot = live && !pendingResult && gameMode === 'rank' && aliveN >= 3 && aliveN >= targetRank && aliveN <= targetRank + winCount - 1 && simTime >= countdownUntil;
       stageArea.classList.toggle('hot', hot);
       if (hot && !rankHotToast) {
         rankHotToast = true;
-        showToast(`⚠️ 다음 탈락자가 ${targetRank}등 당첨!`);
+        showToast(`⚠️ 지금부터 탈락하면 당첨! (${rankLabelText(targetRank, winCount)})`);
         sfx('phase');
       }
     }
@@ -2666,7 +2788,8 @@
     // ================= 루프 =================
     function loop(now) {
       const cur = typeof now === 'number' ? now : performance.now();
-      acc += Math.min(Math.max(0, cur - (lastReal || cur)), 250);
+      const mult = running && simTime >= countdownUntil ? speedMult : 1;
+      acc += Math.min(Math.max(0, cur - (lastReal || cur)), 250) * mult;
       lastReal = cur;
       while (acc >= STEP) {
         simTime += STEP;
@@ -2690,6 +2813,11 @@
         return { ranking: r.ranking, winners: r.winners, teams: r.teams };
       }
     };
+
+    if (document.addEventListener) {
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeResult(); });
+      $('resultModal')?.addEventListener('click', (e) => { if (e.target === $('resultModal')) closeResult(); });
+    }
 
     resetHazards();
     resizeArena();
