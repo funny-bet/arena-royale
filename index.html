@@ -1409,7 +1409,18 @@
     .map-card[data-map="rift"] .thumb{--thumb-ring:#22d3ee;}
     .map-card[data-map="collapse"] .thumb{--thumb-ring:#fbbf24;}
     /* Sidebar settings: compact mode-specific content, expanding spacing only on tall desktop displays. */
-    .sidebar .settings-section{min-width:0;border-bottom:1px solid var(--line);padding-bottom:var(--ui-gap);}
+    .sidebar .settings-section{min-width:0;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:10px;}
+    .sidebar .sidebar-main{gap:12px;overflow-anchor:none;}
+    .sidebar .settings-section .settings-step{display:inline-flex;align-items:center;justify-content:center;background:rgba(56,189,248,.11);border:1px solid rgba(56,189,248,.18);border-radius:6px;width:24px;height:24px;margin-right:7px;font-size:11px;}
+    html[data-theme="light"] .sidebar .settings-section{background:#f5f7fb;}
+    html[data-theme="light"] .sidebar .settings-step{color:#2563a8;}
+    .sidebar .settings-section .sec-label{color:var(--text);}
+    .sidebar .settings-section .names-heading{gap:3px;}
+    .sidebar .settings-section .names-help summary{width:18px;}
+    .sidebar .settings-section .text-action{font-size:11px;}
+    .sidebar .settings-section .seg{margin-top:3px;}
+    .sidebar .settings-section .opt-box{background:var(--panel);}
+    .sidebar .settings-section #optTeam,.sidebar .settings-section #optRank{border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0 0;margin-top:9px;background:transparent;}
     .sidebar .settings-step{color:var(--accent);font-size:.83em;font-weight:800;margin-right:6px;}
     .sidebar .settings-section .sec-label{font-weight:750;}
     .sidebar .roster-actions{margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
@@ -1423,11 +1434,21 @@
     .sidebar .participant-chips .name-chip{min-height:24px;padding:3px 5px;min-width:0;}
     .sidebar .participant-chips .name-chip:not(.more-chip){background:var(--chip-bg,var(--panel-2));border-color:var(--chip-border,var(--line));}
     .sidebar .participant-chips .more-chip{justify-content:center;color:var(--muted);}
-    .sidebar .team-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
-    .sidebar .team-col{min-width:0;padding:7px;}
+    .sidebar .team-cols{grid-template-columns:minmax(0,1fr);gap:7px;}
+    .sidebar .team-col{min-width:0;padding:8px;}
     .sidebar .team-col h4{display:flex;justify-content:space-between;margin-bottom:5px;}
-    .sidebar .team-col .names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:100px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;}
-    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 3px;font-size:var(--ui-small);line-height:1.35;text-align:left;}
+    .sidebar .team-col .names{--team-row:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--team-row);gap:5px;max-height:calc(var(--team-row)*2 + 5px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-anchor:none;}
+    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 6px;font-size:var(--ui-font);font-weight:600;line-height:1.35;text-align:left;border:1px solid var(--line-2);}
+    .sidebar .team-col .names::-webkit-scrollbar,.sidebar .rank-picks::-webkit-scrollbar{display:block;width:5px;}
+    .sidebar .team-col .names::-webkit-scrollbar-thumb,.sidebar .rank-picks::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;}
+    .sidebar .team-col.a .names{scrollbar-color:#5984b8 transparent;}
+    .sidebar .team-col.b .names{scrollbar-color:#b77b53 transparent;}
+    .sidebar .team-col.a .names::-webkit-scrollbar-thumb{background:#5984b8;}
+    .sidebar .team-col.b .names::-webkit-scrollbar-thumb{background:#b77b53;}
+    .sidebar .team-col .names .team-member .member-name{color:var(--text);background:transparent;border:0;padding:0;font-size:inherit;font-weight:inherit;}
+    html[data-theme="light"] .sidebar .team-col .names .team-member .member-name{background:transparent;}
+    .sidebar .rank-picks{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:32px;max-height:106px;overflow-anchor:none;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;}
+    .sidebar #rankSelectionSummary{max-height:3.2em;overflow-y:auto;scrollbar-width:thin;}
     .sidebar .team-member .avatar{display:grid;place-items:center;width:13px;height:13px;flex:0 0 13px;margin:0;padding:0;border:0;background:none;box-shadow:none;filter:none;}
     .sidebar .team-member .avatar i{width:12px;height:12px;margin:0;}
     .sidebar .team-member .member-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;font:inherit;}
@@ -1444,11 +1465,13 @@
     .sidebar .guide-link{align-self:center;color:var(--muted);background:none;border:0;font-size:var(--ui-small);padding:3px 6px;line-height:1.4;cursor:pointer;}
     .sidebar .guide-link:hover{color:var(--accent);text-decoration:underline;}
     .sidebar .guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-    @media(min-width:861px) and (max-height:1000px){.sidebar .sidebar-main{gap:7px;}.sidebar .settings-section{padding-bottom:7px;}.sidebar .seg button{padding-top:8px;padding-bottom:8px;}.sidebar .compact-details{padding:6px 9px;}}
+    @media(min-width:861px) and (max-height:1000px){.sidebar .sidebar-main{gap:11px;}.sidebar .settings-section{padding:10px;}.sidebar .seg button{padding-top:8px;padding-bottom:8px;}.sidebar .compact-details{padding:6px 9px;}}
     @media(max-height:500px){.sidebar > .support-footer{gap:0;padding-top:3px;}.sidebar #btnSupport{min-height:30px;padding:3px 4px;}.sidebar .support-footer .feedback-row a{padding:2px 6px;}}
-    @media(min-width:861px) and (min-height:1001px){.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .sidebar-main{gap:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .settings-section{padding-bottom:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .seg button{padding-top:14px;padding-bottom:14px;}}
-    @media(min-width:861px) and (max-height:850px){.sidebar:is([data-mode="team"],[data-mode="rank"]) .sidebar-main{gap:6px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .settings-section{padding-bottom:6px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .map-mechanic-summary{padding:5px 7px;}.sidebar .team-col .names{max-height:78px;}.sidebar .rank-picks{max-height:90px;}}
-    @media(min-width:861px) and (max-height:760px){.sidebar .sidebar-main{gap:6px;}.sidebar .settings-section{padding-bottom:5px;}.sidebar .map-mechanic-summary{padding:5px 7px;}.sidebar .team-col .names{max-height:68px;}}
+    @media(min-width:861px) and (min-height:1001px){.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .sidebar-main{gap:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .settings-section{padding:13px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .seg button{padding-top:14px;padding-bottom:14px;}}
+    @media(min-width:861px) and (max-height:850px){.sidebar:is([data-mode="team"],[data-mode="rank"]) .sidebar-main{gap:8px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .settings-section{padding:8px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .map-mechanic-summary{padding:5px 7px;}}
+    @media(min-width:861px) and (max-height:760px){.sidebar .sidebar-main{gap:7px;}.sidebar .settings-section{padding:7px;}.sidebar .map-mechanic-summary{padding:5px 7px;}}
+    @media(min-width:861px) and (max-width:1199px){.sidebar .settings-section{padding:7px;}.sidebar .team-col{padding:5px;}.sidebar .team-col .names .team-member{padding:4px 3px;gap:3px;font-size:12px;}.sidebar .settings-section .text-action{font-size:10px;}}
+    @media(max-width:380px){.sidebar .settings-section{padding:8px;}.sidebar .team-col .names .team-member{padding:4px 3px;font-size:12px;}}
     .shp-octagon{clip-path:polygon(95.27% 31.25%,95.27% 68.75%,68.75% 95.27%,31.25% 95.27%,4.73% 68.75%,4.73% 31.25%,31.25% 4.73%,68.75% 4.73%);}
     .shp-cross{clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%);}
     .shp-star6{clip-path:polygon(50.00% 1.00%,63.54% 26.54%,92.44% 25.50%,77.09% 50.00%,92.44% 74.50%,63.54% 73.46%,50.00% 99.00%,36.46% 73.46%,7.56% 74.50%,22.91% 50.00%,7.56% 25.50%,36.46% 26.54%);}
@@ -1472,7 +1495,7 @@
 
       <div class="sidebar-main">
       <div class="settings-section">
-        <span class="sec-label"><span class="settings-step" aria-hidden="true">01</span>당첨 방식</span>
+        <span class="sec-label"><span class="settings-step" aria-hidden="true">01</span>게임 모드</span>
         <div class="seg">
           <button type="button" id="modeChampion" class="active" onclick="setGameMode('champion')"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 4 5 5-7 5 7 4-5-2 13H5z"/></svg>챔피언<small>최후의 1인</small></button>
           <button type="button" id="modeTeam" onclick="setGameMode('team')"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>팀전<small>두 팀의 대결</small></button>
@@ -1495,7 +1518,6 @@
           <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5"/></svg>초기화</button>
           <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>링크 복사</button>
         </div>
-      </div>
         <div id="optTeam" class="opt-box">
           <div class="row" style="justify-content:flex-start; gap:6px;">
             <b style="margin-right:4px;">팀 편성</b>
@@ -1522,6 +1544,7 @@
         <div id="rankSelectionSummary" aria-live="polite"></div>
         <div id="rankHint" class="hint">참가자를 입력한 뒤 당첨될 등수를 선택하세요.</div>
       </div>
+      </div>
 
       <div class="settings-section">
         <span class="sec-label"><span class="settings-step" aria-hidden="true">03</span>아레나 선택</span>
@@ -1537,9 +1560,9 @@
       </div>
       </div>
       <div class="guide-links">
-        <button type="button" class="guide-link" onclick="openGameGuide()">게임 방법 및 역전 규칙 ↗</button>
+        <button type="button" class="guide-link" onclick="openGuideSection('aboutTitle')">게임 설명 ↗</button>
         <span class="guide-separator" aria-hidden="true">|</span>
-        <button type="button" class="guide-link" onclick="openUpdateGuide()">최근 업데이트 ↗</button>
+        <button type="button" class="guide-link" onclick="openGuideSection('faqTitle')">자주 묻는 질문 ↗</button>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>개발자 카페인 충전해주기</span></button>
@@ -1639,7 +1662,7 @@
   </dialog>
   <section class="about" aria-labelledby="aboutTitle">
     <div class="about-in">
-      <h2 id="aboutTitle">아레나 배틀로얄 — 이름만 넣으면 끝나는 내기·추첨 게임</h2>
+      <h2 id="aboutTitle" tabindex="-1">아레나 배틀로얄 — 이름만 넣으면 끝나는 내기·추첨 게임</h2>
       <p class="about-lead">커피 내기, 점심 내기, 발표 순서 정하기, 청소 당번 뽑기, 경품 추첨, 팀 나누기까지. 이름을 입력하고 <b>대결 시작</b>을 누르면 캐릭터들이 아레나에서 싸우고, 탈락 순서대로 순위가 정해집니다. 설치나 로그인 없이 무료로 즐겨 보세요.</p>
       <div class="about-facts"><span>2~30명 참가</span><span>8개 아레나</span><span>3가지 당첨 방식</span><span>12종 캐릭터 도형</span></div>
 
@@ -1680,7 +1703,7 @@
         <li class="about-card"><h4>대결 시작</h4><p>대결을 보고 결과를 확인하세요. 결과 복사와 게임 링크 복사로 단톡방에 공유할 수 있습니다.</p></li>
       </ol>
 
-      <h3>자주 묻는 질문</h3>
+      <h3 id="faqTitle" tabindex="-1">자주 묻는 질문</h3>
       <div class="about-faq">
         <details id="comebackGuide"><summary>역전 규칙은 어떻게 적용되나요?</summary><p>개인전 기준 체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b>가 적용됩니다. 아이템과 맵 기믹으로 승부가 뒤집힐 수 있습니다.</p></details>
         <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
@@ -2218,9 +2241,13 @@
 
     function toggleTeamMember(i) {
       if (running || !teamPreview) return;
+      const a=$('teamANames'),b=$('teamBNames'),main=$('gameSidebar')?.querySelector?.('.sidebar-main');
+      const offsets=[a,b,main].map(el=>el?.scrollTop||0);
       const cur = teamPreview.map.get(i);
       teamPreview.map.set(i, cur === 'A' ? 'B' : 'A');
       layoutPreviewFighters();
+      // Other UI updates may change layout; apply the offsets once more at the end.
+      [a,b,main].forEach((el,k)=>{if(el)el.scrollTop=offsets[k];});
     }
 
     function teamCounts(map) {
@@ -2285,7 +2312,8 @@
     function renderTeamPreview(names, teamMap) {
       const a = $('teamANames'), b = $('teamBNames');
       if (!a || !b || !a.appendChild) return;
-      const scrollA=a.scrollTop||0,scrollB=b.scrollTop||0;
+      const main=$('gameSidebar')?.querySelector?.('.sidebar-main');
+      const scrollA=a.scrollTop||0,scrollB=b.scrollTop||0,scrollMain=main?.scrollTop||0;
       const focusIdx=document.activeElement?.dataset?.teamMember;
       a.textContent = ''; b.textContent = '';
       if (!teamMap) return;
@@ -2304,12 +2332,13 @@
         }
         if (teamMap.get(i) === 'A') { a.appendChild(s); ca++; } else { b.appendChild(s); cb++; }
       });
-      a.scrollTop=scrollA;b.scrollTop=scrollB;
-      if(focusIdx!==undefined){const target=[...a.children,...b.children].find(el=>el.dataset.teamMember===focusIdx);target?.focus?.({preventScroll:true});}
       setText('teamAHead', `블루 · ${ca}명`);
       setText('teamBHead', `오렌지 · ${cb}명`);
       const warning=manual&&(ca===0||cb===0)?'두 팀 모두 1명 이상 있어야 합니다.':manual&&Math.abs(ca-cb)>=2?'인원 차이가 2명 이상이면 보정이 정확하지 않을 수 있어요.':'';
       if(warning)setText('noticeMsg',[$('noticeMsg')?.textContent,warning].filter(Boolean).join(' · '));
+      // Restore both list offsets after rebuilding the cards and moving focus.
+      if(focusIdx!==undefined){const target=[...a.children,...b.children].find(el=>el.dataset.teamMember===focusIdx);target?.focus?.({preventScroll:true});}
+      a.scrollTop=scrollA;b.scrollTop=scrollB;if(main)main.scrollTop=scrollMain;
     }
 
     // ================= UI 컨트롤 =================
@@ -2395,6 +2424,7 @@
       }
       const box = $('rankPicks');
       if (box && box.appendChild) {
+        const scrollTop=box.scrollTop||0;
         box.textContent = '';
         if (n >= 2) for (let r=1; r<=n; r++) {
           const picked = selectedRanks.includes(r);
@@ -2407,6 +2437,7 @@
           b.addEventListener('click',()=>toggleWinningRank(r));
           box.appendChild(b);
         }
+        box.scrollTop=scrollTop;
       }
       const ready = n >= 2 && selectedRanks.length === winCount;
       setText('rankCountSummary',(n>=2?selectedRanks.length:0)+' / '+winCount+' 선택');
@@ -2430,7 +2461,7 @@
       syncHud();
       // Re-rendering the grid should not lose keyboard focus.
       const next=$('rankPicks')?.querySelector?.('[data-rank="'+rank+'"]');
-      if (next && !next.disabled) next.focus();
+      if (next && !next.disabled) next.focus({preventScroll:true});
     }
 
     function onRankInput() {
@@ -2507,16 +2538,6 @@
       const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       title.focus({preventScroll:true});
       title.scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
-    }
-
-    function openGameGuide() {
-      const rules=$('comebackGuide');
-      if(rules)rules.open=true;
-      openGuideSection('gameGuideTitle');
-    }
-
-    function openUpdateGuide() {
-      openGuideSection('updateGuideTitle');
     }
 
     function returnToArena() {
