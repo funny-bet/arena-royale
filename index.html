@@ -575,10 +575,6 @@
     .names-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
     .text-action { border: 0; background: transparent; color: var(--accent); font-size: .76rem; font-weight: 550; padding: 4px 0; }
     .text-action[hidden] { display: none; }
-    .participant-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; overflow-y: auto; }
-    .participant-chips:empty { display: none; }
-    .participant-chips .name-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 26px; max-width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 4px 7px; color: var(--text); background: var(--panel-2); line-height: 1.35; }
-    .participant-chips .chip-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: inherit; }
     .btn { font-weight: 650; border-radius: 10px; min-height: 40px; }
     .btn-start { background: #2871c9; box-shadow: 0 3px 12px rgba(40,113,201,.18); font-weight: 700; }
     .sidebar .btn-start { flex: 2; }
@@ -631,7 +627,6 @@
     .sidebar .support-note { margin: 0; }
     .seg button { padding: 7px 3px; gap: 2px; }
     .names-heading .sec-label { margin-bottom: 5px; }
-    .participant-chips { max-height: 48px; }
     .map-picker { width: 100%; text-align: left; gap: 11px; min-height: 54px; padding: 9px 12px; color: var(--text); }
     .map-picker .thumb { width: 29px; height: 29px; }
     .map-picker-label { flex: 1; min-width: 0; display: grid; gap: 1px; }
@@ -716,7 +711,6 @@
     .sidebar textarea::placeholder { color:var(--muted); opacity:.85; }
     .sidebar textarea:focus::placeholder { opacity:0; }
     .names-meta,.sidebar .text-action { font-size:.78rem; }
-    .participant-chips .name-chip { font-size:.8rem; }
     .map-picker-label strong { font-size:.95rem; font-weight:650; }
     .map-picker-label small { font-size:.8rem; color:var(--ui-secondary); }
 
@@ -872,7 +866,6 @@
     .stage.mobile-combat .team-gauge,.stage.mobile-combat .duel-hud { top:calc(var(--hud-bottom,92px) + 6px); }
     .stage.mobile-combat:has(.team-gauge.show) .combat-announcement { top:calc(var(--hud-bottom,92px) + 22px); }
     .stage.narrow-hud .hud { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
-    .stage.narrow-hud .hud-time { grid-column:2; grid-row:1; }
     .stage.narrow-hud .hud-actions { grid-column:3; grid-row:1; gap:5px; }
     .stage.narrow-hud .hud-info { grid-column:1 / -1; grid-row:2; gap:4px; }
     .stage.mobile-combat .hud .pill.map-pill { display:inline-flex; }
@@ -903,14 +896,12 @@
     .hud .hud-time { grid-column:2; grid-row:1; align-self:start; justify-self:center; display:inline-flex; flex-direction:row; align-items:center; justify-content:center; padding:7px 12px; white-space:nowrap; }
 
     .hud #hudElapsed { display:block; white-space:nowrap; line-height:1; }
-    .hud .hud-actions { grid-column:3; grid-row:1; }
     #btnStop:not(:disabled) { color:#f87171; }
     #btnStop svg rect { stroke:currentColor; }
     .pause-panel { width:max-content; max-width:calc(100% - 20px); padding:18px clamp(10px,4vw,24px); }
 
     .pause-panel small { font-size:clamp(11px,3.3vw,13px); }
     .stage.compact-hud .hud { grid-template-columns:minmax(0,1fr) auto auto; gap:8px; }
-    .stage.compact-hud .hud .hud-time { justify-self:end; }
 
     .stage.compact-hud .hud .hud-info { grid-column:1; grid-row:1; }
     .stage.compact-hud .hud .hud-status-group .pill { min-height:30px; }
@@ -931,7 +922,6 @@
     .hud .hud-time { height:40px; min-height:40px; box-sizing:border-box; flex-wrap:nowrap; gap:7px; padding:0 10px; }
 
     .hud .hud-time svg { display:block; flex:0 0 18px; width:18px; height:18px; }
-    .hud .hud-time #hudElapsed { line-height:1; display:block; }
     #btnStop svg rect { fill:currentColor; stroke:none; }
     #btnRecord { color:#cbd5e1; }
     #btnRecord:not(:disabled) .record-dot { fill:#f87171; stroke:none; }
@@ -963,7 +953,6 @@
     #modeChampion .mode-icon,#modeTeam .mode-icon { fill:currentColor; }
     /* Center the timer in wide arenas; keep it in the control group on compact/touch layouts. */
 
-    .stage .hud .hud-actions { grid-row:1; }
     .stage .hud .hud-time { flex:0 0 auto; align-self:center; justify-self:auto; }
     .stage:not(.compact-hud):not(.mobile-toolbar) .hud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
     .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-info{grid-column:1;grid-row:1;max-width:100%;}
@@ -1073,7 +1062,7 @@
     .sidebar .opt-box{font-size:var(--ui-small);padding:var(--ui-gap);line-height:1.55;overflow-wrap:anywhere;}
     .sidebar .opt-box .row,.sidebar .names-heading{flex-wrap:wrap;}
     .sidebar textarea{font-size:var(--ui-font);min-height:54px;padding:9px;line-height:1.5;}
-    .sidebar .names-meta,.sidebar .text-action,.sidebar .participant-chips .name-chip{font-size:var(--ui-small);}
+    .sidebar .names-meta,.sidebar .text-action{font-size:var(--ui-small);}
     .sidebar .map-picker{min-height:calc(var(--ui-control) + 8px);padding:7px var(--ui-gap);gap:var(--ui-gap);}
     .sidebar .map-picker .thumb{width:calc(var(--ui-icon) + 7px);height:calc(var(--ui-icon) + 7px);flex:none;}
     .sidebar .map-picker-label strong{font-size:var(--ui-font);}
@@ -1093,7 +1082,7 @@
     .stage .hud .pill{font-size:var(--ui-small);padding:5px 7px;min-height:var(--hud-control);line-height:1.3;}
     .stage .hud .hud-map-group{min-width:0;max-width:100%;gap:var(--hud-gap);}
     .stage .hud .hud-map-group .map-pill{min-height:var(--hud-control);max-width:100%;min-width:0;}
-    .stage .hud .hud-actions{gap:var(--hud-gap);min-width:0;align-items:center;grid-column:2;}
+    .stage .hud .hud-actions{gap:var(--hud-gap);min-width:0;align-items:center;grid-column:2;grid-row:1;}
     .stage .hud .hud-actions .hud-control,.stage .hud #btnShowSidebar{width:var(--hud-control);height:var(--hud-control);flex:0 0 var(--hud-control);}
     .stage .hud .hud-control svg,.stage .hud #btnShowSidebar svg{width:var(--hud-icon);height:var(--hud-icon);}
     .stage .hud .hud-time{height:var(--hud-control);min-height:var(--hud-control);padding:0 8px;gap:5px;}
@@ -1415,10 +1404,8 @@
     @container setting-card (max-width:300px){.sidebar .fold-head{column-gap:8px;}}
     @container setting-card (max-width:230px){.sidebar .fold-head:not([aria-expanded="true"]){grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:'title chevron' 'summary summary';row-gap:3px;}.sidebar .fold-summary{text-align:left;padding:0 0 0 31px;}}
     .sidebar #rosterSummaryCards:not([hidden]){display:block;min-width:0;}
-    .sidebar #rosterSummaryCards .participant-chips{margin-top:6px;}
     .sidebar #rosterOpenCards{min-width:0;}
     .sidebar #foldBodyRoster:has(#participantsInput:focus:placeholder-shown) #rosterOpenCards{display:none!important;}
-    .sidebar .fold-summary[data-incomplete="true"]{color:var(--muted);}
     .sidebar #foldSummaryMode[data-mode="champion"]{color:var(--mode-champion);}
     .sidebar #foldSummaryMode[data-mode="team"]{color:var(--mode-team);}
     .sidebar #foldSummaryMode[data-mode="rank"]{color:var(--mode-rank);}
@@ -1456,12 +1443,12 @@
     .sidebar #participantsInput{box-sizing:border-box;line-height:1.5;padding:6px 9px;height:calc(3em + 14px);min-height:calc(3em + 14px);max-height:calc(3em + 14px);resize:none;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;}
     .sidebar #participantsInput::-webkit-scrollbar{display:block;width:5px;}
     .sidebar #participantsInput::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px;}
-    .sidebar .participant-chips{--roster-row:30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--roster-row);gap:4px;max-height:calc(var(--roster-row)*3 + 8px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;overscroll-behavior:contain;align-content:start;}
+    .sidebar .participant-chips{--roster-row:30px;margin-top:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--roster-row);gap:4px;max-height:calc(var(--roster-row)*3 + 8px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;overscroll-behavior:contain;align-content:start;}
     .sidebar .participant-chips:empty{display:none;}
-    .sidebar .participant-chips .name-chip{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:0;height:100%;box-sizing:border-box;padding:0 3px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;background:var(--chip-bg,var(--panel-2));border-color:var(--chip-border,var(--line));}
+    .sidebar .participant-chips .name-chip{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:0;max-width:100%;height:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:0 3px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;background:var(--chip-bg,var(--panel-2));border-color:var(--chip-border,var(--line));}
     /* Roster icons use their own SVG viewBox; result avatars remain independent. */
     .sidebar :is(.participant-chips,.team-member) .roster-avatar{--mini-slot:21px;display:block;width:var(--mini-slot);height:var(--mini-slot);flex:0 0 var(--mini-slot);align-self:center;margin:0;padding:0;border:0;background:none;box-shadow:none;filter:none;}
-    .sidebar .participant-chips .chip-name{flex:0 1 auto;align-self:center;min-width:0;max-width:100%;text-align:center;line-height:1.2;}
+    .sidebar .participant-chips .chip-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;align-self:center;min-width:0;max-width:100%;text-align:center;line-height:1.2;}
     .sidebar .participant-chips:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
     .sidebar .participant-chips::-webkit-scrollbar{display:block;width:4px;}
     .sidebar .participant-chips::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;}
