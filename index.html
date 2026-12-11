@@ -1123,6 +1123,20 @@
     #recordFolderLabel{min-width:0;overflow-wrap:anywhere;}
     #btnRecordFolder{flex:none;min-height:36px;}
     #btnRecordPrepare{width:100%;min-height:42px;margin-top:12px;}
+    /* Semantic toolbar colors and consistent result alignment. */
+    #btnSound.on { color:#79baff; }
+    #btnSound:not(.on) { color:#fda4af; }
+    #btnHideSidebar,#btnShowSidebar { color:#c99cff; }
+    html[data-theme="light"] #btnSound.on { color:#1d65c0; }
+    html[data-theme="light"] #btnSound:not(.on) { color:#be123c; }
+    html[data-theme="light"] #btnHideSidebar { color:#7543bf; }
+    .r-head { height:auto; min-height:38px; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:.78rem; font-weight:600; line-height:1.4; white-space:normal; overflow:visible; }
+    .r-head .r-meta-item { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; line-height:1.4; font-size:inherit; font-weight:inherit; }
+    .r-head .r-meta-item svg { display:block; flex:none; width:14px; height:14px; color:#93c5fd; }
+    .r-head .r-meta-map { color:#a5f3fc; }
+    .r-head .r-meta-time { font-variant-numeric:tabular-nums; }
+    .r-card .result-support { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; margin:0; padding:16px 6px; min-height:48px; font-size:.9rem; line-height:1.4; text-align:center; color:#ffe4ae; }
+    .result-support svg { display:block; flex:none; width:18px; height:18px; color:#ffc66d; }
   </style>
 </head>
 <body>
@@ -3043,9 +3057,13 @@
 
     function resultHead(res) {
       const h = el('div', 'r-head');
-      h.appendChild(document.createTextNode('경기 결과 · '));
-      h.appendChild(el('b', null, `${res.rankingFighters.length}명`));
-      h.appendChild(document.createTextNode(` · ${MAP_CONFIGS[currentMapKey]?.name || ''} · ${res.duration.toFixed(1)}초`));
+      h.appendChild(el('span','r-meta-item r-meta-map',MAP_CONFIGS[currentMapKey]?.name || '아레나'));
+      h.appendChild(el('span','r-meta-item','참가 '+res.rankingFighters.length+'명'));
+      const time=el('span','r-meta-item r-meta-time');
+      time.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg>';
+      time.appendChild(el('span',null,elapsedLabel(res.duration*1000)));
+      time.title=res.duration.toFixed(1)+'초';
+      h.appendChild(time);
       return h;
     }
 
@@ -3130,7 +3148,9 @@
       };
       actions.appendChild(again); actions.appendChild(copy);
       card.appendChild(actions);
-      const support = el('button', 'result-support', '☕ 개발자 카페인 충전해주기');
+      const support = el('button', 'result-support');
+      support.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg>';
+      support.appendChild(el('span',null,'개발자 카페인 충전해주기'));
       support.type = 'button';
       support.onclick = () => openSupport('result');
       card.appendChild(support);
