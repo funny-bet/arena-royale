@@ -1194,6 +1194,12 @@
     .result-unified .r-close{top:10px;right:10px;width:var(--ui-control);height:var(--ui-control);}
     .result-title{font-size:var(--ui-font);font-weight:650;color:#cbd5e1;margin-right:42px;}
     .result-hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0 8px;min-width:0;}
+    .result-hero.champion-hero{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:clamp(10px,3vw,26px);max-width:420px;width:100%;margin:0 auto;padding:0 0 6px;}
+    .champion-hero .hero-symbol,.champion-hero .hero-info{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+    .champion-hero .hero-emblem{width:clamp(68px,12vh,96px);height:clamp(68px,12vh,96px);}
+    .champion-hero .hero-title{font-size:var(--ui-small);}
+    .champion-hero .hero-info .r-head{justify-content:center;gap:3px 8px;}
+    @media(max-width:360px){.result-hero.champion-hero{gap:8px;}.champion-hero .hero-emblem{width:64px;height:64px;}.champion-hero .hero-title{font-size:10px;}}
     .hero-emblem{width:clamp(80px,16vh,120px);height:clamp(80px,16vh,120px);position:relative;display:grid;place-items:center;isolation:isolate;}
     .hero-emblem::before,.hero-emblem::after{content:'';position:absolute;border-radius:50%;z-index:-1;pointer-events:none;}
     .hero-emblem::before{inset:6px;background:radial-gradient(circle,#fbbf2440,transparent 72%);border:1px solid #fbbf2488;box-shadow:0 0 22px #fbbf2422;}
@@ -1243,7 +1249,6 @@
     .result-stats :is(th,td):nth-child(3){width:27%;}
     .result-stats :is(th,td):nth-child(4){width:27%;}
     .result-stats th{white-space:normal;word-break:keep-all;}
-    .result-damage-note{color:#bdc9db;font-size:11px;line-height:1.5;text-align:center;padding:8px 14px;}
     .result-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px clamp(14px,4%,22px) 14px;font-size:var(--ui-small);border-top:1px solid #344158;}
     .result-award{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:70px;padding:10px 6px;line-height:1.4;text-align:center;background:#111b2d;border:1px solid #344158;border-radius:8px;--award-color:#94a3b8;}
     .result-award[data-kind="kills"]{--award-color:#fbbf24;}
@@ -1410,6 +1415,11 @@
     .privacy-dialog a{color:var(--accent);overflow-wrap:anywhere;}
     .privacy-dialog .btn{margin-top:12px;min-height:40px;}
     .result-body,.result-rank-section{display:grid;gap:8px;min-width:0;}
+    @media(min-width:861px) and (min-height:540px) and (pointer:fine){
+      .app-wrap:not(.touch-layout) .stage:not(.mobile-toolbar) .result .r-card.result-unified{max-height:100%;overflow:hidden;}
+      .app-wrap:not(.touch-layout) .stage:not(.mobile-toolbar) .result-unified > :not(.result-body){flex-shrink:0;}
+      .app-wrap:not(.touch-layout) .stage:not(.mobile-toolbar) .result-unified .result-body{flex:0 1 auto;min-height:0;align-content:start;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#465570 transparent;}
+    }
     .result-detail[hidden],.record-mode[hidden],.record-save-actions [hidden]{display:none!important;}
     .result-detail-toggle{display:flex;align-items:center;gap:8px;min-height:40px;padding:9px 12px;border:1px solid #344158;border-radius:9px;background:#172133;color:#f1f5fb;font-size:var(--ui-font);font-weight:650;}
     .result-detail-toggle svg{width:16px;height:16px;color:#93c5fd;flex:none;}
@@ -1475,6 +1485,7 @@
     .sidebar #rosterSummaryCards:not([hidden]){display:block;min-width:0;}
     .sidebar #rosterSummaryCards .participant-chips{margin-top:6px;}
     .sidebar #rosterOpenCards{min-width:0;}
+    .sidebar #foldBodyRoster:has(#participantsInput:focus:placeholder-shown) #rosterOpenCards{display:none!important;}
     .sidebar .fold-summary[data-incomplete="true"]{color:var(--muted);}
     .sidebar #foldSummaryMode[data-mode="champion"]{color:var(--mode-champion);}
     .sidebar #foldSummaryMode[data-mode="team"]{color:var(--mode-team);}
@@ -3964,10 +3975,14 @@
     function unifiedResultHero(res,indices){
       const hero=el('div','result-hero'),list=res.rankingFighters;
       if(res.mode==='champion'){
+        hero.classList.add('champion-hero');
+        const symbol=el('div','hero-symbol'),info=el('div','hero-info');
         const emblem=el('div','hero-emblem');emblem.appendChild(avatarEl(list[0]));
-        const crown=crownSvg(32);crown.classList.add('hero-crown');emblem.appendChild(crown);hero.appendChild(emblem);
-        hero.appendChild(el('div','hero-title','CHAMPION'));hero.appendChild(el('div','hero-name',list[0].name));
-        hero.appendChild(el('div','hero-sub','최후의 생존자가 되었습니다!'));
+        const crown=crownSvg(32);crown.classList.add('hero-crown');emblem.appendChild(crown);symbol.appendChild(emblem);
+        symbol.appendChild(el('div','hero-title','CHAMPION'));
+        info.appendChild(el('div','hero-name',list[0].name));
+        info.appendChild(el('div','hero-sub','최후의 생존자가 되었습니다!'));
+        info.appendChild(resultHead(res));hero.appendChild(symbol);hero.appendChild(info);return hero;
       }else{
         const team=res.mode==='team',w=team?res.teams.winner:null;
         const title=el('div','hero-title',team?'TEAM VICTORY':'WINNERS');
@@ -4018,7 +4033,6 @@
       const table=el('table','result-stats'),head=el('thead'),tr=el('tr');table.setAttribute('aria-label','참가자별 경기 기록');
       ['참가자','처치','생존 시간','가한 피해'].forEach(v=>{const th=el('th',null,v);th.scope='col';tr.appendChild(th);});head.appendChild(tr);table.appendChild(head);
       const body=el('tbody');list.forEach(f=>{const row=el('tr');[f.name,(f.kills||0)+'킬',survivalSec(f,res).toFixed(1)+'초',String(Math.round(f.dmgDealt||0))].forEach(v=>row.appendChild(el('td',null,v)));body.appendChild(row);});table.appendChild(body);scroll.appendChild(table);details.appendChild(scroll);
-      details.appendChild(el('p','result-damage-note','가한 피해: 상대에게 입힌 누적 공격 피해 (환경 피해 제외)'));
       const awards=el('div','result-awards');
       const awardIcons={kills:'<path d="m14.5 17.5 3 3 3-3-3-3M3 3l7 2 10 10M9.5 17.5l-3 3-3-3 3-3M21 3l-7 2L4 15"/>',damage:'<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',survival:'<path d="M20.8 8.6a5.5 5.5 0 0 0-8.8-3.8 5.5 5.5 0 0 0-8.8 6.6L12 21l8.8-9.6"/><path d="M2 12h5l2-4 4 8 2-4h7"/>','first-out':'<path d="M8 21v-4H6a4 4 0 0 1-4-4V10a10 10 0 0 1 20 0v3a4 4 0 0 1-4 4h-2v4H8Z"/><circle cx="8" cy="11" r="1.5"/><circle cx="16" cy="11" r="1.5"/><path d="M12 17v4"/>',items:'<path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/>',resistance:'<path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'};
       const award=(kind,name,value)=>{const card=el('div','result-award');card.dataset.kind=kind;card.dataset.empty=String(value===null);const label=el('span','result-award-label');const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');icon.innerHTML=awardIcons[kind];label.appendChild(icon);label.appendChild(el('span',null,name));card.appendChild(label);card.appendChild(el('b',null,value??'해당 없음'));awards.appendChild(card);};
