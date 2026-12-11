@@ -2138,9 +2138,10 @@
     }
 
     // Reserve measured HUD space and a commentary strip; use the stage midpoint whenever it fits.
-    function mobileArenaGeometry(w,h,hudBottom){
+    function mobileArenaGeometry(w,h,hudBottom,duel=false){
       const baseRadius=Math.min(w,h)*.45;
-      const top=Math.min(h*.48,Math.max(0,hudBottom)+(h<420?48:94));
+      const reserve=duel?(h<420?82:94):(h<420?48:60);
+      const top=Math.min(h*.48,Math.max(0,hudBottom)+reserve);
       const bottom=Math.max(top+2,h-(h<420?44:56));
       const radius=Math.max(1,Math.min(baseRadius,(bottom-top)/2));
       const center=Math.max(top+radius,Math.min(h/2,bottom-radius));
@@ -2149,7 +2150,7 @@
     let mobileArenaBounds=null;
     function updateArenaGeometry(hudBottom){
       if(stageArea.classList.contains('mobile-combat')){
-        mobileArenaBounds=mobileArenaGeometry(viewW,viewH,hudBottom);
+        mobileArenaBounds=mobileArenaGeometry(viewW,viewH,hudBottom,stageArea.classList.contains('duel'));
         arenaCenterY=mobileArenaBounds.center;worldScale=mobileArenaBounds.radius/WORLD_R;
       }else{
         mobileArenaBounds=null;arenaCenterY=viewH/2;worldScale=Math.min(viewW,viewH)*.45/WORLD_R;
@@ -3668,6 +3669,7 @@
       setText('hudZone', '100%');
       stageArea.classList.remove('hot');
       stageArea.classList.remove('duel');
+      if(stageArea.classList.contains('mobile-combat'))updateHudSpacing();
       $('duelHud')?.classList.remove('show');
       $('teamGauge')?.classList.remove('show');
       $('btnReopen')?.classList.remove('show');
@@ -5291,7 +5293,9 @@
           if (ba) ba.style.background = a.color; if (bb) bb.style.background = b.color;
         }
         duel.classList.toggle('show', show);
+        const duelChanged=stageArea.classList.contains('duel')!==show;
         stageArea.classList.toggle('duel', show);
+        if(duelChanged&&stageArea.classList.contains('mobile-combat'))updateHudSpacing();
         if (show) {
           const fa = fighters.find((f) => String(f.id) === duel.dataset.a), fb = fighters.find((f) => String(f.id) === duel.dataset.b);
           const ba = $('duelBarA'), bb = $('duelBarB');
