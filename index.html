@@ -1370,11 +1370,11 @@
     /* Sync a subtle text highlight with the existing two-second cup motion. */
     .sidebar #btnSupport,.result-unified .result-support{--coffee-text-glow:#fff0c9;--coffee-shadow:#ffc66d33;}
     html[data-theme="light"] .sidebar #btnSupport{--coffee-text-glow:#a05d16;--coffee-shadow:#b7792022;}
-    .sidebar #btnSupport:not(:disabled) span,.result-unified .result-support span{animation:coffee-text-shimmer 2s ease-in-out infinite;}
+    .sidebar #btnSupport:not(:disabled) span,.result-unified .result-support span{display:inline-block;transform-origin:center;animation:coffee-text-shimmer 2s ease-in-out infinite;}
     @keyframes coffee-text-shimmer{
-      0%,60%,100%{color:inherit;text-shadow:none;}
-      74%,81%{color:var(--coffee-text-glow);text-shadow:0 0 4px var(--coffee-shadow);}
-      94%{color:inherit;text-shadow:none;}
+      0%,60%,100%{transform:scale(1);color:inherit;text-shadow:none;}
+      74%{transform:scale(1.05);color:var(--coffee-text-glow);text-shadow:0 0 4px var(--coffee-shadow);}
+      94%{transform:scale(1);color:inherit;text-shadow:none;}
     }
     @media(prefers-reduced-motion:reduce){.sidebar #btnSupport span,.result-unified .result-support span{animation:none;}}
   </style>
