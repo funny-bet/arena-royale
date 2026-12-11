@@ -1036,6 +1036,29 @@
     @media(max-width:380px) {
       .stage.narrow-hud .hud .hud-time { min-height:34px; padding:5px 6px; gap:4px; }
     }
+
+    /* Recording shares the existing toolbar; the canvas is never resized for controls. */
+    .hud .hud-time { height:40px; min-height:40px; box-sizing:border-box; flex-wrap:nowrap; gap:7px; padding:0 10px; }
+    .hud .hud-time .time-label { display:none; }
+    .hud .hud-time svg { display:block; flex:0 0 18px; width:18px; height:18px; }
+    .hud .hud-time #hudElapsed { line-height:1; display:block; }
+    #btnStop svg rect { fill:currentColor; stroke:none; }
+    #btnRecord { color:#cbd5e1; }
+    #btnRecord:not(:disabled) .record-dot { fill:#f87171; stroke:none; }
+    #btnRecord[data-state="armed"] { border-color:#fbbf24; color:#fbbf24; }
+    #btnRecord[data-state="recording"] { border-color:#f87171; color:#f87171; background:#38202c; }
+    #btnRecord[data-state="recording"] .record-dot { animation:record-pulse 1.1s ease-in-out infinite; }
+    @keyframes record-pulse { 50% { opacity:.42; } }
+    @media(prefers-reduced-motion:reduce) { #btnRecord .record-dot { animation:none!important; } }
+    .stage.narrow-hud .hud .hud-time { height:36px; min-height:36px; padding:0 7px; }
+    .stage.narrow-hud .hud .hud-time svg { width:14px; height:14px; flex-basis:14px; }
+    @media(max-width:380px) {
+      .stage.narrow-hud .hud .hud-time { height:34px; min-height:34px; padding:0 5px; gap:3px; }
+      .stage.narrow-hud .hud .hud-actions { gap:3px; }
+    }
+    .record-download { color:var(--accent); font-size:.8rem; text-decoration:underline; overflow-wrap:anywhere; }
+    .record-download[hidden] { display:none; }
+    .pause-panel strong,.pause-panel small,.pause-panel button { white-space:nowrap; word-break:keep-all; }
   </style>
 </head>
 <body>
@@ -1111,13 +1134,14 @@
           <button type="button" id="btnReset" class="btn btn-sub" onclick="clearParticipants()">초기화</button>
           <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()">링크 복사</button>
         </div>
+        <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
       </div>
       <details class="arena-tip compact-details">
         <summary>게임 방법 및 역전 규칙</summary>
         <p>이름을 입력하고 대결을 시작하세요. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p>
         <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
       </details>
-      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>샘플 대결 · 일시정지 및 종료 · 경기 시간 표시</p></details>
+      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>경기 녹화 · 폴더 저장 · 상단 버튼 정렬 개선</p></details>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>개발자 카페인 충전해주기</button>
@@ -1142,10 +1166,11 @@
             <div class="pill target-pill" id="hudTarget" hidden></div>
           </div>
         </div>
-        <div class="hud-time" title="실제 경기 진행 시간 (일시정지 시간 제외)"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg><span class="time-label">경과 시간</span><b id="hudElapsed">00:00</b></div>
+        <div class="hud-time" title="실제 경기 진행 시간 (일시정지 시간 제외)"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg><b id="hudElapsed">00:00</b></div>
         <div class="hud-actions">
+          <button type="button" id="btnRecord" class="icon-btn hud-control" data-state="idle" title="경기 녹화" aria-label="경기 녹화" aria-pressed="false" onclick="toggleRecording()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="record-dot" cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button>
           <button type="button" id="btnPause" class="icon-btn hud-control" title="일시정지" aria-label="일시정지" aria-pressed="false" onclick="togglePause()" disabled><svg class="ico-pause" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg><svg class="ico-resume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg></button>
-          <button type="button" id="btnStop" class="icon-btn hud-control" title="경기 종료" aria-label="경기 종료" onclick="stopMatch()" disabled><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+          <button type="button" id="btnStop" class="icon-btn hud-control" title="경기 종료" aria-label="경기 종료" onclick="stopMatch()" disabled><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/></svg></button>
           <button type="button" id="btnFullscreen" class="icon-btn fs-btn hud-control" title="전체화면" aria-label="전체화면으로 보기" onclick="toggleFullscreen()" hidden><svg class="ico-expand" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ico-shrink" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
@@ -1316,6 +1341,7 @@
 
     // ================= 사운드 =================
     let audioCtx = null;
+    let recordState = "idle", recordFolder = null, recordSession = null, recordDownloadUrl = null;
     let lastSfx = {};
     function tone(freq, type, dur, vol, slideTo, delay = 0) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1332,6 +1358,7 @@
         g.gain.setValueAtTime(vol, t0);
         g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
         o.connect(g); g.connect(audioCtx.destination);
+        if (recordSession?.audio && recordSession.recorder?.state === "recording") { try { g.connect(recordSession.audio); } catch (_) {} }
         o.start(t0); o.stop(t0 + dur + 0.02);
       } catch (_) {}
     }
@@ -2689,7 +2716,8 @@
     }
 
     function startMatch() {
-      if (running || pendingResult) return;
+      if (running || pendingResult || recordState==='picking') return;
+      if(recordSession?.final && recordState==='recording') stopRecording();
       const names = effectiveNames();
       if (names.length < 2) { setText('noticeMsg', '2명 이상 입력하거나 빈칸으로 샘플 대결을 시작하세요.'); return; }
       if (gameMode === 'rank' && normalizeRanks(selectedRanks,names.length,winCount).length !== winCount) { setText('noticeMsg','당첨 인원 수만큼 서로 다른 등수를 선택해 주세요.'); return; }
@@ -2706,10 +2734,12 @@
         showToast(`🎲 이번 맵: ${MAP_CONFIGS[currentMapKey].name}`);
       }
       beginMatchInternal(names, { fromUI: true });
+      if (running && recordState === 'armed') startRecording();
       track('game_start', { game_mode: gameMode, map_name: currentMapKey, map_choice: mapChoice, player_count: names.length });
     }
 
     function resetMatch() {
+      if (recordState === 'recording') stopRecording();
       running = false;
       paused=false; acc=0; lastReal=0;
       clearTimeout(showToast._t); $('toastBanner')?.classList.remove('show');
@@ -2789,7 +2819,10 @@
       track('game_complete', { game_mode: res.mode, map_name: currentMapKey, player_count: fighters.length, duration_sec: Math.round(res.duration) });
       setControlsLocked(false);
       syncHud();
-      if (!headlessMode) openResultModal(res);
+      if (!headlessMode) {
+        openResultModal(res);
+        if (recordState === 'recording') finishRecording(res);
+      }
     }
 
     // ================= 결과 화면 =================
@@ -4240,6 +4273,220 @@
     }
 
     // ================= 루프 =================
+    // Local-only recording. A fixed-size recording canvas prevents encoding changes on resize.
+    function recordingSupported() {
+      return typeof MediaRecorder === 'function' && typeof canvas.captureStream === 'function';
+    }
+
+    function updateRecordButton() {
+      const b = $('btnRecord');
+      if (!b) return;
+      b.dataset.state = recordState;
+      b.disabled = !recordingSupported() || recordState === 'picking' || recordState === 'saving' || Boolean(pendingResult);
+      const titles = { idle:'경기 녹화 · 저장 폴더 선택', picking:'저장 위치 선택 중', armed:'다음 경기 녹화 예약 · 누르면 취소', recording:'녹화 중 · 누르면 저장', saving:'영상 저장 중' };
+      b.title = recordingSupported() ? titles[recordState] : '이 브라우저는 게임 녹화를 지원하지 않습니다.';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',String(recordState==='armed'||recordState==='recording'));
+    }
+
+    async function toggleRecording() {
+      if (recordState === 'recording') { stopRecording(); return; }
+      if (recordState === 'armed') { recordState='idle'; recordFolder=null; updateRecordButton(); showToast('녹화 예약을 취소했습니다.'); return; }
+      if (recordState !== 'idle' || !recordingSupported() || pendingResult) return;
+      const live=running, wasPaused=paused, matchId=matchStartSim;
+      recordState='picking'; updateRecordButton();
+      if (live&&!wasPaused) setPaused(true);
+      try {
+        recordFolder=null;
+        if (typeof window.showDirectoryPicker==='function') {
+          try { recordFolder=await window.showDirectoryPicker({id:'arena-royale-recording',mode:'readwrite',startIn:'videos'}); }
+          catch(e) {
+            if (e.name==='AbortError') { recordState='idle'; return; }
+            // Permissions, fullscreen restrictions and unsupported contexts use normal downloads.
+            recordFolder=null;
+          }
+        }
+        recordState='armed';
+        if (running && !pendingResult) startRecording();
+        else showToast(recordFolder?'녹화 예약 완료 · 대결 시작 시 녹화':'녹화 예약 완료 · 경기 종료 후 다운로드');
+      } catch (_) {
+        recordState='idle'; recordFolder=null; showToast('녹화 준비에 실패했습니다.');
+      } finally {
+        if (live&&!wasPaused&&running&&!pendingResult&&matchStartSim===matchId) setPaused(false);
+        updateRecordButton();
+      }
+    }
+
+    function recordingMime(stream) {
+      const audio=stream.getAudioTracks().length>0;
+      const choices=audio?['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/mp4','video/webm']:['video/webm;codecs=vp8','video/webm;codecs=vp9','video/mp4','video/webm'];
+      return choices.find(m=>typeof MediaRecorder.isTypeSupported==='function'&&MediaRecorder.isTypeSupported(m))||'';
+    }
+
+    function recordingFrame(session, finalResult) {
+      const out=session.canvas, c=session.ctx;
+      const w=out.width,h=out.height;
+      c.fillStyle='#080c16'; c.fillRect(0,0,w,h);
+      const scale=Math.min(w/canvas.width,h/canvas.height);
+      const dw=canvas.width*scale,dh=canvas.height*scale;
+      c.drawImage(canvas,(w-dw)/2,(h-dh)/2,dw,dh);
+      const size=Math.max(11,Math.min(18,w*.023));
+      c.font='600 '+size+'px Pretendard, sans-serif';
+      c.textBaseline='middle'; c.fillStyle='rgba(5,9,20,.86)'; c.fillRect(0,0,w,size*2.4);
+      c.fillStyle='#f1f5fb'; c.textAlign='left';
+      const map=MAP_CONFIGS[currentMapKey]?.name||'아레나';
+      c.fillText(map,10,size*1.2,w*.4);
+      const duration=finalResult?finalResult.duration*1000:pendingResult?pendingResult.duration*1000:Math.max(0,simTime-matchStartSim);
+      c.textAlign='right'; c.fillStyle='#93c5fd'; c.fillText(elapsedLabel(duration),w-10,size*1.2);
+      if (!finalResult) {
+        c.textAlign='center'; c.fillStyle='#dbeafe';
+        c.fillText('생존 '+fighters.filter(f=>f.alive).length+'/'+fighters.length,w/2,size*1.2,w*.25);
+        const toast=$('toastBanner');
+        const event=$('combatAnnouncement');
+        if (event&&!event.hidden) {
+          c.font='700 '+size+'px Pretendard, sans-serif';
+          c.fillStyle='#fda4af'; c.fillText($('combatAnnouncementTitle')?.textContent||'',w/2,size*3.25,w*.9);
+        }
+        if (toast?.classList.contains('show')) {
+          c.fillStyle='rgba(5,9,20,.88)'; c.fillRect(0,h-size*2.4,w,size*2.4);
+          c.fillStyle='#ffe49a'; c.font='600 '+size+'px Pretendard, sans-serif'; c.fillText(toast.textContent,w/2,h-size*1.2,w-16);
+        }
+      } else {
+        c.fillStyle='rgba(5,9,20,.85)'; c.fillRect(w*.08,h*.32,w*.84,h*.36);
+        c.textAlign='center'; c.fillStyle='#f6c453'; c.font='800 '+Math.max(18,size*1.6)+'px Pretendard, sans-serif';
+        c.fillText(finalResult.mode==='team'?'승리 팀':finalResult.mode==='rank'?'당첨 결과':'챔피언',w/2,h*.43,w*.76);
+        c.fillStyle='#f1f5fb'; c.font='650 '+Math.max(14,size*1.25)+'px Pretendard, sans-serif';
+        const winners=finalResult.winners||[];
+        const label=winners.slice(0,6).join(', ')+(winners.length>6?' 외 '+(winners.length-6)+'명':'');
+        c.fillText(label,w/2,h*.56,w*.76);
+      }
+    }
+
+    function startRecording() {
+      if (recordState!=='armed'||!recordingSupported()||headlessMode) return;
+      let session=null, stream=null;
+      try {
+        const out=document.createElement('canvas');
+        const scale=Math.min(1,1280/canvas.width,720/canvas.height);
+        out.width=Math.max(2,Math.floor(canvas.width*scale/2)*2);
+        out.height=Math.max(2,Math.floor(canvas.height*scale/2)*2);
+        const c=out.getContext('2d',{alpha:false});
+        if (!c) throw Error('Recording canvas unavailable');
+        stream=out.captureStream(30);
+        let audio=null;
+        try {
+          const AC=window.AudioContext||window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx) audioCtx=new AC();
+            audio=audioCtx.createMediaStreamDestination();
+            for(const t of audio.stream.getAudioTracks()) stream.addTrack(t);
+            if (audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+          }
+        } catch (_) {}
+        const mime=recordingMime(stream);
+        const options={videoBitsPerSecond:3500000};
+        if(mime) options.mimeType=mime;
+        let recorder;
+        try { recorder=new MediaRecorder(stream,options); }
+        catch(e) {
+          // Some browsers support video-only recording but not the selected audio codec.
+          for(const t of stream.getAudioTracks()){stream.removeTrack(t);t.stop();}
+          audio=null;
+          const fallback=recordingMime(stream);
+          recorder=new MediaRecorder(stream,fallback?{mimeType:fallback,videoBitsPerSecond:3500000}:{videoBitsPerSecond:3500000});
+        }
+        session={canvas:out,ctx:c,stream,audio,recorder,chunks:[],bytes:0,folder:recordFolder,lastFrame:0,final:null,finalUntil:0};
+        recordSession=session; recordFolder=null;
+        recorder.ondataavailable=e=>{
+          if(e.data?.size){session.chunks.push(e.data);session.bytes+=e.data.size;}
+          if(session.bytes>=128*1024*1024 && recordSession===session && recordState==='recording') stopRecording();
+        };
+        recorder.onstop=()=>saveRecording(session);
+        recorder.onerror=()=>{if(recordSession===session){showToast('녹화 오류 · 저장 가능한 영상만 저장합니다.');stopRecording();}};
+        recordingFrame(session,null);
+        recordState='recording';
+        recorder.start(1000);
+        updateRecordButton();
+      } catch (_) {
+        for(const t of stream?.getTracks()||[]) t.stop();
+        recordSession=null;recordFolder=null;recordState='idle';
+        updateRecordButton();showToast('녹화를 시작할 수 없습니다.');
+      }
+    }
+
+    function captureRecordingFrame(now) {
+      const r=recordSession;
+      if(recordState!=='recording'||!r||now-r.lastFrame<1000/30) return;
+      r.lastFrame=now;
+      try {
+        recordingFrame(r,r.final);
+        if(r.final && now>=r.finalUntil) stopRecording();
+      } catch (_) { stopRecording(); }
+    }
+
+    function finishRecording(res) {
+      const r=recordSession;
+      if(!r||recordState!=='recording') return;
+      r.final=res;
+      r.finalUntil=performance.now()+1200;
+      // Capture the final outcome for a short time before automatic save.
+      try { recordingFrame(r,res); } catch (_) { stopRecording(); }
+    }
+
+    function stopRecording() {
+      const r=recordSession;
+      if(!r||recordState!=='recording') return;
+      recordState='saving';updateRecordButton();
+      try { if(r.recorder.state!=='inactive') r.recorder.stop(); else saveRecording(r); }
+      catch (_) { saveRecording(r); }
+    }
+
+    function offerRecordingDownload(blob,name) {
+      if(recordDownloadUrl) URL.revokeObjectURL(recordDownloadUrl);
+      recordDownloadUrl=URL.createObjectURL(blob);
+      const a=$('recordDownload');
+      if(a){a.href=recordDownloadUrl;a.download=name;a.hidden=false;}
+      // The persistent link also works if automatic downloads are blocked.
+      const link=document.createElement('a');
+      link.href=recordDownloadUrl;link.download=name;
+      document.body.appendChild(link);link.click();link.remove();
+    }
+
+    async function saveRecording(r) {
+      if(r.saved) return;
+      r.saved=true;recordState='saving';updateRecordButton();
+      for(const t of r.stream.getTracks()) t.stop();
+      const type=r.recorder.mimeType||r.chunks[0]?.type||'video/webm';
+      const ext=type.includes('mp4')?'mp4':'webm';
+      const blob=new Blob(r.chunks,{type});
+      r.chunks=[];
+      const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+      const name='ArenaRoyale-'+stamp+'.'+ext;
+      try {
+        if(!blob.size) throw Error('Empty recording');
+        if(r.folder){
+          let writer=null;
+          try {
+            const file=await r.folder.getFileHandle(name,{create:true});
+            writer=await file.createWritable();
+            await writer.write(blob);await writer.close();
+            showToast('녹화 저장 완료 · '+ext.toUpperCase());
+          }catch(e){
+            try{await writer?.abort();}catch(_){}
+            offerRecordingDownload(blob,name);
+            showToast('폴더 저장 실패 · 다운로드로 저장합니다.');
+          }
+        }else{
+          offerRecordingDownload(blob,name);
+          showToast('녹화 완료 · 영상 다운로드');
+        }
+      }catch(_){showToast('녹화 파일을 저장하지 못했습니다.');}
+      finally{
+        if(recordSession===r)recordSession=null;
+        recordFolder=null;recordState='idle';updateRecordButton();
+      }
+    }
+
     function elapsedLabel(ms) {
       const seconds=Math.max(0,Math.floor(ms/1000));
       return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
@@ -4270,6 +4517,7 @@
       if (stop) stop.disabled=!live;
       if (overlay) overlay.hidden=!paused;
       stageArea.classList.toggle('paused',paused);
+      updateRecordButton();
       updateElapsed();
     }
 
@@ -4310,6 +4558,7 @@
         if (!headlessMode) renderArena(simTime);
       }
       updateElapsed();
+      if (!headlessMode) captureRecordingFrame(cur);
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loop);
     }
 
