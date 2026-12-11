@@ -1225,8 +1225,9 @@
     .result-rank .avatar{width:21px;height:21px;margin:0;filter:none;}
     .result-rank .player-name{font-weight:650;min-width:0;overflow-wrap:anywhere;}
     .result-rank .rank-note{font-size:var(--ui-small);color:#bdc9db;white-space:nowrap;}
-    .result-ranks.team-ranks .result-rank{grid-template-columns:31px 21px minmax(0,1.35fr) minmax(max-content,1fr);gap:6px;}
-    .result-ranks.team-ranks .rank-note{justify-self:center;margin:0;color:var(--team-note,#bdc9db);}
+    .result-ranks.team-ranks .result-rank{grid-template-columns:minmax(0,42%) minmax(0,1fr) minmax(max-content,36%);gap:6px;}
+    .result-ranks.team-ranks .rank-identity{grid-column:1;display:grid;grid-template-columns:31px 21px minmax(0,max-content);align-items:center;gap:6px;justify-self:center;max-width:100%;min-width:0;}
+    .result-ranks.team-ranks .rank-note{grid-column:3;justify-self:center;margin:0;color:var(--team-note,#bdc9db);}
     .result-ranks.team-ranks .result-rank.is-winner{border-color:var(--team-border);background:var(--team-bg);}
     .result-ranks.team-ranks .result-rank.is-winner .place{color:var(--team-note);}
     .result-ranks.team-ranks .player-name{overflow-wrap:anywhere;}
@@ -3994,7 +3995,9 @@
       group.setAttribute('role','list');group.setAttribute('aria-label','최종 순위');group.tabIndex=0;
       list.forEach((f,i)=>{const win=winSet.has(i),row=el('div','result-rank'+(win?' is-winner':''));
         if(res.mode==='team'){const blue=f.team==='A';row.style.setProperty('--team-note',blue?'#93c5fd':'#fdba74');row.style.setProperty('--team-border',blue?'#385a80':'#805637');row.style.setProperty('--team-bg',blue?'#192b41':'#38271d');}
-        row.setAttribute('role','listitem');row.appendChild(el('span','place',(i+1)+'등'));row.appendChild(avatarEl(f,'sm'));row.appendChild(el('span','player-name',f.name));
+        row.setAttribute('role','listitem');const identity=res.mode==='team'?el('div','rank-identity'):row;
+        identity.appendChild(el('span','place',(i+1)+'등'));identity.appendChild(avatarEl(f,'sm'));identity.appendChild(el('span','player-name',f.name));
+        if(identity!==row)row.appendChild(identity);
         const note=res.mode==='team'?((TEAM_INFO[f.team]?.name||'')+(win?' · 승리':' · 패배')):win?(res.mode==='champion'?'챔피언':'당첨'):i===list.length-1&&!f.alive?'첫 탈락':'';
         row.appendChild(el('span','rank-note',note));group.appendChild(row);
       });return group;
