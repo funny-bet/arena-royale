@@ -1073,6 +1073,21 @@
     .stage .hud .hud-actions { grid-column:2; grid-row:1; align-items:center; }
     .stage .hud .hud-time { flex:0 0 auto; align-self:center; justify-self:auto; }
     .stage.narrow-hud .hud-status-group { grid-column:1 / -1; }
+    @media(min-width:861px){
+      .map-dialog .maps { grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
+      .map-dialog { width:min(900px,calc(100% - 40px)); }
+      .map-dialog .map-card { padding:10px;gap:6px; }
+      .map-dialog .map-preview { height:80px; }
+      .map-dialog .map-choice-text { font-size:.95rem; }
+      .map-dialog .map-detail { line-height:1.5; }
+    }
+    @media(min-width:861px) and (max-height:680px){.map-dialog .map-preview{height:58px;}.map-dialog .map-card{padding:8px;gap:5px;}}
+    .map-dialog .map-card[data-map="prison"] { --map-color:#5eead4;--preview-bg:#103033; }
+    .map-dialog .map-card[data-map="compress"] { --map-color:#fda4af;--preview-bg:#38202c; }
+    html[data-theme="light"] .map-dialog .map-card[data-map="prison"] { --map-color:#0f766e; }
+    html[data-theme="light"] .map-dialog .map-card[data-map="compress"] { --map-color:#be123c; }
+    .map-card[data-map="prison"] .thumb { border-radius:4px;background:repeating-linear-gradient(90deg,#0d3236 0 5px,#2dd4bf 5px 6px);box-shadow:0 0 0 2px #2dd4bf; }
+    .map-card[data-map="compress"] .thumb { border-radius:4px;background:#30111e;box-shadow:inset 0 0 0 4px #fb7185,0 0 0 2px #fbbf24; }
   </style>
 </head>
 <body>
@@ -1155,7 +1170,7 @@
         <p>이름을 입력하고 대결을 시작하세요. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p>
         <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
       </details>
-      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>경기 녹화 · 폴더 저장 · 상단 버튼 정렬 개선</p></details>
+      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>신규 사각 아레나 2종 · 4열 맵 선택 · 경기장 그래픽 개선</p></details>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>개발자 카페인 충전해주기</button>
@@ -1265,10 +1280,15 @@
       space: { name: '우주 중력장', short: '우주', ring: '#c084fc', accent: '#818cf8', bgTop: '#130a30', bgBottom: '#020109', danger: [244, 63, 94], friction: 0.98, maxSpeed: 6.8, hazard: 'gravity', teamExp: 0.68, teamExpDuo: 0.74, desc: '<b>블랙홀</b>이 예고 후 열려 2초 동안 주변을 빨아들이고, 붕괴하면서 바깥으로 폭발합니다.' },
       rift: { name: '차원 균열', short: '균열', ring: '#22d3ee', accent: '#e879f9', bgTop: '#0b1433', bgBottom: '#03040c', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'portal', teamExp: 0.8, desc: '연결된 <b>포털 한 쌍</b>. 들어가면 반대편으로 순간이동하고, 포털은 주기적으로 자리를 옮깁니다.' },
       collapse: { name: '붕괴하는 경기장', short: '붕괴', ring: '#fbbf24', accent: '#f97316', bgTop: '#1d150b', bgBottom: '#050302', danger: [244, 63, 94], friction: 0.974, maxSpeed: 6.4, hazard: 'collapse', teamExp: 0.9, desc: '바닥 구역에 <b>금이 간 뒤 1.5초</b> 후 무너집니다. 무너진 구역에 있으면 큰 피해를 입어요.' },
-      ice: { name: '사이버 빙판', ring: '#67e8f9', accent: '#a78bfa', bgTop: '#062233', bgBottom: '#02060d', danger: [129, 140, 248], friction: 0.991, maxSpeed: 7.6, hazard: 'bumper', teamExp: 0.55, short: '빙판', desc: '잘 미끄러지는 빙판 위 <b>핀볼 범퍼</b>와 <b>돌풍</b>. 한 번 튕기면 장외까지 날아갑니다.' }
+      ice: { name: '사이버 빙판', ring: '#67e8f9', accent: '#a78bfa', bgTop: '#062233', bgBottom: '#02060d', danger: [129, 140, 248], friction: 0.991, maxSpeed: 7.6, hazard: 'bumper', teamExp: 0.55, short: '빙판', desc: '잘 미끄러지는 빙판 위 <b>핀볼 범퍼</b>와 <b>돌풍</b>. 한 번 튕기면 장외까지 날아갑니다.' },
+      prison: { name:'전자 감옥',short:'감옥',ring:'#2dd4bf',accent:'#60a5fa',bgTop:'#082b30',bgBottom:'#020b12',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'prison',teamExp:.85,desc:'1.4초 경고 후 전기 감옥 경계가 활성화됩니다. 닿으면 피해와 안쪽 넉백을 받습니다.' },
+      compress: { name:'압축 박스',short:'압축',ring:'#fb7185',accent:'#fbbf24',bgTop:'#30111e',bgBottom:'#09040a',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'compress',teamExp:.85,desc:'2초마다 사각 안전구역이 단계적으로 줄어듭니다. 바깥은 지속 피해를 받습니다.' }
     };
 
-    const MAP_ORDER = ['neon', 'lava', 'ice', 'space', 'rift', 'collapse'];
+    const MAP_ORDER = ['neon','lava','ice','space','rift','collapse','prison','compress'];
+    function squareMap(key=currentMapKey) { return key==='prison'||key==='compress'; }
+    function arenaDistance(x,y) { return squareMap()?Math.max(Math.abs(x),Math.abs(y)):Math.hypot(x,y); }
+    function arenaPath(c,r) { c.beginPath(); if(squareMap()) c.rect(-r,-r,r*2,r*2); else c.arc(0,0,r,0,Math.PI*2); }
 
     const ITEM_TYPES = [
       { type: 'shield', label: '보호막', color: '#34d399', weight: 3 },
@@ -1848,7 +1868,7 @@
       ta.style.height = `${Math.min(150, Math.max(52, ta.scrollHeight + 2))}px`;
     }
 
-    const MAP_KEYWORDS = { neon: '레이저', lava: '화산 분화', ice: '범퍼·돌풍', space: '블랙홀', rift: '포털', collapse: '바닥 붕괴', random: '매 판 무작위' };
+    const MAP_KEYWORDS = { neon: '레이저', lava: '화산 분화', ice: '범퍼·돌풍', space: '블랙홀', rift: '포털', collapse: '바닥 붕괴', prison:'전기 감옥',compress:'구역 압축', random: '매 판 무작위' };
     const MAP_CARD_DETAILS = {
       neon: { headline: '1.2초 후 레이저 발사', detail: '빨간 경고선이 뜬 뒤 레이저가 가로지르며, 맞으면 옆으로 크게 튕겨납니다.' },
       lava: { headline: '1.3초 후 화산 분화', detail: '분화 뒤 용암 웅덩이가 남습니다. 중앙 코어에 부딪히면 튕겨납니다.' },
@@ -1856,23 +1876,28 @@
       space: { headline: '2초간 블랙홀 흡입', detail: '주변을 빨아들이고 붕괴하면서 바깥으로 폭발합니다.' },
       rift: { headline: '포털 순간이동', detail: '연결된 포털의 반대편으로 이동합니다. 포털은 주기적으로 자리를 옮깁니다.' },
       collapse: { headline: '1.5초 후 바닥 붕괴', detail: '금이 간 구역이 무너지고 그 위에 있으면 큰 피해를 입습니다.' },
-      random: { detail: '경기마다 6개 아레나 중 하나를 무작위로 선택합니다.' }
+      prison:{headline:'1.4초 후 전기 감옥',detail:'전기 경계에 닿으면 피해를 입고 안쪽으로 튕겨납니다.'},
+      compress:{headline:'2초마다 사각 구역 압축',detail:'안전구역이 단계적으로 좁아집니다. 바깥은 지속 피해를 받습니다.'},
+      random: { detail: '경기마다 8개 아레나 중 하나를 무작위로 선택합니다.' }
     };
 
     // Static SVG miniatures: no external images or user-supplied markup.
     function mapPreview(key) {
-      const color = key === 'random' ? '#cbd5e1' : MAP_CONFIGS[key].ring;
-      const motifs = {
-        neon: '<path d="M27 18 113 56M29 16 115 54" stroke="#38bdf8" stroke-width="2.5"/>',
-        lava: '<circle cx="70" cy="36" r="9" fill="#fb923c"/><path d="m70 36-24-19m24 19 23-24m-23 24 28 12" stroke="#fb923c" stroke-width="2"/>',
-        ice: '<path d="m34 22 65 29m-70-10 78-17" stroke="#67e8f9" opacity=".65"/><circle cx="47" cy="27" r="6" fill="#a5f3fc"/><circle cx="93" cy="45" r="6" fill="#67e8f9"/>',
-        space: '<ellipse cx="70" cy="36" rx="29" ry="12" transform="rotate(-24 70 36)" fill="none" stroke="#c084fc" stroke-width="3"/><circle cx="70" cy="36" r="11" fill="#030712" stroke="#a78bfa" stroke-width="2"/>',
-        rift: '<ellipse cx="48" cy="29" rx="10" ry="15" fill="#0e7490" stroke="#22d3ee" stroke-width="2"/><ellipse cx="92" cy="43" rx="10" ry="15" fill="#701a75" stroke="#e879f9" stroke-width="2"/>',
-        collapse: '<path d="m72 7-10 22 14 7-13 12 9 16M26 36l36-7m14 7 40 5" stroke="#facc15" stroke-width="2" fill="none"/>',
-        random: '<text x="70" y="45" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="700">?</text>'
+      const color=key==='random'?'#c4b5fd':MAP_CONFIGS[key].ring;
+      const rings=[42,30,17].map((r,i)=>squareMap(key)?'<rect x="'+(50-r)+'" y="'+(50-r)+'" width="'+r*2+'" height="'+r*2+'" fill="'+(i?'none':color)+'" fill-opacity=".10" stroke="'+color+'" stroke-opacity="'+(i?.28:1)+'" stroke-width="'+(i?1:2)+'"/>':'<circle cx="50" cy="50" r="'+r+'" fill="'+(i?'none':color)+'" fill-opacity=".10" stroke="'+color+'" stroke-opacity="'+(i?.28:1)+'" stroke-width="'+(i?1:2)+'"/>').join('');
+      const motifs={
+        neon:'<path d="M20 25 80 75" stroke="#38bdf8" stroke-width="8" opacity=".35"/><path d="M20 25 80 75" stroke="#e0f2fe" stroke-width="2.5"/>',
+        lava:'<path d="M50 50 31 17M50 50 81 32M50 50 75 77M50 50 28 79M50 50 14 44" stroke="#fb923c" stroke-width="3"/><circle cx="50" cy="50" r="11" fill="#fb923c"/><circle cx="50" cy="50" r="6" fill="#fde68a"/>',
+        ice:'<path d="M50 16v68M21 33l58 34M21 67l58-34M42 22l8 9 8-9M42 78l8-9 8 9M24 25l3 12-12 2M76 75l-3-12 12-2" stroke="#a5f3fc" stroke-width="2" opacity=".75" fill="none"/><circle cx="34" cy="38" r="9" fill="#67e8f9" stroke="#e0faff"/><circle cx="66" cy="62" r="9" fill="#67e8f9" stroke="#e0faff"/>',
+        space:'<ellipse cx="50" cy="50" rx="31" ry="12" transform="rotate(-35 50 50)" fill="none" stroke="#c084fc" stroke-width="4"/><circle cx="50" cy="50" r="13" fill="#030712" stroke="#d8b4fe" stroke-width="2"/><circle cx="29" cy="26" r="2" fill="#fff"/>',
+        rift:'<circle cx="33" cy="39" r="13" fill="#0e7490" stroke="#67e8f9" stroke-width="3"/><circle cx="67" cy="61" r="13" fill="#701a75" stroke="#f0abfc" stroke-width="3"/><path d="M41 46 59 54" stroke="#fff" stroke-dasharray="3 3"/>',
+        collapse:'<path d="M52 10 44 34 58 48 42 66 51 90M10 50 44 34M58 48 90 55" stroke="#fde68a" stroke-width="2.5" fill="none"/>',
+        prison:'<path d="M18 18h64v64H18zM34 18v64M50 18v64M66 18v64M18 34h64M18 66h64" stroke="#5eead4" fill="none" stroke-width="1.5"/><path d="m52 29-13 23h12l-3 19 16-27H52z" fill="#ccfbf1"/>',
+        compress:'<path d="M12 50h22m-7-6 7 6-7 6M88 50H66m7-6-7 6 7 6M50 12v22m-6-7 6 7 6-7M50 88V66m-6 7 6-7 6 7" stroke="#fbbf24" stroke-width="3" fill="none"/>',
+        random:'<text x="50" y="60" text-anchor="middle" fill="#f1f5f9" font-size="30" font-weight="700">?</text>'
       };
-      const wrap = document.createElement('span');
-      wrap.innerHTML = '<svg class="map-preview" viewBox="0 0 140 72" aria-hidden="true"><ellipse cx="70" cy="36" rx="50" ry="30" fill="' + color + '" fill-opacity=".10" stroke="' + color + '" stroke-width="2"/><ellipse cx="70" cy="36" rx="34" ry="20" fill="none" stroke="' + color + '" stroke-opacity=".25"/><ellipse cx="70" cy="36" rx="18" ry="11" fill="none" stroke="' + color + '" stroke-opacity=".25"/>' + motifs[key] + '</svg>';
+      const wrap=document.createElement('span');
+      wrap.innerHTML='<svg class="map-preview" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+rings+motifs[key]+'</svg>';
       return wrap;
     }
 
@@ -1884,6 +1909,8 @@
         space: '<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-35 12 12)"/>',
         rift: '<path d="M20 7H5m0 0 4-4M5 7l4 4M4 17h15m0 0-4-4m4 4-4 4"/>',
         collapse: '<path d="M12 3 2 21h20zM12 9v5m0 3h.01"/>',
+        prison:'<path d="M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18"/>',
+        compress:'<path d="M3 3l6 6m-6 0h6V3m12 18-6-6m6 0h-6v6M21 3l-6 6m0-6v6h6M3 21l6-6m-6 0h6v6"/>',
         random: '<path d="M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4"/>'
       };
       const icon = el('span', 'mechanic-icon');
@@ -2041,7 +2068,7 @@
     // ================= 맵 기믹 =================
     function resetHazards() {
       hz = {
-        lasers: [], nextLaserAt: 0,
+        lasers: [], nextLaserAt: 0, prison:null, nextPrisonAt:0, compressAt:0,
         wells: [], nextWellAt: 0,
         portals: null,
         tiles: [], nextTileAt: 0,
@@ -2084,8 +2111,27 @@
       return { a, b };
     }
 
+    function updatePrison(now,alive){
+      if(now>=hz.nextPrisonAt){
+        hz.prison={warn:now,start:now+1400,end:now+3500};
+        hz.nextPrisonAt=now+[5500,4700,4100][currentPhase-1];
+        sfx('warn');
+      }
+      const p=hz.prison;
+      if(!p||now<p.start||now>=p.end)return;
+      for(const f of alive){
+        if(!f.alive||arenaDistance(f.x,f.y)+f.r<zoneR-9||now<(f.prisonAt||0))continue;
+        f.prisonAt=now+420;
+        if(Math.abs(f.x)>=Math.abs(f.y))f.vx-=Math.sign(f.x)*5.5;
+        if(Math.abs(f.y)>=Math.abs(f.x))f.vy-=Math.sign(f.y)*5.5;
+        envDamage(f,7,now,'전기 감옥','#2dd4bf');
+        if(!headlessMode)sparks(f.x,f.y,'#5eead4',12,4);
+      }
+    }
+
     function updateHazards(now, alive, dt) {
       const map = MAP_CONFIGS[currentMapKey];
+      if(map.hazard==='prison'){updatePrison(now,alive);return;}
       if (map.hazard === 'gravity') {
         if (now >= hz.nextWellAt) {
           const p = randomPointInZone(0.6, 40);
@@ -3089,7 +3135,14 @@
       let target = currentPhase === 1 ? 0.8 : currentPhase === 2 ? 0.52 : 0.24;
       let rate = currentPhase === 1 ? 0.01 : currentPhase === 2 ? 0.016 : 0.03;
       if (suddenDeath || t >= 55) { target = 0.1; rate = 0.035; }
-      if (zoneRatio > target) zoneRatio = Math.max(target, zoneRatio - rate * dt);
+      if(currentMapKey==='compress'){
+        if(!hz.compressAt) hz.compressAt=now+2000;
+        if(now>=hz.compressAt){
+          const prev=zoneRatio;
+          zoneRatio=Math.max(target,zoneRatio-rate*2); hz.compressAt=now+2000;
+          if(zoneRatio<prev&&!headlessMode){showToast('⚠ 사각 안전구역 압축!');sfx('warn');}
+        }
+      }else if (zoneRatio > target) zoneRatio = Math.max(target, zoneRatio - rate * dt);
       zoneR = WORLD_R * zoneRatio;
       if (!headlessMode) setText('hudZone', `${Math.round(zoneRatio * 100)}%`);
 
@@ -3123,7 +3176,7 @@
         const al = Math.hypot(ax, ay) || 1;
         ax /= al; ay /= al;
         // 안전구역 유지 성향
-        const dc = Math.hypot(f.x, f.y);
+        const dc = arenaDistance(f.x,f.y);
         if (dc > zoneR - f.r * 2.2 && dc > 0.01) {
           const w = Math.min(1.4, (dc - (zoneR - f.r * 2.2)) / (f.r * 2));
           ax -= (f.x / dc) * w; ay -= (f.y / dc) * w;
@@ -3175,14 +3228,17 @@
         f.y += f.vy * slowMoScale;
 
         // 장외
-        const d2 = Math.hypot(f.x, f.y);
+        const d2 = arenaDistance(f.x,f.y);
         if (d2 + f.r * 0.4 > zoneR && d2 > 0.01) {
           f.vx -= (f.x / d2) * 0.2 * slowMoScale;
           f.vy -= (f.y / d2) * 0.2 * slowMoScale;
           envDamage(f, outDps * dt, now, '자기장', '#fb7185');
         }
         const lim = WORLD_R * 1.08 - f.r;
-        if (d2 > lim) { f.x = (f.x / d2) * lim; f.y = (f.y / d2) * lim; const vn = (f.vx * f.x + f.vy * f.y) / lim; if (vn > 0) { f.vx -= 1.5 * vn * f.x / lim; f.vy -= 1.5 * vn * f.y / lim; } }
+        if(squareMap()){
+          if(Math.abs(f.x)>lim){f.x=Math.sign(f.x)*lim;if(f.vx*f.x>0)f.vx*=-.5;}
+          if(Math.abs(f.y)>lim){f.y=Math.sign(f.y)*lim;if(f.vy*f.y>0)f.vy*=-.5;}
+        }else if (d2 > lim) { f.x = (f.x / d2) * lim; f.y = (f.y / d2) * lim; const vn = (f.vx * f.x + f.vy * f.y) / lim; if (vn > 0) { f.vx -= 1.5 * vn * f.x / lim; f.vy -= 1.5 * vn * f.y / lim; } }
 
         // 아이템
         for (let i = fieldItems.length - 1; i >= 0; i--) {
@@ -3213,7 +3269,7 @@
             break;
           }
         }
-        if (hit || p.life <= 0 || Math.hypot(p.x, p.y) > WORLD_R * 1.2) {
+        if (hit || p.life <= 0 || arenaDistance(p.x,p.y) > WORLD_R * 1.2) {
           if (hit) sparks(p.x, p.y, p.color, 6, 3.5);
           projectiles.splice(i, 1);
         }
@@ -3274,9 +3330,18 @@
       const R = WORLD_R;
       let seed = 7;
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.clip();
+      arenaPath(g,R); g.clip();
 
-      if (currentMapKey === 'space') {
+      if(squareMap()){
+        const map=MAP_CONFIGS[currentMapKey],bg=g.createRadialGradient(0,0,8,0,0,R*1.4);
+        bg.addColorStop(0,map.bgTop);bg.addColorStop(1,map.bgBottom);
+        g.fillStyle=bg;g.fillRect(-R,-R,2*R,2*R);
+        for(let x=-R;x<R;x+=40)for(let y=-R;y<R;y+=40){
+          g.fillStyle=rgba(map.ring,.04+rnd()*.09);g.fillRect(x+2,y+2,36,36);
+          g.strokeStyle=rgba(map.ring,.2);g.lineWidth=1;g.strokeRect(x+2,y+2,36,36);
+        }
+        for(const r of [R*.33,R*.66,R-7]){g.strokeStyle=rgba(map.ring,.22);g.lineWidth=2;g.strokeRect(-r,-r,2*r,2*r);}
+      }else if (currentMapKey === 'space') {
         const bg = g.createRadialGradient(0, 0, 10, 0, 0, R);
         bg.addColorStop(0, '#2a1660'); bg.addColorStop(0.55, '#140a36'); bg.addColorStop(1, '#07041a');
         g.fillStyle = bg; g.fillRect(-R, -R, R * 2, R * 2);
@@ -3395,6 +3460,15 @@
           for (let v = 0; v < 5; v++) { x += (rnd() - 0.5) * 60; y += (rnd() - 0.5) * 60; g.lineTo(x, y); }
           g.stroke();
         }
+        // Crystal facets and snowflake veins, cached with the floor.
+        for(let k=0;k<44;k++){
+          const x=(rnd()-.5)*R*2,y=(rnd()-.5)*R*2,r=8+rnd()*21;
+          g.save();g.translate(x,y);g.rotate(rnd()*Math.PI);
+          g.beginPath();for(let j=0;j<6;j++){const a=j*Math.PI/3;j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();
+          g.fillStyle='rgba(165,243,252,.065)';g.fill();g.strokeStyle='rgba(224,250,255,.23)';g.lineWidth=1;g.stroke();
+          for(let j=0;j<6;j++){const a=j*Math.PI/3;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*r,Math.sin(a)*r);g.stroke();}
+          g.restore();
+        }
         const shine = g.createLinearGradient(-R, -R, R, R);
         shine.addColorStop(0, 'rgba(255,255,255,0.10)'); shine.addColorStop(0.5, 'rgba(255,255,255,0)'); shine.addColorStop(1, 'rgba(255,255,255,0.05)');
         g.fillStyle = shine; g.fillRect(-R, -R, R * 2, R * 2);
@@ -3444,7 +3518,30 @@
       }
     }
 
+    function drawSquareZone(now){
+      const map=MAP_CONFIGS[currentMapKey],R=WORLD_R,r=zoneR;
+      if(!floorCache)floorCache=buildFloor();
+      if(floorCache){
+        ctx.save();ctx.globalAlpha=.45;ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
+        ctx.save();arenaPath(ctx,r);ctx.clip();ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
+      }
+      if(r<R-1){
+        ctx.save();ctx.beginPath();ctx.rect(-R,-R,R*2,R*2);ctx.rect(-r,-r,r*2,r*2);
+        ctx.fillStyle='rgba(244,63,94,'+(.21+.08*Math.sin(now/180))+')';ctx.fill('evenodd');ctx.clip('evenodd');
+        ctx.strokeStyle='rgba(251,113,133,.28)';ctx.lineWidth=5;
+        for(let k=-R*2;k<R*2;k+=28){ctx.beginPath();ctx.moveTo(k+(now/45)%28,-R);ctx.lineTo(k+R+(now/45)%28,R);ctx.stroke();}
+        ctx.restore();
+      }
+      ctx.save();ctx.strokeStyle='rgba(148,163,184,.22)';ctx.lineWidth=2;ctx.strokeRect(-R,-R,2*R,2*R);
+      const col=currentPhase===3?'#fb7185':map.ring;
+      ctx.strokeStyle=rgba(col,.27);ctx.lineWidth=14;ctx.strokeRect(-r,-r,2*r,2*r);
+      ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.strokeRect(-r,-r,2*r,2*r);
+      ctx.setLineDash([14,18]);ctx.lineDashOffset=-now/30;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.6;ctx.strokeRect(-r-5,-r-5,2*r+10,2*r+10);
+      ctx.restore();
+    }
+
     function drawZone(now) {
+      if(squareMap()){drawSquareZone(now);return;}
       const map = MAP_CONFIGS[currentMapKey];
       if (!floorCache) floorCache = buildFloor();
       const R = WORLD_R;
@@ -3502,9 +3599,36 @@
       }
     }
 
+    function drawSpecialSquare(now){
+      const r=zoneR;
+      ctx.save();
+      if(currentMapKey==='prison'){
+        const p=hz.prison,active=p&&now>=p.start&&now<p.end,warn=p&&now<p.start;
+        if(active||warn){
+          const col=active?'#5eead4':'#fbbf24';
+          ctx.strokeStyle=rgba(col,.2);ctx.lineWidth=20;ctx.strokeRect(-r,-r,r*2,r*2);
+          ctx.strokeStyle=col;ctx.lineWidth=active?3:2;ctx.setLineDash(warn?[7,7]:[]);ctx.strokeRect(-r,-r,r*2,r*2);ctx.setLineDash([]);
+          for(let side=0;side<4;side++){
+            ctx.save();ctx.rotate(side*Math.PI/2);ctx.beginPath();
+            for(let k=0;k<=24;k++){const x=-r+k*r/12,y=-r+Math.sin(k*2.3+now/58)*(active?8:2);k?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+            ctx.strokeStyle=active?'#ecfeff':'#fde68a';ctx.stroke();ctx.restore();
+          }
+        }
+      }else if(hz.compressAt){
+        const k=Math.max(0,Math.min(1,1-(hz.compressAt-now)/650));
+        if(k>0){
+          const rr=Math.max(10,r-14);
+          ctx.strokeStyle=rgba('#fbbf24',.22+k*.55);ctx.lineWidth=2;ctx.setLineDash([7,6]);ctx.strokeRect(-rr,-rr,2*rr,2*rr);ctx.setLineDash([]);
+          for(let side=0;side<4;side++){ctx.save();ctx.rotate(side*Math.PI/2);ctx.translate(0,-r+12);ctx.beginPath();ctx.moveTo(-8,-4);ctx.lineTo(0,4+k*7);ctx.lineTo(8,-4);ctx.stroke();ctx.restore();}
+        }
+      }
+      ctx.restore();
+    }
+
     function drawHazards(now) {
       const map = MAP_CONFIGS[currentMapKey];
       if (!hz) resetHazards();
+      if(squareMap()){drawSpecialSquare(now);return;}
       if (map.hazard === 'gravity') {
         hz.wells.forEach((w) => {
           const t = simTime;
@@ -3927,7 +4051,7 @@
       ctx.fillText(f.name, x, ny);
 
       if (crown.id === f.id && running) {
-        const danger = f.hp < f.maxHp * 0.4 || Math.hypot(f.x, f.y) > zoneR - f.r * 2.5;
+        const danger = f.hp < f.maxHp * 0.4 || arenaDistance(f.x,f.y) > zoneR - f.r * 2.5;
         if (danger) {
           const t = (now % 700) / 700;
           ctx.save();
