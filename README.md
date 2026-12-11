@@ -2,7 +2,7 @@
 
 이름 또는 닉네임을 입력하면 경기 결과로 당첨자를 정하는 무료 내기·추첨 게임입니다.
 
-**▶ 바로 하기: https://funny-bet.github.io/arena-royale/**
+**[아레나 배틀로얄 바로 하기](https://funny-bet.github.io/arena-royale/)**
 
 설치나 로그인 없이 브라우저에서 2~30명이 참가할 수 있습니다. 입력란이 비어 있으면 샘플 4명으로 체험합니다.
 
