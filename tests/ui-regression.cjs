@@ -35,10 +35,10 @@ async function checkLayout(browser, url, label, options) {
     const hud = await page.evaluate(() => {
       const stage = document.getElementById('stageArea'), timer = document.querySelector('.hud-time');
       const a = stage.getBoundingClientRect(), b = timer.getBoundingClientRect();
-      return { wide: !stage.classList.contains('compact-hud') && !stage.classList.contains('mobile-toolbar'), position: getComputedStyle(timer).position, centerError: Math.abs(a.left+a.width/2-b.left-b.width/2) };
+      return { wide: !stage.classList.contains('compact-hud') && !stage.classList.contains('mobile-toolbar'), parent: timer.parentElement.id || timer.parentElement.className, centerError: Math.abs(a.left+a.width/2-b.left-b.width/2) };
     });
-    if (hud.wide) assert.ok(hud.position === 'absolute' && hud.centerError <= 2, 'wide timer centered');
-    else assert.notEqual(hud.position, 'absolute', 'compact timer in controls');
+    if (hud.wide) assert.ok(hud.parent === 'matchHud' && hud.centerError <= 2, 'wide timer centered: '+JSON.stringify(hud));
+    else assert.ok(hud.parent.includes('hud-actions'), 'compact timer in controls: '+JSON.stringify(hud));
     assert.equal(await page.evaluate(() => [[390,760,80],[320,480,100],[844,340,80],[390,650,130]].every(([w,h,b])=>[true,false].every(duel=>{const g=mobileArenaGeometry(w,h,b,duel);return Math.abs(g.radius-Math.min(w,h)*.45)<.001&&g.center-g.radius>=-.001&&g.center+g.radius<=h+.001;}))),true,'arena size preserved');
     mkdirSync(join(__dirname,'..','test-results'),{recursive:true});
     const capture = name => page.screenshot({path:join(__dirname,'..','test-results',label+'-'+name+'.png'),animations:'disabled'});
