@@ -1283,17 +1283,17 @@
     @media(max-width:420px){.result-rank{grid-template-columns:31px 20px minmax(0,1fr) auto;gap:5px;padding:7px 6px;}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
     /* Minimal support link: no card background, only a gentle cup motion. */
     .sidebar #btnSupport,html[data-theme="light"] .sidebar #btnSupport {background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;line-height:1.4;}
-    .sidebar #btnSupport svg {display:block;flex:none;transform:translateY(-2px);transform-origin:50% 65%;animation:coffee-wiggle 4.8s ease-in-out infinite;}
+    .sidebar #btnSupport svg {display:block;flex:none;transform:translateY(-2px);transform-origin:50% 65%;animation:coffee-wiggle 2s ease-in-out infinite;}
     .sidebar #btnSupport:hover:not(:disabled){filter:none;color:#fff0c9;}
     html[data-theme="light"] .sidebar #btnSupport:hover:not(:disabled){color:#9a5612;}
     .sidebar #btnSupport:disabled svg{animation:none;}
     .sidebar #btnSupport:disabled{cursor:default;}
     @keyframes coffee-wiggle {
-      0%,78%,100%{transform:translateY(-2px) rotate(0deg);}
-      82%{transform:translateY(-2px) rotate(-9deg);}
-      86%{transform:translateY(-2px) rotate(7deg);}
-      90%{transform:translateY(-2px) rotate(-4deg);}
-      94%{transform:translateY(-2px) rotate(0deg);}
+      0%,60%,100%{transform:translateY(-2px) rotate(0deg);}
+      67%{transform:translateY(-2px) rotate(-9deg);}
+      74%{transform:translateY(-2px) rotate(7deg);}
+      81%{transform:translateY(-2px) rotate(-4deg);}
+      88%{transform:translateY(-2px) rotate(0deg);}
     }
     @media(prefers-reduced-motion:reduce){.sidebar #btnSupport svg{animation:none;}}
 
@@ -1340,19 +1340,14 @@
     .app-wrap.touch-layout #btnShowSidebar{display:none;}
     .app-wrap.touch-layout .sidebar textarea{font-size:16px;}
     .app-wrap.touch-layout .sidebar .btn,.app-wrap.touch-layout .sidebar .map-picker{min-height:44px;}
-    .app-wrap.touch-layout .mobile-dock{order:1;display:flex;align-items:center;gap:8px;flex:none;padding:5px max(10px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line);}
+    .app-wrap.touch-layout .mobile-dock{order:1;display:flex;align-items:center;justify-content:center;gap:8px;flex:none;padding:5px max(10px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line);}
     .mobile-dock button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:0;background:transparent;color:var(--text);font-size:14px;font-weight:650;padding:6px 8px;}
-    #btnMobileSettings{flex:1;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;}
+    #btnMobileSettings{flex:0 1 260px;max-width:100%;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;}
     #btnMobileSettings svg:first-child{color:#c99cff;}
-    #btnMobileSupport{color:#ffe4ae;font-size:12px;}
-    html[data-theme="light"] #btnMobileSupport{color:#78501b;}
-    #btnMobileSupport svg{color:var(--coffee-icon);transform:translateY(-2px);transform-origin:50% 65%;animation:coffee-wiggle 4.8s ease-in-out infinite;}
-    #btnMobileSupport:disabled svg{animation:none;}
     .app-wrap.touch-layout.focus-mode .mobile-dock{display:none;}
     .app-wrap.touch-layout.focus-mode .stage{position:fixed;inset:0;z-index:40;}
     .app-wrap.touch-layout .result{position:absolute;inset:0;padding:8px;overflow-y:auto;}
     @media(orientation:landscape) and (max-height:500px){.app-wrap.touch-layout .mobile-dock{display:none;}}
-    @media(prefers-reduced-motion:reduce){#btnMobileSupport svg{animation:none;}}
     /* Support link uses the same cup alignment in the result card. */
     .result-unified .result-support svg{transform:translateY(-2px);}
   </style>
@@ -1520,7 +1515,7 @@
       <button type="button" id="btnStageStart" class="stage-start" onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
       <div class="result" id="resultModal"><div class="r-card" id="resultCard" role="dialog" aria-modal="true" aria-label="경기 결과"></div></div>
     </main>
-    <div class="mobile-dock"><button type="button" id="btnMobileSettings" aria-controls="gameSidebar" aria-expanded="false" onclick="setMobileSettings(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>게임 설정</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" id="btnMobileSupport" onclick="openSupport('mobile')" aria-label="개발자 카페인 충전해주기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>커피 한 잔</span></button></div>
+    <div class="mobile-dock"><button type="button" id="btnMobileSettings" aria-controls="gameSidebar" aria-expanded="false" onclick="setMobileSettings(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>게임 설정</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
   </div>
 
   <footer class="footer-bar">
@@ -1820,7 +1815,6 @@
       $('mobileSoundAction').classList.toggle('muted',!soundOn);
       setText('mobileSoundLabel',soundOn?'효과음 끄기':'효과음 켜기');
       setText('mobileThemeLabel',document.documentElement.getAttribute('data-theme')==='light'?'다크 모드':'라이트 모드');
-      const support=$('btnMobileSupport');if(support)support.disabled=Boolean(running||pendingResult);
     }
     function mobileAction(action){
       closeMobileMenu();
