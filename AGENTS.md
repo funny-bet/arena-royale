@@ -5,6 +5,9 @@
 - index.html의 단일 파일 배포 구조를 유지한다. 동일한 컴포넌트 스타일을 끝에 덧붙이지 말고 기존 규칙을 수정한다.
 - CSS 우선순위, 테마, 미디어 쿼리, 동적 클래스 및 SVG를 확인한 뒤 죽은 규칙을 제거한다. 브라우저 호환성 fallback은 보존한다.
 - 게임 물리, 난수, 전투 밸런스는 UI 리팩터링과 분리한다.
+- 같은 선택자를 같은 @media/@container 조건에서 다시 선언해 속성을 덮어쓰지 않는다. 기존 규칙을 찾아 수정한다. (`tests/static-check.cjs`가 차단, dvh·컨테이너 단위·color-mix 등 fallback만 예외)
+- 미디어 쿼리는 `@media (min-width: 861px) and (max-height: 700px)` 형식(괄호 앞뒤 공백, 콜론 뒤 공백)으로 쓰고, 새 브레이크포인트보다 기존 값(860/861, 520, 420, 380, 360px 등)을 우선 재사용한다.
+- `<meta charset>`은 `<head>` 첫 줄에 둔다(첫 1024바이트 이내).
 - 아래 항목은 명시적 변경 요청이 없는 한 회귀로 간주한다.
 
 ## 확정된 동작과 UI
@@ -25,7 +28,7 @@
 - 카페인 충전: 아이콘과 글자 중앙 정렬, 2초 주기의 흔들림·은은한 글자 확대/반짝임. 모션 감소 설정 존중.
 
 ## 검증
-- HTML의 인라인 JavaScript 구문 검사를 수행한다.
+- 정적 검사(의존성 없음, 가장 먼저 실행): `node tests/static-check.cjs` — 인라인 JS 구문, JSON-LD, 중복 id, charset 위치, 빈 CSS 규칙, 같은 선택자 속성 덮어쓰기.
 - 넓은 PC·일반 PC·낮은 높이 PC·모바일 브라우저 회귀 테스트: 
   `npm install --no-save --package-lock=false playwright@1.56.1 pixelmatch@5.3.0 pngjs@7.0.0`
   `npx playwright install chromium`
