@@ -1457,11 +1457,18 @@
     .sidebar .settings-section{min-width:0;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:10px;}
     .sidebar .sidebar-main{gap:12px;overflow-anchor:none;}
     .sidebar .fold-card[hidden],.sidebar .fold-body[hidden],.sidebar .fold-summary[hidden],.sidebar #rosterSummaryCards[hidden],.sidebar #teamSummaryCards[hidden]{display:none!important;}
-    .sidebar .fold-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px;width:100%;background:none;border:0;color:var(--text);text-align:left;font:inherit;font-weight:750;min-height:36px;}
-    .sidebar .fold-title{display:flex;align-items:center;min-width:0;}
-    .sidebar .fold-chevron{flex:none;color:var(--muted);width:24px;height:24px;stroke-width:2;}
+    .sidebar .fold-card{container-type:inline-size;container-name:setting-card;}
+    .sidebar .fold-head{display:grid;grid-template-columns:max-content minmax(0,1fr) 24px;grid-template-areas:'title summary chevron';align-items:center;gap:0 6px;width:100%;background:none;border:0;color:var(--text);text-align:left;font:inherit;font-weight:750;min-height:36px;}
+    .sidebar .fold-head[aria-expanded="true"]{grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:'title chevron';}
+    .sidebar .fold-title{grid-area:title;display:flex;align-items:center;min-width:0;white-space:nowrap;}
+    .sidebar .fold-chevron{grid-area:chevron;justify-self:end;flex:none;color:var(--muted);width:24px;height:24px;stroke-width:2;}
     .sidebar .fold-head[aria-expanded="true"] .fold-chevron{transform:rotate(180deg);}
-    .sidebar .fold-summary{grid-column:1/-1;display:block;color:var(--text);font-size:var(--ui-font);font-weight:550;line-height:1.5;padding:5px 0 0;text-align:center;overflow-wrap:anywhere;}
+    .sidebar .fold-summary{grid-area:summary;display:block;min-width:0;color:var(--text);font-family:inherit;font-size:var(--ui-font);font-weight:600;line-height:1.5;padding:0;text-align:right;word-break:keep-all;overflow-wrap:anywhere;}
+    .sidebar #foldSummaryExtra[data-mode="team"]{line-height:1.4;}
+    @container setting-card (max-width:230px){.sidebar .fold-head:not([aria-expanded="true"]){grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:'title chevron' 'summary summary';row-gap:3px;}.sidebar .fold-summary{text-align:left;padding-inline-start:31px;}}
+    .sidebar #rosterSummaryCards:not([hidden]){display:block;min-width:0;}
+    .sidebar #rosterSummaryCards .participant-chips{margin-top:6px;}
+    .sidebar #rosterOpenCards{min-width:0;}
     .sidebar .fold-summary[data-incomplete="true"]{color:var(--muted);}
     .sidebar #foldSummaryMode[data-mode="champion"]{color:var(--mode-champion);}
     .sidebar #foldSummaryMode[data-mode="team"]{color:var(--mode-team);}
@@ -1483,7 +1490,7 @@
     .sidebar #foldCardExtra #optTeam,.sidebar #foldCardExtra #optRank{margin:0;padding:0;border:0;}
     .app-wrap.touch-layout .sidebar .fold-head{min-height:44px;}
     .app-wrap.touch-layout .sidebar .fold-next{min-height:40px;}
-    .sidebar .settings-section .settings-step{display:inline-flex;align-items:center;justify-content:center;background:rgba(56,189,248,.11);border:1px solid rgba(56,189,248,.18);border-radius:6px;width:24px;height:24px;margin-right:7px;font-size:11px;}
+    .sidebar .settings-section .settings-step{display:inline-flex;align-items:center;justify-content:center;background:rgba(56,189,248,.11);border:1px solid rgba(56,189,248,.18);border-radius:6px;width:24px;height:24px;flex:0 0 24px;margin-right:7px;font-size:11px;}
     html[data-theme="light"] .sidebar .settings-section{background:#f5f7fb;}
     html[data-theme="light"] .sidebar .settings-step{color:#2563a8;}
     .sidebar .settings-section .sec-label{color:var(--text);}
@@ -1581,7 +1588,7 @@
 
       <div class="sidebar-main">
       <div class="settings-section fold-card" id="foldCardMode">
-        <button type="button" class="fold-head" id="foldHeadMode" aria-expanded="true" aria-controls="foldBodyMode" onclick="toggleSettingCard('Mode')"><span class="fold-title"><span class="settings-step" id="foldStepMode" aria-hidden="true">01</span>게임 모드</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="fold-summary" id="foldSummaryMode" hidden>챔피언</span></button>
+        <button type="button" class="fold-head" id="foldHeadMode" aria-expanded="true" aria-controls="foldBodyMode" onclick="toggleSettingCard('Mode')"><span class="fold-title"><span class="settings-step" id="foldStepMode" aria-hidden="true">01</span>게임 모드</span><span class="fold-summary" id="foldSummaryMode" hidden>챔피언</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="fold-body" id="foldBodyMode">
         <div class="seg">
           <button type="button" id="modeChampion" class="active" onclick="setGameMode('champion',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 4 5 5-7 5 7 4-5-2 13H5z"/></svg>챔피언<small>최후의 1인</small></button>
@@ -1596,7 +1603,7 @@
       </div>
 
       <div class="settings-section fold-card" id="foldCardRoster">
-        <button type="button" class="fold-head" id="foldHeadRoster" aria-expanded="false" aria-controls="foldBodyRoster" onclick="toggleSettingCard('Roster')"><span class="fold-title"><span class="settings-step" id="foldStepRoster" aria-hidden="true">02</span>참가자 명단</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="fold-summary" id="foldSummaryRoster">샘플 4명</span></button>
+        <button type="button" class="fold-head" id="foldHeadRoster" aria-expanded="false" aria-controls="foldBodyRoster" onclick="toggleSettingCard('Roster')"><span class="fold-title"><span class="settings-step" id="foldStepRoster" aria-hidden="true">02</span>참가자 명단</span><span class="fold-summary" id="foldSummaryRoster">샘플 4명</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div id="rosterSummaryCards"><div class="participant-chips" id="participantChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="fold-body" id="foldBodyRoster" hidden>
         <div class="names-help-wrap" id="rosterHelpWrap"><div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">명단 입력</label><button type="button" class="names-help" id="btnRosterHelp" aria-label="명단 입력 방법" aria-controls="rosterHelpText" aria-describedby="rosterHelpText" aria-expanded="false">ⓘ</button></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div><p class="names-help-text" id="rosterHelpText" hidden>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다.</p></div>
@@ -1612,7 +1619,7 @@
         </div>
       </div>
       <div class="settings-section fold-card" id="foldCardExtra" hidden>
-        <button type="button" class="fold-head" id="foldHeadExtra" aria-expanded="false" aria-controls="foldBodyExtra" onclick="toggleSettingCard('Extra')"><span class="fold-title"><span class="settings-step" id="foldStepExtra" aria-hidden="true">03</span><span id="foldExtraTitle">팀 편성</span></span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="fold-summary" id="foldSummaryExtra">설정 확인</span></button>
+        <button type="button" class="fold-head" id="foldHeadExtra" aria-expanded="false" aria-controls="foldBodyExtra" onclick="toggleSettingCard('Extra')"><span class="fold-title"><span class="settings-step" id="foldStepExtra" aria-hidden="true">03</span><span id="foldExtraTitle">팀 편성</span></span><span class="fold-summary" id="foldSummaryExtra">설정 확인</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="team-cols" id="teamSummaryCards" hidden><div class="team-col a"><h4 id="teamSummaryAHead">블루</h4><div class="names" id="teamSummaryA" role="list" aria-label="블루팀 명단"></div></div><div class="team-col b"><h4 id="teamSummaryBHead">오렌지</h4><div class="names" id="teamSummaryB" role="list" aria-label="오렌지팀 명단"></div></div></div>
         <div class="fold-body" id="foldBodyExtra" hidden>
         <div id="optTeam" class="opt-box">
@@ -1646,7 +1653,7 @@
       </div>
 
       <div class="settings-section fold-card" id="foldCardMap">
-        <button type="button" class="fold-head" id="foldHeadMap" aria-expanded="false" aria-controls="foldBodyMap" onclick="toggleSettingCard('Map')"><span class="fold-title"><span class="settings-step" id="foldStepMap" aria-hidden="true">03</span>아레나 선택</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="fold-summary" id="foldSummaryMap">네온 콜로세움</span></button>
+        <button type="button" class="fold-head" id="foldHeadMap" aria-expanded="false" aria-controls="foldBodyMap" onclick="toggleSettingCard('Map')"><span class="fold-title"><span class="settings-step" id="foldStepMap" aria-hidden="true">03</span>아레나 선택</span><span class="fold-summary" id="foldSummaryMap">네온 콜로세움</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="fold-body" id="foldBodyMap" hidden>
         <button type="button" id="btnMapPicker" class="map-card map-picker" data-map="neon" aria-haspopup="dialog" aria-controls="mapDialog" aria-expanded="false" onclick="openMapPicker()">
           <span class="thumb" aria-hidden="true"></span><span class="map-picker-label"><strong id="mapPickerName">네온 콜로세움</strong><small id="mapPickerKeyword">레이저</small></span><svg class="picker-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -2525,7 +2532,7 @@
       setText('foldStepMap',extra?'04':'03');
       setText('foldSummaryMode',({champion:'챔피언',team:'팀전',rank:'순위 지정'})[gameMode]);
       $('foldSummaryMode').dataset.mode=gameMode;
-      setText('foldSummaryRoster',isSampleInput()?'샘플 4명':`참가자 ${n}명`);
+      setText('foldSummaryRoster',isSampleInput()?'샘플 4명':`총 ${n}명`);
       $('foldSummaryRoster').dataset.incomplete=String(n<2);
       renderParticipantChips(names);
       setText('foldExtraTitle',gameMode==='rank'?'당첨 순위':'팀 편성');
