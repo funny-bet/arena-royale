@@ -3928,14 +3928,14 @@
       const survivor=best(list.filter(f=>f.alive&&f.maxHp>0&&ratio(f)<.15),(a,b)=>ratio(a)-ratio(b));
       const first=list[list.length-1];
       const items=best(list.filter(f=>f.itemsCollected>0),(a,b)=>b.itemsCollected-a.itemsCollected);
-      const resistance=best(list.filter(f=>!f.alive&&f.lowHpMs>=100),(a,b)=>b.lowHpMs-a.lowHpMs);
+      const resistance=best(list.filter(f=>!f.alive&&f.lowHpMs>0),(a,b)=>b.lowHpMs-a.lowHpMs);
       return [
         ['kills','최다 처치',kill?kill.name+' · '+kill.kills+'킬':null],
         ['damage','최대 가한 피해',dmg?dmg.name+' · '+Math.round(dmg.dmgDealt):null],
         ['survival','기적의 생존',survivor?survivor.name+' · 최저 '+Math.max(1,Math.round(ratio(survivor)*100))+'%':null],
         ['first-out','첫 탈락',first&&!first.alive?first.name:null],
         ['items','아이템 수집왕',items?items.name+' · '+items.itemsCollected+'개':null],
-        ['resistance','최후의 저항',resistance?resistance.name+' · '+(resistance.lowHpMs/1000).toFixed(1)+'초':null]
+        ['resistance','최후의 저항',resistance?resistance.name+' · '+(resistance.lowHpMs<100?'0.1초 미만':(resistance.lowHpMs/1000).toFixed(1)+'초'):null]
       ];
     }
 
