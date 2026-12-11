@@ -1,0 +1,10 @@
+{
+  "version": "v1.0.0",
+  "visualReference": "e89d8c87afef7f46942feed4e1a2f9d48a021cfd",
+  "criteria": [
+    "functional browser regression",
+    "deterministic pixel comparison",
+    "stable baseline archive"
+  ],
+  "tagPolicy": "Create only after all CI checks pass; never force or overwrite."
+}
