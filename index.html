@@ -443,11 +443,17 @@
     /* 전체화면에서는 왼쪽 패널이 가려지므로 경기장 안에 시작 버튼을 표시 */
     .stage-start {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; display: none;
-      border: none; border-radius: 16px; padding: 16px 30px; font-family: inherit; font-size: 1.25rem; font-weight: 900;
-      color: #04111f; background: linear-gradient(135deg, #38bdf8, #818cf8); cursor: pointer;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 16px 40px rgba(0, 0, 0, 0.5);
+      padding: 16px 30px; font-family: inherit; font-size: 1.25rem; font-weight: 900;
+      color:#f8fafc;background:linear-gradient(145deg,#222831,#10151e);cursor:pointer;
+      border:1px solid var(--arena-start-color,#38bdf8);border-radius:9px;
+      box-shadow:0 0 10px var(--arena-start-glow,rgba(56,189,248,.22)),0 4px 12px #0008,inset 0 1px 0 #ffffff16;
+      animation:arenaStartGlow 3.6s ease-in-out infinite;transition:filter .22s ease,transform .22s ease;
     }
-    .stage-start:hover { filter: brightness(1.08); }
+    @keyframes arenaStartGlow {
+      0%,100%{box-shadow:0 0 9px var(--arena-start-glow,rgba(56,189,248,.22)),0 4px 12px #0008,inset 0 1px 0 #ffffff16;}
+      50%{box-shadow:0 0 19px var(--arena-start-glow-strong,rgba(56,189,248,.42)),0 4px 12px #0008,inset 0 1px 0 #ffffff24;}
+    }
+    .stage .stage-start:focus-visible{outline:2px solid #fff;outline-offset:4px;}
     .stage:not(.locked) .stage-start:not(:disabled) { display: inline-flex; }
     @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(0.92); } to { opacity: 1; transform: none; } }
 
@@ -977,6 +983,9 @@
     #btnStart, #btnStageStart { align-items:center; justify-content:center; flex-direction:row; gap:6px; line-height:1.3; text-align:center; }
     #btnStart { display:flex; }
     #btnStart .start-bolt,#btnStageStart .start-bolt { display:block; flex:0 0 18px; width:18px; height:18px; color:#fbbf24; margin:0; transform:translateY(2px); }
+    #btnStageStart .start-bolt{color:var(--arena-start-color,#38bdf8);}
+    @media(hover:hover){.stage .stage-start:hover{filter:brightness(1.16);transform:translate(-50%,-50%) scale(1.025);}}
+    @media(prefers-reduced-motion:reduce){.stage-start{animation:none;transition:none;}.stage .stage-start:hover{transform:translate(-50%,-50%);}}
     #btnStart .start-label,#btnStageStart .start-label { display:block; line-height:1.3; white-space:nowrap; margin:0; padding:0; }
     #modeChampion .mode-icon,#modeTeam .mode-icon { fill:currentColor; }
     /* Timer belongs to the control group at every width. */
@@ -1353,6 +1362,10 @@
     @media(prefers-reduced-motion:reduce){.sidebar #btnSupport span,.result-unified .result-support span{animation:none;}}
     .app-wrap.touch-layout .stage .stage-start{top:var(--arena-center-y,50%);}
     #mobileResetAction svg{color:#93c5fd;}
+    .map-card:is([data-map="ice"],[data-map="rift"],[data-map="collapse"]) .thumb{border-radius:0;clip-path:polygon(50% 0%,97.55% 34.55%,79.39% 90.45%,20.61% 90.45%,2.45% 34.55%);box-shadow:inset 0 0 0 3px var(--thumb-ring);}
+    .map-card[data-map="ice"] .thumb{--thumb-ring:#67e8f9;}
+    .map-card[data-map="rift"] .thumb{--thumb-ring:#22d3ee;}
+    .map-card[data-map="collapse"] .thumb{--thumb-ring:#fbbf24;}
   </style>
 </head>
 <body>
@@ -1585,20 +1598,54 @@
     const TEAM_EXP_SCALE = 1;
 
     const MAP_CONFIGS = {
-      neon: { name: '네온 콜로세움', ring: '#38bdf8', accent: '#a78bfa', bgTop: '#081233', bgBottom: '#02030a', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'laser', teamExp: 0.85, teamExpDuo: 0.8, short: '네온', desc: '빨간 <b>경고선</b>이 뜨고 1.2초 뒤 <b>레이저</b>가 가로지릅니다. 맞으면 옆으로 크게 튕겨나가요.' },
-      lava: { name: '용암 분화구', ring: '#fb923c', accent: '#ef4444', bgTop: '#2a0c06', bgBottom: '#070202', danger: [239, 68, 68], friction: 0.972, maxSpeed: 6.2, hazard: 'eruption', teamExp: 0.85, teamExpDuo: 0.78, short: '용암', desc: '<b>분화 경고</b> 1.3초 뒤 땅이 터지고 용암 웅덩이가 남습니다. 중앙 코어는 튕겨냅니다.' },
-      space: { name: '우주 중력장', short: '우주', ring: '#c084fc', accent: '#818cf8', bgTop: '#130a30', bgBottom: '#020109', danger: [244, 63, 94], friction: 0.98, maxSpeed: 6.8, hazard: 'gravity', teamExp: 0.68, teamExpDuo: 0.74, desc: '<b>블랙홀</b>이 예고 후 열려 2초 동안 주변을 빨아들이고, 붕괴하면서 바깥으로 폭발합니다.' },
-      rift: { name: '차원 균열', short: '균열', ring: '#22d3ee', accent: '#e879f9', bgTop: '#0b1433', bgBottom: '#03040c', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'portal', teamExp: 0.8, desc: '연결된 <b>포털 한 쌍</b>. 들어가면 반대편으로 순간이동하고, 포털은 주기적으로 자리를 옮깁니다.' },
-      collapse: { name: '붕괴하는 경기장', short: '붕괴', ring: '#fbbf24', accent: '#f97316', bgTop: '#1d150b', bgBottom: '#050302', danger: [244, 63, 94], friction: 0.974, maxSpeed: 6.4, hazard: 'collapse', teamExp: 0.9, desc: '바닥 구역에 <b>금이 간 뒤 1.5초</b> 후 무너집니다. 무너진 구역에 있으면 큰 피해를 입어요.' },
-      ice: { name: '사이버 빙판', ring: '#67e8f9', accent: '#a78bfa', bgTop: '#062233', bgBottom: '#02060d', danger: [129, 140, 248], friction: 0.991, maxSpeed: 7.6, hazard: 'bumper', teamExp: 0.55, short: '빙판', desc: '잘 미끄러지는 빙판 위 <b>핀볼 범퍼</b>와 <b>돌풍</b>. 한 번 튕기면 장외까지 날아갑니다.' },
-      prison: { name:'전자 감옥',short:'감옥',ring:'#2dd4bf',accent:'#60a5fa',bgTop:'#082b30',bgBottom:'#020b12',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'prison',teamExp:.85,desc:'1.4초 경고 후 전기 감옥 경계가 활성화됩니다. 닿으면 피해와 안쪽 넉백을 받습니다.' },
-      compress: { name:'압축 박스',short:'압축',ring:'#fb7185',accent:'#fbbf24',bgTop:'#30111e',bgBottom:'#09040a',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'compress',teamExp:.85,desc:'2초마다 사각 안전 구역이 단계적으로 줄어듭니다. 바깥은 지속 피해를 받습니다.' }
+      neon: { shape: 'circle', name: '네온 콜로세움', ring: '#38bdf8', accent: '#a78bfa', bgTop: '#081233', bgBottom: '#02030a', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'laser', teamExp: 0.85, teamExpDuo: 0.8, short: '네온', desc: '빨간 <b>경고선</b>이 뜨고 1.2초 뒤 <b>레이저</b>가 가로지릅니다. 맞으면 옆으로 크게 튕겨나가요.' },
+      lava: { shape: 'circle', name: '용암 분화구', ring: '#fb923c', accent: '#ef4444', bgTop: '#2a0c06', bgBottom: '#070202', danger: [239, 68, 68], friction: 0.972, maxSpeed: 6.2, hazard: 'eruption', teamExp: 0.85, teamExpDuo: 0.78, short: '용암', desc: '<b>분화 경고</b> 1.3초 뒤 땅이 터지고 용암 웅덩이가 남습니다. 중앙 코어는 튕겨냅니다.' },
+      space: { shape: 'circle', name: '우주 중력장', short: '우주', ring: '#c084fc', accent: '#818cf8', bgTop: '#130a30', bgBottom: '#020109', danger: [244, 63, 94], friction: 0.98, maxSpeed: 6.8, hazard: 'gravity', teamExp: 0.68, teamExpDuo: 0.74, desc: '<b>블랙홀</b>이 예고 후 열려 2초 동안 주변을 빨아들이고, 붕괴하면서 바깥으로 폭발합니다.' },
+      rift: { shape: 'pentagon', name: '차원 균열', short: '균열', ring: '#22d3ee', accent: '#e879f9', bgTop: '#0b1433', bgBottom: '#03040c', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'portal', teamExp: 0.8, desc: '연결된 <b>포털 한 쌍</b>. 들어가면 반대편으로 순간이동하고, 포털은 주기적으로 자리를 옮깁니다.' },
+      collapse: { shape: 'pentagon', name: '붕괴하는 경기장', short: '붕괴', ring: '#fbbf24', accent: '#f97316', bgTop: '#1d150b', bgBottom: '#050302', danger: [244, 63, 94], friction: 0.974, maxSpeed: 6.4, hazard: 'collapse', teamExp: 0.9, desc: '바닥 구역에 <b>금이 간 뒤 1.5초</b> 후 무너집니다. 무너진 구역에 있으면 큰 피해를 입어요.' },
+      ice: { shape: 'pentagon', name: '사이버 빙판', ring: '#67e8f9', accent: '#a78bfa', bgTop: '#062233', bgBottom: '#02060d', danger: [129, 140, 248], friction: 0.991, maxSpeed: 7.6, hazard: 'bumper', teamExp: 0.55, short: '빙판', desc: '잘 미끄러지는 빙판 위 <b>핀볼 범퍼</b>와 <b>돌풍</b>. 한 번 튕기면 장외까지 날아갑니다.' },
+      prison: { shape: 'square', name:'전자 감옥',short:'감옥',ring:'#2dd4bf',accent:'#60a5fa',bgTop:'#082b30',bgBottom:'#020b12',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'prison',teamExp:.85,desc:'1.4초 경고 후 전기 감옥 경계가 활성화됩니다. 닿으면 피해와 안쪽 넉백을 받습니다.' },
+      compress: { shape: 'square', name:'압축 박스',short:'압축',ring:'#fb7185',accent:'#fbbf24',bgTop:'#30111e',bgBottom:'#09040a',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'compress',teamExp:.85,desc:'2초마다 사각 안전 구역이 단계적으로 줄어듭니다. 바깥은 지속 피해를 받습니다.' }
     };
 
     const MAP_ORDER = ['neon','lava','ice','space','rift','collapse','prison','compress'];
-    function squareMap(key=currentMapKey) { return key==='prison'||key==='compress'; }
-    function arenaDistance(x,y) { return squareMap()?Math.max(Math.abs(x),Math.abs(y)):Math.hypot(x,y); }
-    function arenaPath(c,r) { c.beginPath(); if(squareMap()) c.rect(-r,-r,r*2,r*2); else c.arc(0,0,r,0,Math.PI*2); }
+    const PENT_APOTHEM=Math.cos(Math.PI/5);
+    const PENT_VERTICES=Array.from({length:5},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [Math.cos(a),Math.sin(a)];});
+    const PENT_NORMALS=Array.from({length:5},(_,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/5;return [Math.cos(a),Math.sin(a)];});
+    function squareMap(key=currentMapKey){return MAP_CONFIGS[key]?.shape==='square';}
+    function pentagonMap(key=currentMapKey){return MAP_CONFIGS[key]?.shape==='pentagon';}
+    // The same circumradius defines rendering and collision; margins measure actual edge distance.
+    function arenaDistance(x,y){
+      if(squareMap())return Math.max(Math.abs(x),Math.abs(y));
+      if(pentagonMap()){let d=0;for(const [nx,ny] of PENT_NORMALS)d=Math.max(d,x*nx+y*ny);return d/PENT_APOTHEM;}
+      return Math.hypot(x,y);
+    }
+    function arenaMargin(r){return pentagonMap()?r/PENT_APOTHEM:r;}
+    function appendArenaPath(c,r,key=currentMapKey){
+      if(squareMap(key))c.rect(-r,-r,r*2,r*2);
+      else if(pentagonMap(key)){PENT_VERTICES.forEach(([x,y],i)=>i?c.lineTo(x*r,y*r):c.moveTo(x*r,y*r));c.closePath();}
+      else c.arc(0,0,r,0,Math.PI*2);
+    }
+    function arenaPath(c,r){c.beginPath();appendArenaPath(c,r);}
+    function fitPentagon(p,r,margin=0){
+      const d=arenaDistance(p.x,p.y),limit=Math.max(0,r-margin/PENT_APOTHEM);
+      if(d>limit&&d>0){p.x*=limit/d;p.y*=limit/d;}return p;
+    }
+    function reflectPentagon(f,r){
+      const limit=r*PENT_APOTHEM-f.r;
+      for(let pass=0;pass<8;pass++){
+        let changed=false;
+        for(const [nx,ny] of PENT_NORMALS){
+          const excess=f.x*nx+f.y*ny-limit;
+          if(excess<=1e-7)continue;
+          f.x-=excess*nx;f.y-=excess*ny;changed=true;
+          const vn=f.vx*nx+f.vy*ny;
+          if(vn>0){f.vx-=1.5*vn*nx;f.vy-=1.5*vn*ny;}
+        }
+        if(!changed)break;
+      }
+      fitPentagon(f,r,f.r);
+    }
 
     const ITEM_TYPES = [
       { type: 'shield', label: '보호막', color: '#34d399', weight: 3 },
@@ -2282,7 +2329,12 @@
     // Static SVG miniatures: no external images or user-supplied markup.
     function mapPreview(key) {
       const color=key==='random'?'#c4b5fd':MAP_CONFIGS[key].ring;
-      const rings=[42,30,17].map((r,i)=>squareMap(key)?'<rect x="'+(50-r)+'" y="'+(50-r)+'" width="'+r*2+'" height="'+r*2+'" fill="'+(i?'none':color)+'" fill-opacity=".10" stroke="'+color+'" stroke-opacity="'+(i?.28:1)+'" stroke-width="'+(i?1:2)+'"/>':'<circle cx="50" cy="50" r="'+r+'" fill="'+(i?'none':color)+'" fill-opacity=".10" stroke="'+color+'" stroke-opacity="'+(i?.28:1)+'" stroke-width="'+(i?1:2)+'"/>').join('');
+      const rings=[42,30,17].map((r,i)=>{
+        const attrs=' fill="'+(i?'none':color)+'" fill-opacity=".10" stroke="'+color+'" stroke-opacity="'+(i?.28:1)+'" stroke-width="'+(i?1:2)+'"';
+        if(squareMap(key))return '<rect x="'+(50-r)+'" y="'+(50-r)+'" width="'+r*2+'" height="'+r*2+'"'+attrs+'/>';
+        if(pentagonMap(key))return '<polygon points="'+PENT_VERTICES.map(([x,y])=>(50+x*r)+','+(50+y*r)).join(' ')+'"'+attrs+'/>';
+        return '<circle cx="50" cy="50" r="'+r+'"'+attrs+'/>';
+      }).join('');
       const motifs={
         neon:'<path d="M20 25 80 75" stroke="#38bdf8" stroke-width="8" opacity=".35"/><path d="M20 25 80 75" stroke="#e0f2fe" stroke-width="2.5"/>',
         lava:'<path d="M50 50 31 17M50 50 81 32M50 50 75 77M50 50 28 79M50 50 14 44" stroke="#fb923c" stroke-width="3"/><circle cx="50" cy="50" r="11" fill="#fb923c"/><circle cx="50" cy="50" r="6" fill="#fde68a"/>',
@@ -2380,6 +2432,10 @@
 
     function applyMap(key) {
       currentMapKey = key;
+      const color=MAP_CONFIGS[key].ring;
+      stageArea.style.setProperty('--arena-start-color',color);
+      stageArea.style.setProperty('--arena-start-glow',rgba(color,.22));
+      stageArea.style.setProperty('--arena-start-glow-strong',rgba(color,.42));
       floorCache = null;
       initAmbient();
       resetHazards();
@@ -2486,14 +2542,16 @@
       const d = Math.max(70, zoneR * 0.46);
       return [0, 1, 2].map((i) => {
         const a = hz.bumperAng + (i * Math.PI * 2) / 3;
-        return { x: Math.cos(a) * d, y: Math.sin(a) * d, r: 25 };
+        const b={x:Math.cos(a)*d,y:Math.sin(a)*d,r:25};
+        return pentagonMap()?fitPentagon(b,WORLD_R,b.r):b;
       });
     }
 
     function randomPointInZone(maxFrac, minR) {
       const rr = Math.max(minR || 0, Math.sqrt(rand()) * zoneR * maxFrac);
       const a = rand() * Math.PI * 2;
-      return { x: Math.cos(a) * rr, y: Math.sin(a) * rr };
+      const p={x:Math.cos(a)*rr,y:Math.sin(a)*rr};
+      return pentagonMap()?fitPentagon(p,zoneR,Math.min(26,zoneR*PENT_APOTHEM*.4)):p;
     }
 
     const TILE_SECTORS = 8, TILE_INNER = 64, TILE_SPLIT = 158;
@@ -2504,6 +2562,7 @@
       return { ring: d < TILE_SPLIT ? 0 : 1, sec: Math.floor(a / (Math.PI * 2 / TILE_SECTORS)) % TILE_SECTORS };
     }
     function tileAt(x, y, state) {
+      if(pentagonMap()&&arenaDistance(x,y)>zoneR)return null;
       const t = tileOf(x, y);
       if (!t) return null;
       return hz.tiles.find((k) => k.ring === t.ring && k.sec === t.sec && (!state || k.state === state)) || null;
@@ -2583,7 +2642,7 @@
           if (!headlessMode) { rings.push({ x: P.a.x, y: P.a.y, r: 6, max: 60, life: 1, color: '#22d3ee', w: 5 }); rings.push({ x: P.b.x, y: P.b.y, r: 6, max: 60, life: 1, color: '#e879f9', w: 5 }); }
         }
         [P.a, P.b, P.next.a, P.next.b].forEach((q) => {
-          const d = Math.hypot(q.x, q.y);
+          const d = arenaDistance(q.x, q.y);
           if (d > zoneR * 0.78 && d > 0.01) { q.x *= (zoneR * 0.78) / d; q.y *= (zoneR * 0.78) / d; }
         });
         alive.forEach((f) => {
@@ -2596,6 +2655,7 @@
             sp = Math.max(5, sp * 1.15);
             if (!headlessMode) { sparks(f.x, f.y, '#22d3ee', 10, 4); rings.push({ x: from.x, y: from.y, r: 8, max: 50, life: 1, color: '#67e8f9', w: 4 }); }
             f.x = to.x + ux * (f.r + 26); f.y = to.y + uy * (f.r + 26);
+            if(pentagonMap())fitPentagon(f,zoneR,f.r);
             f.vx = ux * sp; f.vy = uy * sp;
             f.portalAt = now; f.trail = [];
             if (!headlessMode) { sparks(f.x, f.y, '#e879f9', 10, 4); rings.push({ x: to.x, y: to.y, r: 8, max: 60, life: 1, color: '#f0abfc', w: 4 }); }
@@ -3531,9 +3591,10 @@
         ax /= al; ay /= al;
         // 안전 구역 유지 성향
         const dc = arenaDistance(f.x,f.y);
-        if (dc > zoneR - f.r * 2.2 && dc > 0.01) {
-          const w = Math.min(1.4, (dc - (zoneR - f.r * 2.2)) / (f.r * 2));
-          ax -= (f.x / dc) * w; ay -= (f.y / dc) * w;
+        if (dc > zoneR - arenaMargin(f.r * 2.2) && dc > 0.01) {
+          const w=Math.min(1.4,(dc-(zoneR-arenaMargin(f.r*2.2)))/arenaMargin(f.r*2));
+          const dir=pentagonMap()?Math.hypot(f.x,f.y):dc;
+          ax-=(f.x/dir)*w;ay-=(f.y/dir)*w;
         }
         // 붕괴 구역 회피
         if (hz.tiles.length) {
@@ -3583,16 +3644,17 @@
 
         // 장외
         const d2 = arenaDistance(f.x,f.y);
-        if (d2 + f.r * 0.4 > zoneR && d2 > 0.01) {
-          f.vx -= (f.x / d2) * 0.2 * slowMoScale;
-          f.vy -= (f.y / d2) * 0.2 * slowMoScale;
+        if (d2+arenaMargin(f.r*.4)>zoneR&&d2>.01){
+          const dir=pentagonMap()?Math.hypot(f.x,f.y):d2;
+          f.vx-=(f.x/dir)*.2*slowMoScale;f.vy-=(f.y/dir)*.2*slowMoScale;
           envDamage(f, outDps * dt, now, '자기장', '#fb7185');
         }
         const lim = WORLD_R * 1.08 - f.r;
         if(squareMap()){
           if(Math.abs(f.x)>lim){f.x=Math.sign(f.x)*lim;if(f.vx*f.x>0)f.vx*=-.5;}
           if(Math.abs(f.y)>lim){f.y=Math.sign(f.y)*lim;if(f.vy*f.y>0)f.vy*=-.5;}
-        }else if (d2 > lim) { f.x = (f.x / d2) * lim; f.y = (f.y / d2) * lim; const vn = (f.vx * f.x + f.vy * f.y) / lim; if (vn > 0) { f.vx -= 1.5 * vn * f.x / lim; f.vy -= 1.5 * vn * f.y / lim; } }
+        }else if(pentagonMap()){if(d2+arenaMargin(f.r)>WORLD_R*1.08)reflectPentagon(f,WORLD_R*1.08);}
+        else if (d2 > lim) { f.x = (f.x / d2) * lim; f.y = (f.y / d2) * lim; const vn = (f.vx * f.x + f.vy * f.y) / lim; if (vn > 0) { f.vx -= 1.5 * vn * f.x / lim; f.vy -= 1.5 * vn * f.y / lim; } }
 
         // 아이템
         for (let i = fieldItems.length - 1; i >= 0; i--) {
@@ -3659,6 +3721,10 @@
             if (!headlessMode) particles.push({ kind: 'slash', x: def.x, y: def.y, ang: Math.atan2(ny * s, nx * s), r: def.r + 10, life: 12, max: 12, color: att.color });
           }
         }
+      }
+      // Pair separation can move a fighter beyond a corner after movement.
+      if(pentagonMap())for(const f of alive){
+        if(f.alive&&arenaDistance(f.x,f.y)+arenaMargin(f.r)>WORLD_R*1.08)reflectPentagon(f,WORLD_R*1.08);
       }
     }
 
@@ -3894,8 +3960,39 @@
       ctx.restore();
     }
 
+    function drawPentagonZone(now){
+      const map=MAP_CONFIGS[currentMapKey],R=WORLD_R,r=zoneR;
+      if(!floorCache)floorCache=buildFloor();
+      if(floorCache){
+        ctx.save();ctx.globalAlpha=.45;ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
+        ctx.save();arenaPath(ctx,r);ctx.clip();ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
+      }
+      if(r<R-1){
+        const [dr,dg,db]=map.danger;
+        ctx.save();ctx.beginPath();appendArenaPath(ctx,R);appendArenaPath(ctx,r);
+        ctx.fillStyle=`rgba(${dr},${dg},${db},${.22+.1*Math.sin(now/180)})`;ctx.fill('evenodd');ctx.clip('evenodd');
+        ctx.strokeStyle=`rgba(${dr},${dg},${db},.25)`;ctx.lineWidth=6;
+        const off=(now/40)%28;
+        for(let k=-R*2;k<R*2;k+=28){ctx.beginPath();ctx.moveTo(k+off,-R);ctx.lineTo(k+off+R,R);ctx.stroke();}
+        ctx.restore();
+      }
+      ctx.save();arenaPath(ctx,R);ctx.strokeStyle='rgba(148,163,184,.22)';ctx.lineWidth=2;ctx.stroke();
+      const col=currentPhase===3?'#fb7185':map.ring;
+      arenaPath(ctx,r);ctx.strokeStyle=rgba(col,.35);ctx.lineWidth=14;ctx.stroke();
+      ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.stroke();
+      ctx.setLineDash([14,18]);ctx.lineDashOffset=-now/30;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.6;
+      arenaPath(ctx,r+7);ctx.stroke();ctx.restore();
+      if(currentPhase===3){
+        const g=glowSprite(col);
+        if(g){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.15*Math.sin(now/120);
+          for(let k=0;k<25;k++){const u=(k/5+now/2000)%5,i=Math.floor(u),t=u-i,a=PENT_VERTICES[i],b=PENT_VERTICES[(i+1)%5];
+            ctx.drawImage(g,(a[0]+(b[0]-a[0])*t)*r-24,(a[1]+(b[1]-a[1])*t)*r-24,48,48);}
+          ctx.restore();}
+      }
+    }
     function drawZone(now) {
       if(squareMap()){drawSquareZone(now);return;}
+      if(pentagonMap()){drawPentagonZone(now);return;}
       const map = MAP_CONFIGS[currentMapKey];
       if (!floorCache) floorCache = buildFloor();
       const R = WORLD_R;
@@ -4002,7 +4099,7 @@
         hz.tiles.forEach(tile=>{
           const a0=tile.sec*Math.PI*2/TILE_SECTORS,span=Math.PI*2/TILE_SECTORS,rin=tile.ring===0?TILE_INNER:TILE_SPLIT,rout=tile.ring===0?TILE_SPLIT:Math.min(zoneR,R);
           if(rout<=rin)return;
-          for(let k=0;k<9;k+=stride){const a=a0+span*((k*.618)%1),d=rin+(rout-rin)*((k*.371+t*.14)%1),x=Math.cos(a)*d,y=Math.sin(a)*d;dot(x,y,1.4+k%3*.55,tile.state==='warn'?'#fde68a':'#fb923c',.3+.3*Math.abs(Math.sin(t*3+k)));}
+          for(let k=0;k<9;k+=stride){const a=a0+span*((k*.618)%1),d=rin+(rout-rin)*((k*.371+t*.14)%1),x=Math.cos(a)*d,y=Math.sin(a)*d;if(arenaDistance(x,y)>zoneR)continue;dot(x,y,1.4+k%3*.55,tile.state==='warn'?'#fde68a':'#fb923c',.3+.3*Math.abs(Math.sin(t*3+k)));}
         });
       }
       ctx.restore();
@@ -4116,7 +4213,7 @@
           ctx.beginPath(); ctx.arc(0, 0, rout, a0, a1); ctx.arc(0, 0, rin, a1, a0, true); ctx.closePath();
         };
         ctx.save();
-        ctx.beginPath(); ctx.arc(0, 0, Math.max(zoneR, 10), 0, Math.PI * 2); ctx.clip();
+        arenaPath(ctx,Math.max(zoneR,10));ctx.clip();
         hz.tiles.forEach((t) => {
           if (t.state === 'warn') {
             const k = Math.min(1, (simTime - t.warnAt) / (t.fallAt - t.warnAt));
@@ -4282,7 +4379,7 @@
               const lane = ((k * 97) % (zoneR * 2)) - zoneR;
               const off = ((k * 61 + simTime * 0.45) % (zoneR * 2.4)) - zoneR * 1.2;
               const x = dx * off - dy * lane, y = dy * off + dx * lane;
-              if (Math.hypot(x, y) > zoneR) continue;
+              if (arenaDistance(x,y) > zoneR) continue;
               const len = 40 + (k % 4) * 18;
               const grd = ctx.createLinearGradient(x - dx * len, y - dy * len, x, y);
               grd.addColorStop(0, 'rgba(224,242,254,0)'); grd.addColorStop(1, 'rgba(224,242,254,0.7)');
@@ -4460,7 +4557,7 @@
       ctx.fillText(f.name, x, ny);
 
       if (crown.id === f.id && running) {
-        const danger = f.hp < f.maxHp * 0.4 || arenaDistance(f.x,f.y) > zoneR - f.r * 2.5;
+        const danger = f.hp < f.maxHp * 0.4 || arenaDistance(f.x,f.y) > zoneR - arenaMargin(f.r * 2.5);
         if (danger) {
           const t = (now % 700) / 700;
           ctx.save();
@@ -4722,7 +4819,8 @@
 
       drawZone(now);
       drawMapAtmosphere(now);
-      drawHazards(now);
+      if(pentagonMap()){ctx.save();arenaPath(ctx,WORLD_R);ctx.clip();drawHazards(now);ctx.restore();}
+      else drawHazards(now);
       fieldItems.forEach((it) => drawItem(it, now));
 
       projectiles.forEach((p) => {
