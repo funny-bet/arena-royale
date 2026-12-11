@@ -1351,7 +1351,9 @@
       94%{transform:scale(1);color:inherit;text-shadow:none;}
     }
     @media(prefers-reduced-motion:reduce){.sidebar #btnSupport span,.result-unified .result-support span{animation:none;}}
-</style>
+    .app-wrap.touch-layout .stage .stage-start{top:var(--arena-center-y,50%);}
+    #mobileResetAction svg{color:#93c5fd;}
+  </style>
 </head>
 <body>
   <div class="app-wrap" id="gameLayout">
@@ -1475,6 +1477,7 @@
           <button type="button" id="mobileFocusAction" onclick="mobileAction('focus')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span id="mobileFocusLabel">게임 집중 모드</span></button>
           <button type="button" id="mobileSoundAction" onclick="mobileAction('sound')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="mobile-mute-cross" d="M4 4l16 16M20 4 4 20" stroke-width="2.5"/></svg><span id="mobileSoundLabel">효과음 끄기</span></button>
           <button type="button" id="mobileThemeAction" onclick="mobileAction('theme')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="mobileThemeLabel">라이트 모드</span></button>
+          <button type="button" id="mobileResetAction" onclick="mobileAction('reset')" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg><span>명단 초기화</span></button>
           <button type="button" id="mobileStopAction" onclick="mobileAction('stop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg><span>경기 종료</span></button>
         </div>
       </div>
@@ -1639,7 +1642,7 @@
     const ctx = canvas.getContext('2d');
     const stageArea = document.getElementById('stageArea');
 
-    let viewW = 640, viewH = 560, dpr = 1, worldScale = 1;
+    let viewW = 640, viewH = 560, dpr = 1, worldScale = 1, arenaCenterY = 280;
     let currentMapKey = 'neon';
     let mapChoice = 'neon';
     let gameMode = 'champion';
@@ -1820,6 +1823,7 @@
       const rec=$('mobileRecordAction');rec.hidden=!recordingSupported()&&!lastRecording;rec.disabled=$('btnRecord').disabled&&!lastRecording;
       setText('mobileRecordLabel',recordState==='recording'?'녹화 종료 및 저장':recordState==='armed'?'녹화 예약 취소':recordState==='saving'?'영상 저장 중':'경기 녹화');
       $('mobileStopAction').hidden=!live;
+      $('mobileResetAction').hidden=Boolean(running||pendingResult);
       const settings=$('mobileSettingsAction');settings.hidden=!layout?.classList.contains('touch-layout')||isFullscreen();
       const focus=$('mobileFocusAction');focus.hidden=!fsSupported&&!layout?.classList.contains('touch-layout');
       setText('mobileFocusLabel',isFullscreen()?'전체화면 종료':layout?.classList.contains('focus-mode')?'집중 모드 종료':fsSupported?'전체화면':'게임 집중 모드');
@@ -1832,6 +1836,7 @@
       if(action==='settings'){setMobileSettings(true);return;}
       if(action==='record'){if(!recordingSupported()&&lastRecording)openRecordingSaveDialog();else toggleRecording();return;}
       if(action==='stop'){stopMatch();return;}
+      if(action==='reset'){if(!running&&!pendingResult&&window.confirm('현재 명단과 이전에 저장한 명단을 초기화할까요?'))clearParticipants();return;}
       if(action==='sound'){toggleSound();syncMobileControls();return;}
       if(action==='theme'){toggleTheme();syncMobileControls();return;}
       if(action==='focus'){
@@ -1858,6 +1863,11 @@
       if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{resizeArena();(value?show:hide).focus({preventScroll:true});});
     }
 
+    function arenaVerticalCenter(w,h,touch){
+      const gap=(h-Math.min(w,h)*.9)/2;
+      const offset=touch&&h>w?Math.min(40,(h-w)*.18,Math.max(0,gap-44)):0;
+      return h/2+offset;
+    }
     function resizeArena() {
       const layout=$('gameLayout'),touch=touchLayoutWanted();
       if(layout){
@@ -1882,7 +1892,10 @@
       updateHudSpacing();
       stageArea.classList.toggle('short-combat', mobile && viewH < 420);
       worldScale = Math.min(viewW, viewH) * 0.45 / WORLD_R;
-      stageArea.style.setProperty('--arena-toast-bottom',Math.max(12,(viewH-Math.min(viewW,viewH)*.9)/2-54)+'px');
+      // Move the arena down only on tall touch layouts, without shrinking it.
+      arenaCenterY=arenaVerticalCenter(viewW,viewH,touch);
+      stageArea.style.setProperty('--arena-center-y',arenaCenterY+'px');
+      stageArea.style.setProperty('--arena-toast-bottom',Math.max(12,viewH-arenaCenterY-WORLD_R*worldScale-54)+'px');
       floorCache = null;
       initAmbient();
       if (paused && !headlessMode) renderArena(simTime);
@@ -4655,13 +4668,13 @@
         else { text = announce.text; sub = announce.sub; color = announce.color; k = e < 0.15 ? e / 0.15 : e > 0.75 ? (1 - e) / 0.25 : 1; big = e < 0.15 ? 1.4 - e / 0.15 * 0.4 : 1; }
       }
       const countdown = running && now < countdownUntil;
-      const mobileEvent = isMobileCombat() && !countdown;
+      const mobileEvent = stageArea.classList.contains('mobile-combat') && !countdown;
       updateCombatAnnouncement(mobileEvent ? text : null, sub, color, k, big);
       if (!text || mobileEvent) return;
       const base = Math.min(viewW, viewH) * 0.11;
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, k));
-      ctx.translate(viewW / 2, countdown ? viewH / 2 : viewH * 0.42);
+      ctx.translate(viewW / 2, countdown ? arenaCenterY : viewH * 0.42);
       ctx.scale(big, big);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -4705,7 +4718,7 @@
       shake *= 0.86;
       const s = worldScale * (cam.z + zoomPulse);
       zoomPulse *= 0.88;
-      ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (viewW / 2 + sx - cam.x * s), dpr * (viewH / 2 + sy - cam.y * s));
+      ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (viewW / 2 + sx - cam.x * s), dpr * (arenaCenterY + sy - cam.y * s));
 
       drawZone(now);
       drawMapAtmosphere(now);
