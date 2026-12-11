@@ -479,19 +479,53 @@
     .r-head { height: 38px; margin: -12px 44px 6px 0; display: flex; gap: 6px; font-size: 0.78rem; font-weight: 800; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .r-head b { color: #cbd5e1; }
     /* ---------- 소개·FAQ (게임 화면 아래) ---------- */
-    .about { background: var(--panel); border-top: 1px solid var(--line); padding: 40px 24px 44px; }
-    .about-in { max-width: 980px; margin: 0 auto; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
-    .about h2 { color: var(--text); font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .about h3 { color: var(--text); font-size: 1rem; font-weight: 900; margin: 26px 0 10px; }
-    .about b { color: var(--text); }
-    .about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .about-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-    .about-card h4 { color: var(--text); font-size: 0.95rem; margin-bottom: 4px; }
-    .about ol { padding-left: 20px; }
-    .about details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; }
-    .about summary { color: var(--text); font-weight: 800; cursor: pointer; }
-    .about details p { margin-top: 6px; }
-    @media (max-width: 860px) { .about-grid { grid-template-columns: minmax(0, 1fr); } .about { padding: 28px 16px 32px; } }
+    /* About: a quiet, responsive guide using the same theme tokens as the game. */
+    .about{flex:none;background:var(--panel);border-top:1px solid var(--line);padding:48px 24px 52px;}
+    .about-in{max-width:980px;margin:0 auto;color:var(--ui-secondary,var(--muted));font-size:.9rem;line-height:1.7;}
+    .about h2{color:var(--text);font-size:clamp(1.35rem,2.25vw,1.7rem);font-weight:800;letter-spacing:-.035em;line-height:1.4;margin-bottom:10px;word-break:keep-all;}
+    .about h3{color:var(--text);font-size:1.08rem;font-weight:750;letter-spacing:-.02em;margin:30px 0 12px;}
+    .about b{color:var(--text);}
+    .about p{overflow-wrap:anywhere;word-break:keep-all;}
+    .about-lead{max-width:850px;}
+    .about-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;}
+    .about-facts span{border:1px solid var(--line-2);background:var(--panel-2);border-radius:999px;padding:4px 11px;font-size:.78rem;color:var(--text);}
+    .about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+    .about-card{min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+    .about-card h4{display:flex;align-items:center;gap:8px;color:var(--text);font-size:.95rem;font-weight:700;margin-bottom:6px;line-height:1.4;}
+    .about-icon{width:20px;height:20px;flex:0 0 20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--accent);}
+    html[data-theme="light"] .about-icon{color:#2563a8;}
+    .about .about-mode-champion .about-icon{color:var(--mode-champion);}
+    .about .about-mode-team .about-icon{color:var(--mode-team);}
+    .about .about-mode-rank .about-icon{color:var(--mode-rank);}
+    .about-section-note{margin:-6px 0 12px;font-size:.85rem;}
+    .about-maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+    .about-map{min-width:0;overflow:hidden;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;}
+    .about-map-art{height:104px;background:#0b1325;display:grid;place-items:center;border-bottom:1px solid var(--line);overflow:hidden;}
+    .about-map-art>span{display:grid;place-items:center;width:100%;height:100%;}
+    .about-map-art .map-preview{display:block;width:90px;height:90px;max-width:100%;max-height:100%;margin:0;filter:drop-shadow(0 0 7px var(--arena-art-glow,#38bdf840));}
+    .about-map-copy{padding:10px 12px 12px;}
+    .about-map-copy h4{font-size:.91rem;font-weight:750;color:var(--text);line-height:1.4;margin-bottom:4px;word-break:keep-all;}
+    .about-map-copy p{font-size:.79rem;line-height:1.55;}
+    .about-steps{list-style:none;padding:0;counter-reset:guide-step;}
+    .about-steps li{counter-increment:guide-step;}
+    .about-steps h4::before{content:"0" counter(guide-step);font-size:.74rem;font-weight:800;color:var(--accent);border:1px solid var(--line-2);border-radius:6px;padding:2px 6px;flex:none;}
+    html[data-theme="light"] .about-steps h4::before{color:#2563a8;}
+    .about-faq{display:grid;gap:7px;}
+    .about details{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;min-width:0;}
+    .about summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:var(--text);font-weight:650;padding:12px 15px;line-height:1.45;word-break:keep-all;}
+    .about summary::-webkit-details-marker{display:none;}
+    .about summary::after{content:"";width:7px;height:7px;border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted);transform:rotate(45deg);margin:0 3px 4px;flex:none;transition:transform .15s ease;}
+    .about details[open] summary::after{transform:rotate(225deg);margin-bottom:-3px;}
+    .about details p{padding:0 15px 13px;}
+    .about summary:focus-visible,.about-return:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+    .about-cta{border-top:1px solid var(--line);margin-top:32px;padding-top:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+    .about-cta h3{margin:0 0 4px;}
+    .about-return{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel-2);color:var(--text);padding:10px 18px;font-size:.9rem;font-weight:750;white-space:nowrap;}
+    .about-return:hover{border-color:var(--accent);}
+    .about-return .about-icon{width:17px;height:17px;flex-basis:17px;}
+    @media(max-width:860px){.about{padding:32px 16px 36px;}.about-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.about-maps{grid-template-columns:repeat(2,minmax(0,1fr));}.about h3{margin-top:26px;}.about-cta h3{margin-top:0;}}
+    @media(max-width:520px){.about-grid{grid-template-columns:minmax(0,1fr);}.about-card{padding:12px 14px;}.about-map-art{height:94px;}.about-map-art .map-preview{width:80px;height:80px;}.about-map-copy{padding:9px 10px;}.about-cta{align-items:flex-start;flex-direction:column;}.about-return{width:100%;}}
+    @media(prefers-reduced-motion:reduce){.about summary::after{transition:none;}}
 
     .footer-bar { height: 28px; flex: none; align-items: center; background: #03050b; border-top: 1px solid var(--line); padding: 0 18px; display: flex; justify-content: space-between; font-size: 0.74rem; color: #94a3b8; }
 
@@ -1588,37 +1622,62 @@
   <section class="about" aria-labelledby="aboutTitle">
     <div class="about-in">
       <h2 id="aboutTitle">아레나 배틀로얄 — 이름만 넣으면 끝나는 내기·추첨 게임</h2>
-      <p>커피 내기, 점심 내기, 발표 순서 정하기, 청소 당번 뽑기, 경품 추첨, 팀 나누기까지. 참가자 이름을 쉼표로 입력하고 <b>대결 시작</b>을 누르면 캐릭터들이 아레나에서 싸우고, 탈락 순서대로 순위가 정해집니다. 설치나 로그인 없이 무료로 쓸 수 있습니다.</p>
+      <p class="about-lead">커피 내기, 점심 내기, 발표 순서 정하기, 청소 당번 뽑기, 경품 추첨, 팀 나누기까지. 이름을 입력하고 <b>대결 시작</b>을 누르면 캐릭터들이 아레나에서 싸우고, 탈락 순서대로 순위가 정해집니다. 설치나 로그인 없이 무료로 즐겨 보세요.</p>
+      <div class="about-facts"><span>2~30명 참가</span><span>8개 아레나</span><span>3가지 당첨 방식</span><span>12종 캐릭터 도형</span></div>
 
       <h3>이럴 때 쓰세요</h3>
       <div class="about-grid">
-        <div class="about-card"><h4>☕ 커피·점심 내기</h4>오늘 커피 살 사람, 점심값 낼 사람, 회식 2차 계산할 사람을 한 판으로 정합니다.</div>
-        <div class="about-card"><h4>🔢 순서·당번 정하기</h4>발표 순서, 청소 당번, 운전 당번, 게임 순서처럼 차례를 정할 때 탈락 순서를 그대로 쓰면 됩니다.</div>
-        <div class="about-card"><h4>🎁 경품·당첨자 추첨</h4>이벤트 경품, 회식 상품, 단체방 이벤트 당첨자를 모두가 보는 앞에서 경기 결과로 정합니다.</div>
-        <div class="about-card"><h4>👥 팀·조 나누기</h4>풋살·농구 팀 편성, 스터디나 워크숍 조 편성을 랜덤으로 나누고 바로 팀 대결까지 합니다.</div>
-        <div class="about-card"><h4>😈 벌칙·복불복</h4>MT, 술자리, 모임에서 벌칙 받을 사람을 정하는 복불복 게임으로 쓸 수 있습니다.</div>
-        <div class="about-card"><h4>🪜 사다리 타기·룰렛 대신</h4>제비뽑기, 사다리 타기, 돌림판 룰렛보다 보는 재미가 있고, 화면 공유로 다 같이 지켜보기 좋습니다.</div>
+        <article class="about-card"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>커피·점심 내기</h4><p>오늘 커피 살 사람, 점심값 낼 사람, 회식 2차 계산할 사람을 한 판으로 정합니다.</p></article>
+        <article class="about-card"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5h11M10 12h11M10 19h11M4 3h2v4M3 11h3l-3 4h3M3 18h3v4H3"/></svg>순서·당번 정하기</h4><p>발표 순서, 청소 당번, 운전 당번이나 게임 순서를 탈락 순위로 정할 수 있습니다.</p></article>
+        <article class="about-card"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C4 8 5 1 9 3l3 5c8 0 7-7 3-5z"/></svg>경품·당첨자 추첨</h4><p>이벤트 경품, 회식 상품, 단체방 이벤트 당첨자를 함께 지켜보며 정합니다.</p></article>
+        <article class="about-card"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v2"/></svg>팀·조 나누기</h4><p>풋살·농구 팀 편성, 스터디나 워크숍 조를 나누고 팀 대결을 즐길 수 있습니다.</p></article>
+        <article class="about-card"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg>벌칙·복불복</h4><p>MT, 술자리, 모임에서 벌칙 받을 사람을 정하는 복불복 게임으로 활용하세요.</p></article>
+        <article class="about-card"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>사다리 타기·룰렛 대신</h4><p>제비뽑기, 사다리 타기, 돌림판 룰렛 대신 화면을 공유해 대결 과정을 함께 즐겨 보세요.</p></article>
       </div>
 
       <h3>당첨 방식 3가지</h3>
       <div class="about-grid">
-        <div class="about-card"><h4>👑 챔피언</h4>끝까지 살아남은 1명이 챔피언입니다. 한턱 쏘기나 1등 상품을 정할 때 좋습니다.</div>
-        <div class="about-card"><h4>🛡️ 팀전</h4>참가자를 두 팀으로 나눠 싸웁니다. 랜덤으로 나누거나 직접 지정할 수 있고, 인원이 적은 팀은 보정을 받습니다.</div>
-        <div class="about-card"><h4>🎯 순위 지정</h4>당첨 인원을 정한 뒤 원하는 등수를 각각 선택합니다. 예를 들어 1등·3등·5등을 동시에 당첨자로 정할 수 있습니다.</div>
+        <article class="about-card about-mode-champion"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 4 5 5-7 5 7 4-5-2 13H5z"/></svg>챔피언</h4><p>끝까지 살아남은 1명이 승리합니다. 한턱 쏘기나 1등 상품을 정할 때 좋습니다.</p></article>
+        <article class="about-card about-mode-team"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>팀전</h4><p>랜덤 또는 직접 지정으로 두 팀을 편성합니다. 인원이 적은 팀은 체력·공격력 보정을 받습니다.</p></article>
+        <article class="about-card about-mode-rank"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>순위 지정</h4><p>당첨 인원과 원하는 등수를 각각 선택합니다. 예: 1등·3등·5등 동시 당첨.</p></article>
+      </div>
+
+      <h3>8개의 개성 있는 아레나</h3>
+      <p class="about-section-note">원형, 오각형, 사각형 경기장에서 서로 다른 위험 요소와 역전의 기회가 펼쳐집니다.</p>
+      <div class="about-maps">
+        <article class="about-map" data-about-map="neon"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>네온 콜로세움</h4><p>원형 · 레이저</p></div></article>
+        <article class="about-map" data-about-map="lava"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>용암 분화구</h4><p>원형 · 화산 분화</p></div></article>
+        <article class="about-map" data-about-map="ice"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>사이버 빙판</h4><p>오각형 · 범퍼와 돌풍</p></div></article>
+        <article class="about-map" data-about-map="space"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>우주 중력장</h4><p>원형 · 블랙홀</p></div></article>
+        <article class="about-map" data-about-map="rift"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>차원 균열</h4><p>오각형 · 포털 순간이동</p></div></article>
+        <article class="about-map" data-about-map="collapse"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>붕괴하는 경기장</h4><p>오각형 · 바닥 붕괴</p></div></article>
+        <article class="about-map" data-about-map="prison"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>전자 감옥</h4><p>사각형 · 전기 경계</p></div></article>
+        <article class="about-map" data-about-map="compress"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>압축 박스</h4><p>사각형 · 안전구역 압축</p></div></article>
       </div>
 
       <h3>사용 방법</h3>
-      <ol>
-        <li>참가자 이름을 쉼표 또는 줄바꿈으로 구분해 입력합니다. 예: 민수, 지우, 아영, 찬민 (2~30명)</li>
-        <li>당첨 방식과 아레나를 고릅니다. 순위 지정은 당첨 인원을 먼저 정한 후 등수를 선택합니다. 아레나마다 다른 기믹이 있습니다.</li>
-        <li>대결 시작을 누르고 결과를 확인합니다. 결과 복사와 게임 링크 복사로 단톡방에 바로 공유할 수 있습니다.</li>
+      <ol class="about-grid about-steps">
+        <li class="about-card"><h4>참가자 입력</h4><p>2~30명의 이름을 쉼표 또는 줄바꿈으로 입력합니다. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p></li>
+        <li class="about-card"><h4>게임 설정</h4><p>당첨 방식과 아레나를 선택합니다. 순위 지정은 당첨 인원을 먼저 정한 후 등수를 선택하세요.</p></li>
+        <li class="about-card"><h4>대결 시작</h4><p>대결을 보고 결과를 확인하세요. 결과 복사와 게임 링크 복사로 단톡방에 공유할 수 있습니다.</p></li>
       </ol>
 
       <h3>자주 묻는 질문</h3>
-      <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
-      <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
-      <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
-      <details><summary>휴대폰에서도 되나요?</summary><p>네. 별도 앱 없이 모바일 브라우저에서 그대로 실행됩니다.</p></details>
+      <div class="about-faq">
+        <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
+        <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
+        <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
+        <details><summary>휴대폰에서도 되나요?</summary><p>네. 별도 앱 없이 모바일 브라우저에서 그대로 실행됩니다.</p></details>
+        <details><summary>최대 몇 명까지 참가할 수 있나요?</summary><p>최대 30명까지 참가할 수 있습니다. 경기 시작 시 참가 인원에 따라 캐릭터 크기가 자동으로 조절됩니다.</p></details>
+        <details><summary>캐릭터 색상이나 도형에 따라 유리한가요?</summary><p>아니요. 12가지 도형과 색상은 시각적인 구분 용도이며, 도형이나 색상에 따른 능력치 차이는 없습니다.</p></details>
+        <details><summary>대결 영상을 저장할 수 있나요?</summary><p>녹화를 지원하는 브라우저에서 경기 영상을 녹화하고 파일로 저장할 수 있습니다. 지원되는 녹화 방식과 파일 형식은 브라우저에 따라 다릅니다.</p></details>
+        <details><summary>참가자 명단은 서버에 저장되나요?</summary><p>게임 전용 서버에 명단을 업로드하지 않습니다. 명단은 브라우저에 저장될 수 있으며 공유 링크에 포함될 수 있으니 닉네임 사용을 권장합니다.</p></details>
+      </div>
+
+      <div class="about-cta">
+        <div><h3>오늘의 승자는 누구일까요?</h3><p>이름만 입력하고 대결을 즐겨 보세요.</p></div>
+        <button type="button" class="about-return" onclick="returnToArena()"><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>게임 화면으로 돌아가기</button>
+      </div>
     </div>
   </section>
 
@@ -2399,6 +2458,28 @@
       const wrap=document.createElement('span');
       wrap.innerHTML='<svg class="map-preview" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+rings+motifs[key]+'</svg>';
       return wrap;
+    }
+
+    // Reuse the map picker miniature without creating new assets or changing match state.
+    function renderAboutMaps() {
+      document.querySelectorAll('.about-map[data-about-map]').forEach(card=>{
+        const key=card.dataset.aboutMap,map=MAP_CONFIGS[key];
+        const art=card.querySelector('.about-map-art');
+        if(!map||!art)return;
+        art.style.background=map.bgTop;
+        art.style.setProperty('--arena-art-glow',rgba(map.ring,.25));
+        art.replaceChildren(mapPreview(key));
+      });
+    }
+
+    function returnToArena() {
+      const layout=$('gameLayout');
+      if(!layout)return;
+      const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      layout.scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
+      // Do not open a dialog or start a match; preserve share URL and current settings.
+      const target=layout.classList.contains('touch-layout')?$('btnMobileSettings'):layout.classList.contains('sidebar-collapsed')?$('btnShowSidebar'):$('btnStart');
+      if(target&&!target.disabled&&!target.hidden)target.focus({preventScroll:true});
     }
 
     function mapMechanicIcon(key) {
@@ -5446,6 +5527,7 @@
     resizeArena();
     if (typeof ResizeObserver==='function' && $('matchHud')) new ResizeObserver(updateHudSpacing).observe($('matchHud'));
     renderMapTiles();
+    renderAboutMaps();
     restoreSettings();
     applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     updateSoundButton();
