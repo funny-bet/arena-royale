@@ -1226,14 +1226,16 @@
     .result-detail{border:1px solid #344158;background:#172133;border-radius:9px;min-width:0;}
 
     .result-stats-scroll{overflow:auto;max-height:220px;scrollbar-width:thin;}
-    .result-stats{width:100%;border-collapse:collapse;font-size:var(--ui-small);font-variant-numeric:tabular-nums;}
-    .result-stats th,.result-stats td{text-align:right;padding:7px 8px;border-top:1px solid #344158;white-space:nowrap;}
+    .result .result-stats-scroll{padding-inline:clamp(14px,4%,22px);}
+    .result-stats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--ui-small);font-variant-numeric:tabular-nums;}
+    .result-stats th,.result-stats td{text-align:center;vertical-align:middle;padding:7px 4px;border-top:1px solid #344158;white-space:nowrap;}
     .result-stats th{color:#bdc9db;font-weight:600;position:sticky;top:0;background:#172133;}
-    .result-stats th:first-child,.result-stats td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;}
-    .result-stats :is(th,td):nth-child(2),.result-stats :is(th,td):nth-child(3){text-align:center;}
-    .result .result-stats :is(th,td):first-child{padding-left:12px;}
-    .result .result-stats :is(th,td):last-child{padding-right:12px;}
-    @media(min-width:660px){.result .result-stats :is(th,td):first-child{padding-left:16px;}.result .result-stats :is(th,td):last-child{padding-right:16px;}}
+    .result-stats :is(th,td):first-child{width:30%;white-space:normal;overflow-wrap:anywhere;}
+    .result-stats :is(th,td):nth-child(2){width:16%;}
+    .result-stats :is(th,td):nth-child(3){width:27%;}
+    .result-stats :is(th,td):nth-child(4){width:27%;}
+    .result-stats th{white-space:normal;word-break:keep-all;}
+    .result-damage-note{color:#bdc9db;font-size:11px;line-height:1.5;text-align:center;padding:8px 14px;}
     .result-awards{display:grid;gap:5px;padding:10px 12px;font-size:var(--ui-small);border-top:1px solid #344158;}
     .result-award{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
     .result-award span{color:#bdc9db;flex:none;}
@@ -1443,12 +1445,12 @@
     /* Sidebar settings: compact mode-specific content, expanding spacing only on tall desktop displays. */
     .sidebar .settings-section{min-width:0;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:10px;}
     .sidebar .sidebar-main{gap:12px;overflow-anchor:none;}
-    .sidebar .fold-card[hidden],.sidebar .fold-body[hidden],.sidebar .fold-summary[hidden]{display:none!important;}
+    .sidebar .fold-card[hidden],.sidebar .fold-body[hidden],.sidebar .fold-summary[hidden],.sidebar #rosterSummaryCards[hidden],.sidebar #teamSummaryCards[hidden]{display:none!important;}
     .sidebar .fold-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px;width:100%;background:none;border:0;color:var(--text);text-align:left;font:inherit;font-weight:750;min-height:36px;}
     .sidebar .fold-title{display:flex;align-items:center;min-width:0;}
     .sidebar .fold-chevron{flex:none;color:var(--muted);width:24px;height:24px;stroke-width:2;}
     .sidebar .fold-head[aria-expanded="true"] .fold-chevron{transform:rotate(180deg);}
-    .sidebar .fold-summary{grid-column:1/-1;display:block;color:var(--text);font-size:var(--ui-font);font-weight:550;line-height:1.5;padding:5px 0 0 31px;overflow-wrap:anywhere;}
+    .sidebar .fold-summary{grid-column:1/-1;display:block;color:var(--text);font-size:var(--ui-font);font-weight:550;line-height:1.5;padding:5px 0 0;text-align:center;overflow-wrap:anywhere;}
     .sidebar .fold-summary[data-incomplete="true"]{color:var(--muted);}
     .sidebar #foldSummaryMode[data-mode="champion"]{color:var(--mode-champion);}
     .sidebar #foldSummaryMode[data-mode="team"]{color:var(--mode-team);}
@@ -1490,26 +1492,30 @@
     .sidebar .participant-chips{--roster-row:30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--roster-row);gap:4px;max-height:calc(var(--roster-row)*3 + 8px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;overscroll-behavior:contain;align-content:start;}
     .sidebar .participant-chips:empty{display:none;}
     .sidebar .participant-chips .name-chip{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:0;height:100%;box-sizing:border-box;padding:0 3px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;background:var(--chip-bg,var(--panel-2));border-color:var(--chip-border,var(--line));}
-    .sidebar .participant-chips .avatar{width:18px;height:18px;flex:0 0 18px;display:grid;grid-template:1fr/1fr;place-items:center;align-self:center;margin:0;padding:0;}
-    .sidebar .participant-chips .avatar i{width:12px;height:12px;align-self:center;justify-self:center;}
-    .sidebar :is(.participant-chips,.team-member) .avatar i{transform:translateY(var(--mini-shape-y,0px)) scale(var(--mini-shape-scale,1));transform-origin:center;}
-    .sidebar :is(.participant-chips,.team-member) .avatar .shp-triangle{--mini-shape-scale:1.38;--mini-shape-y:-1.7px;}
+    .sidebar :is(.participant-chips,.team-member) .avatar{--mini-slot:21px;--mini-size:14px;position:relative;display:block;width:var(--mini-slot);height:var(--mini-slot);flex:0 0 var(--mini-slot);align-self:center;margin:0;padding:0;border:0;background:none;box-shadow:none;filter:none;}
+    .sidebar :is(.participant-chips,.team-member) .avatar i{position:absolute;top:50%;left:50%;width:var(--mini-size);height:var(--mini-size);margin:0;padding:0;transform:translate(-50%,-50%) translateY(var(--mini-shape-y,0px)) scale(var(--mini-shape-scale,1));transform-origin:center;}
+    .sidebar :is(.participant-chips,.team-member) .avatar .shp-circle{--mini-shape-scale:1.14;}
+    .sidebar :is(.participant-chips,.team-member) .avatar .shp-triangle{--mini-shape-scale:1.36;--mini-shape-y:-1.7px;}
     .sidebar :is(.participant-chips,.team-member) .avatar .shp-star4{--mini-shape-scale:1.52;}
-    .sidebar :is(.participant-chips,.team-member) .avatar .shp-star5{--mini-shape-scale:1.48;--mini-shape-y:-.3px;}
-    .sidebar :is(.participant-chips,.team-member) .avatar .shp-star6{--mini-shape-scale:1.36;}
-    .sidebar :is(.participant-chips,.team-member) .avatar .shp-diamond{--mini-shape-scale:1.25;}
+    .sidebar :is(.participant-chips,.team-member) .avatar .shp-star5{--mini-shape-scale:1.42;--mini-shape-y:-.3px;}
+    .sidebar :is(.participant-chips,.team-member) .avatar .shp-star6{--mini-shape-scale:1.48;}
+    .sidebar :is(.participant-chips,.team-member) .avatar .shp-diamond{--mini-shape-scale:1.22;}
     .sidebar :is(.participant-chips,.team-member) .avatar :is(.shp-cross,.shp-clover){--mini-shape-scale:1.18;}
-    .sidebar :is(.participant-chips,.team-member) .avatar :is(.shp-pentagon,.shp-hexagon,.shp-octagon){--mini-shape-scale:1.10;}
+    .sidebar :is(.participant-chips,.team-member) .avatar :is(.shp-pentagon,.shp-hexagon){--mini-shape-scale:1.08;}
+    .sidebar :is(.participant-chips,.team-member) .avatar .shp-octagon{--mini-shape-scale:1;}
     .sidebar .participant-chips .chip-name{flex:0 1 auto;align-self:center;min-width:0;max-width:100%;text-align:center;line-height:1.2;}
     .sidebar .participant-chips:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
     .sidebar .participant-chips::-webkit-scrollbar{display:block;width:4px;}
     .sidebar .participant-chips::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;}
-    @media(min-width:861px) and (max-width:1199px),(max-width:350px){.sidebar .participant-chips{gap:3px;max-height:calc(var(--roster-row)*3 + 6px);}.sidebar .participant-chips .name-chip{font-size:11px;gap:2px;padding:0 2px;} .sidebar .participant-chips .avatar{width:16px;height:16px;flex-basis:16px;}.sidebar .participant-chips .avatar i{width:10.5px;height:10.5px;}}
+    @media(min-width:861px) and (max-width:1199px),(max-width:350px){.sidebar .participant-chips{gap:3px;max-height:calc(var(--roster-row)*3 + 6px);}.sidebar .participant-chips .name-chip{font-size:11px;gap:2px;padding:0 2px;} .sidebar :is(.participant-chips,.team-member) .avatar{--mini-slot:18px;--mini-size:12px;}}
     .sidebar .team-cols{grid-template-columns:minmax(0,1fr);gap:7px;}
+    .sidebar #teamSummaryCards{margin-top:6px;}
+    .sidebar #teamSummaryCards .team-col h4{justify-content:center;}
+    .sidebar #teamSummaryCards .team-col .names:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
     .sidebar .team-col{min-width:0;padding:8px;}
     .sidebar .team-col h4{display:flex;justify-content:space-between;margin-bottom:5px;}
     .sidebar .team-col .names{--team-row:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--team-row);gap:5px;max-height:calc(var(--team-row)*2 + 5px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-anchor:none;}
-    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 6px;font-size:var(--ui-font);font-weight:600;line-height:1.35;text-align:left;border:1px solid var(--line-2);}
+    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 6px;font-size:var(--ui-font);font-weight:600;line-height:1.25;text-align:center;justify-content:center;border:1px solid var(--line-2);}
     .sidebar .team-col .names::-webkit-scrollbar,.sidebar .rank-picks::-webkit-scrollbar{display:block;width:5px;}
     .sidebar .team-col .names::-webkit-scrollbar-thumb,.sidebar .rank-picks::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;}
     .sidebar .team-col.a .names{scrollbar-color:#5984b8 transparent;}
@@ -1520,8 +1526,6 @@
     html[data-theme="light"] .sidebar .team-col .names .team-member .member-name{background:transparent;}
     .sidebar .rank-picks{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:32px;max-height:106px;overflow-anchor:none;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;}
     .sidebar #rankSelectionSummary{max-height:3.2em;overflow-y:auto;scrollbar-width:thin;}
-    .sidebar .team-member .avatar{display:grid;grid-template:1fr/1fr;place-items:center;width:17px;height:17px;flex:0 0 17px;margin:0;padding:0;border:0;background:none;box-shadow:none;filter:none;}
-    .sidebar .team-member .avatar i{width:11px;height:11px;margin:0;}
     .sidebar .team-member .member-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;font:inherit;}
     .sidebar .team-member:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
     .sidebar #optTeam,.sidebar #optRank{margin-top:0;}
@@ -1587,7 +1591,7 @@
         <div class="names-help-wrap" id="rosterHelpWrap"><div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">명단 입력</label><button type="button" class="names-help" id="btnRosterHelp" aria-label="명단 입력 방법" aria-controls="rosterHelpText" aria-describedby="rosterHelpText" aria-expanded="false">ⓘ</button></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div><p class="names-help-text" id="rosterHelpText" hidden>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다.</p></div>
         <textarea id="participantsInput" rows="2" maxlength="2000" autocomplete="off" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" oninput="onNamesInput()"></textarea>
         <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">샘플 4명</span></div>
-        <div id="rosterOpenCards"></div>
+        <div id="rosterOpenCards"><div class="participant-chips" id="participantOpenChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="btn-row compact-actions roster-actions">
           <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4"/></svg>섞기</button>
           <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5"/></svg>초기화</button>
@@ -1598,6 +1602,7 @@
       </div>
       <div class="settings-section fold-card" id="foldCardExtra" hidden>
         <button type="button" class="fold-head" id="foldHeadExtra" aria-expanded="false" aria-controls="foldBodyExtra" onclick="toggleSettingCard('Extra')"><span class="fold-title"><span class="settings-step" id="foldStepExtra" aria-hidden="true">03</span><span id="foldExtraTitle">팀 편성</span></span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="fold-summary" id="foldSummaryExtra">설정 확인</span></button>
+        <div class="team-cols" id="teamSummaryCards" hidden><div class="team-col a"><h4 id="teamSummaryAHead">블루</h4><div class="names" id="teamSummaryA" role="list" aria-label="블루팀 명단"></div></div><div class="team-col b"><h4 id="teamSummaryBHead">오렌지</h4><div class="names" id="teamSummaryB" role="list" aria-label="오렌지팀 명단"></div></div></div>
         <div class="fold-body" id="foldBodyExtra" hidden>
         <div id="optTeam" class="opt-box">
           <div class="row" style="justify-content:flex-start; gap:6px;">
@@ -2342,7 +2347,7 @@
     }
 
     function toggleTeamMember(i) {
-      if (running || !teamPreview) return;
+      if (running || pendingResult || !teamPreview) return;
       const a=$('teamANames'),b=$('teamBNames'),main=$('gameSidebar')?.querySelector?.('.sidebar-main');
       const offsets=[a,b,main].map(el=>el?.scrollTop||0);
       const cur = teamPreview.map.get(i);
@@ -2374,42 +2379,49 @@
 
     }
 
-    // The summary and expanded roster share one scrollable grid (outside the header button).
-    function placeRosterCards(open,scroll) {
-      const box=$('participantChips'),host=$(open?'rosterOpenCards':'rosterSummaryCards');
-      if(!box||!host||box.parentNode===host)return;
-      host.appendChild(box);
-      box.scrollTop=scroll;
-    }
-    function renderParticipantChips(names) {
-      const box = $('participantChips');
-      if (!box || !box.appendChild) return;
-      const sample=isSampleInput(),teamMap=gameMode==='team'?ensureTeamPreview(names):null;
+    // Both accordion views keep their own mounted grid so a hidden parent cannot hide the summary.
+    function rosterFighters(names,teamMap) {
+      const sample=isSampleInput();
       const actual=(running||pendingResult||lastResult)?new Map(fighters.map(f=>[f.origIdx,f])):null;
-      const list=names.map((name,i)=>{
-        const f=actual?.get(i);
-        if(f&&f.name===name)return f;
+      return names.map((name,i)=>{
+        const f=actual?.get(i),team=teamMap?teamMap.get(i):null;
+        if(f&&f.name===name&&f.team===team)return f;
         const idx=sample?SAMPLE_NAMES.indexOf(name):i;
-        return createFighterObj(name,i,i,names.length,teamMap?teamMap.get(i):null,1,idx<0?i:idx);
+        return createFighterObj(name,i,i,names.length,team,1,idx<0?i:idx);
       });
+    }
+    function fillRosterGrid(box,list,team=false) {
+      if(!box)return;
       const key=JSON.stringify(list.map(f=>[f.name,f.color,f.shape]));
-      if(box.dataset.rosterKey===key)return;
-      box.dataset.rosterKey=key;
+      if(box.dataset.rosterKey===key&&box.children.length===list.length)return;
       const scroll=box.scrollTop||0;
-      box.textContent='';
+      box.dataset.rosterKey=key;box.textContent='';
       list.forEach(f=>{
-        const chip=el('span','name-chip');
+        const chip=el('span',team?'team-member':'name-chip');
         chip.setAttribute('role','listitem');
         chip.style.setProperty('--chip-bg',rgba(f.color,.08));
         chip.style.setProperty('--chip-border',rgba(f.color,.42));
         chip.title=f.name;
         const avatar=avatarEl(f);avatar.setAttribute('aria-hidden','true');
         chip.appendChild(avatar);
-        chip.appendChild(el('span','chip-name',f.name));
+        chip.appendChild(el('span',team?'member-name':'chip-name',f.name));
         box.appendChild(chip);
       });
-      box.tabIndex=list.length>12?0:-1;
+      box.tabIndex=list.length>(team?6:12)?0:-1;
       box.scrollTop=scroll;
+    }
+    function renderParticipantChips(names) {
+      const teamMap=gameMode==='team'?ensureTeamPreview(names):null;
+      const list=rosterFighters(names,teamMap);
+      fillRosterGrid($('participantChips'),list);
+      fillRosterGrid($('participantOpenChips'),list);
+      if(teamMap){
+        const a=list.filter(f=>f.team==='A'),b=list.filter(f=>f.team==='B');
+        fillRosterGrid($('teamSummaryA'),a,true);
+        fillRosterGrid($('teamSummaryB'),b,true);
+        setText('teamSummaryAHead','블루 · '+a.length+'명');
+        setText('teamSummaryBHead','오렌지 · '+b.length+'명');
+      }
     }
 
     function setRosterHelp(open,mode) {
@@ -2441,7 +2453,8 @@
     const FOLD_KEYS=['Mode','Roster','Extra','Map'];
     let openSettingCards=new Set(['Mode']);
     function setOpenSettingCards(keys) {
-      const rosterScroll=$('participantChips')?.scrollTop||0;
+      const wasRosterOpen=openSettingCards.has('Roster');
+      const rosterScroll=$(wasRosterOpen?'participantOpenChips':'participantChips')?.scrollTop||0;
       openSettingCards=new Set(keys.filter(k=>k!=='Extra'||gameMode!=='champion'));
       FOLD_KEYS.forEach(k=>{
         const head=$('foldHead'+k),body=$('foldBody'+k),summary=$('foldSummary'+k),open=openSettingCards.has(k);
@@ -2449,7 +2462,10 @@
         if(body)body.hidden=!open;
         if(summary)summary.hidden=open;
       });
-      placeRosterCards(openSettingCards.has('Roster'),rosterScroll);
+      const rosterOpen=openSettingCards.has('Roster'),rosterSummary=$('rosterSummaryCards'),teamSummary=$('teamSummaryCards');
+      if(rosterSummary)rosterSummary.hidden=rosterOpen;
+      if(teamSummary)teamSummary.hidden=gameMode!=='team'||openSettingCards.has('Extra');
+      if(wasRosterOpen!==rosterOpen){const grid=$(rosterOpen?'participantOpenChips':'participantChips');if(grid)grid.scrollTop=rosterScroll;}
       if(!openSettingCards.has('Roster'))setRosterHelp(false);
     }
 
@@ -2507,7 +2523,7 @@
       }else if(gameMode==='rank'){
         const ranks=normalizeRanks(selectedRanks,n,winCount);
         validExtra=ranks.length===winCount&&n>=2;
-        setText('foldSummaryExtra',validExtra?rankLabelText(ranks)+' · '+winCount+'명':`${ranks.length} / ${winCount}명 선택`);
+        setText('foldSummaryExtra',validExtra?rankLabelText(ranks)+' · '+winCount+'명':(ranks.length?rankLabelText(ranks)+' · ':'')+`${ranks.length} / ${winCount}명 선택`);
       }
       $('foldSummaryExtra').dataset.incomplete=String(!validExtra);
       $('foldSummaryExtra').dataset.mode=gameMode;
@@ -2553,9 +2569,10 @@
       if (!teamMap) return;
       let ca = 0, cb = 0;
       const manual = teamPickMode === 'manual';
+      const roster=rosterFighters(names,teamMap);
       names.forEach((n, i) => {
         const s = document.createElement(manual ? 'button' : 'span');
-        const f=fighters[i]||createFighterObj(n,i,i,names.length,teamMap.get(i),1,isSampleInput()?SAMPLE_NAMES.indexOf(n):i);
+        const f=roster[i];
         s.className='team-member';s.title=n;
         s.appendChild(avatarEl(f));s.appendChild(el('span','member-name',n));
         if (manual) {
@@ -2609,7 +2626,7 @@
     }
 
     function reshuffleTeamsPreview() {
-      if (running) return;
+      if (running || pendingResult) return;
       teamPreview = null;
       layoutPreviewFighters();
     }
@@ -3889,12 +3906,13 @@
       const list=res.rankingFighters,details=el('section','result-detail');details.id='resultDetailsPanel';details.hidden=true;details.appendChild(el('div','result-detail-heading','상세 경기 정보'));
       const scroll=el('div','result-stats-scroll');scroll.tabIndex=0;
       const table=el('table','result-stats'),head=el('thead'),tr=el('tr');table.setAttribute('aria-label','참가자별 경기 기록');
-      ['참가자','처치','생존 시간','피해량'].forEach(v=>{const th=el('th',null,v);th.scope='col';tr.appendChild(th);});head.appendChild(tr);table.appendChild(head);
+      ['참가자','처치','생존 시간','가한 피해'].forEach(v=>{const th=el('th',null,v);th.scope='col';tr.appendChild(th);});head.appendChild(tr);table.appendChild(head);
       const body=el('tbody');list.forEach(f=>{const row=el('tr');[f.name,(f.kills||0)+'킬',survivalSec(f,res).toFixed(1)+'초',String(Math.round(f.dmgDealt||0))].forEach(v=>row.appendChild(el('td',null,v)));body.appendChild(row);});table.appendChild(body);scroll.appendChild(table);details.appendChild(scroll);
+      details.appendChild(el('p','result-damage-note','가한 피해: 상대에게 입힌 누적 공격 피해 (환경 피해 제외)'));
       const awards=el('div','result-awards');
       const award=(name,value)=>{const row=el('div','result-award');row.appendChild(el('span',null,name));row.appendChild(el('b',null,value));awards.appendChild(row);};
       const kill=list.slice().sort((a,b)=>(b.kills||0)-(a.kills||0)||(b.dmgDealt||0)-(a.dmgDealt||0))[0],dmg=list.slice().sort((a,b)=>(b.dmgDealt||0)-(a.dmgDealt||0))[0];
-      if(kill?.kills>0)award('최다 처치',kill.name+' · '+kill.kills+'킬');if(dmg?.dmgDealt>0)award('최다 누적 피해량',dmg.name+' · '+Math.round(dmg.dmgDealt));
+      if(kill?.kills>0)award('최다 처치',kill.name+' · '+kill.kills+'킬');if(dmg?.dmgDealt>0)award('최다 가한 피해',dmg.name+' · '+Math.round(dmg.dmgDealt));
       const champ=list[0],first=list[list.length-1];if(res.mode!=='team'&&champ?.maxHp&&champ.minHp/champ.maxHp<.15)award('기적의 생존',champ.name+' · 최저 '+Math.max(1,Math.round(champ.minHp/champ.maxHp*100))+'%');if(first&&!first.alive)award('첫 탈락',first.name);
       if(awards.children.length)details.appendChild(awards);return details;
     }
