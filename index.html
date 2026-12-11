@@ -1601,7 +1601,7 @@
         <div id="rosterSummaryCards" hidden><div class="participant-chips" id="participantChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="fold-body" id="foldBodyRoster" hidden>
         <div class="names-help-wrap" id="rosterHelpWrap"><div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">명단 입력</label><button type="button" class="names-help" id="btnRosterHelp" aria-label="명단 입력 방법" aria-controls="rosterHelpText" aria-describedby="rosterHelpText" aria-expanded="false">ⓘ</button></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div><p class="names-help-text" id="rosterHelpText" hidden>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다.</p></div>
-        <textarea id="participantsInput" rows="2" maxlength="2000" autocomplete="off" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" onbeforeinput="onNamesBeforeInput(event)" oninput="onNamesInput(event)" oncompositionend="onNamesInput()"></textarea>
+        <textarea id="participantsInput" rows="2" maxlength="2000" autocomplete="off" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" onbeforeinput="onNamesBeforeInput(event)" oninput="onNamesInput(event)" oncompositionend="onNamesInput()" onfocus="syncRosterCardVisibility(true)" onblur="syncRosterCardVisibility(false)"></textarea>
         <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">샘플 4명</span></div>
         <div id="rosterOpenCards"><div class="participant-chips" id="participantOpenChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="btn-row compact-actions roster-actions">
@@ -2493,6 +2493,10 @@
     // A UI-only accordion. Collapsing cards never changes the match settings.
     const FOLD_KEYS=['Mode','Roster','Extra','Map'];
     let openSettingCards=new Set(['Mode']);
+    function syncRosterCardVisibility(focused=document.activeElement===$('participantsInput')) {
+      const cards=$('rosterOpenCards');
+      if(cards)cards.hidden=gameMode==='team'||(focused&&isSampleInput());
+    }
     function setOpenSettingCards(keys) {
       const wasRosterOpen=openSettingCards.has('Roster');
       const rosterScroll=$(wasRosterOpen?'participantOpenChips':'participantChips')?.scrollTop||0;
@@ -2506,8 +2510,7 @@
       const rosterOpen=openSettingCards.has('Roster'),rosterSummary=$('rosterSummaryCards'),teamSummary=$('teamSummaryCards');
       const teamMode=gameMode==='team';
       if(rosterSummary)rosterSummary.hidden=rosterOpen||teamMode||!gameMode;
-      const rosterOpenCards=$('rosterOpenCards');
-      if(rosterOpenCards)rosterOpenCards.hidden=teamMode;
+      syncRosterCardVisibility();
       if(teamSummary)teamSummary.hidden=gameMode!=='team'||openSettingCards.has('Extra');
       if(wasRosterOpen!==rosterOpen){const grid=$(rosterOpen?'participantOpenChips':'participantChips');if(grid)grid.scrollTop=rosterScroll;}
       if(!openSettingCards.has('Roster'))setRosterHelp(false);
