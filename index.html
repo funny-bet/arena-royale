@@ -414,8 +414,8 @@
       overflow-y: auto;
       align-items: flex-start;
     }
-    .result.show { display: flex; }
-    .result .r-card { margin: auto 0; }
+    .result.show { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+    .result .r-card { flex: 0 0 auto; margin: auto 0; }
     .r-card {
       width: 100%;
       max-width: 460px;
@@ -623,8 +623,9 @@
     textarea { font-size: .9rem; line-height: 1.55; overflow-y: auto; max-height: 150px; }
     textarea::placeholder { color: var(--muted); opacity: .8; font-weight: 400; }
     textarea:focus::placeholder { color: transparent; }
-    .names-meta { flex-wrap: wrap; gap: 3px; font-size: .75rem; }
-    .names-meta #countMeta { margin-left: auto; }
+    .names-meta { flex-wrap: nowrap; align-items: flex-start; gap: 6px; font-size: .75rem; }
+    .names-meta #noticeMsg { min-width: 0; overflow-wrap: anywhere; }
+    .names-meta #countMeta { margin-left: auto; flex: none; white-space: nowrap; }
     .names-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
     .text-action { border: 0; background: transparent; color: var(--accent); font-size: .76rem; font-weight: 550; padding: 4px 0; }
     .text-action[hidden] { display: none; }
@@ -1188,9 +1189,9 @@
       .stage .stage-start{font-size:16px;}
     }
     /* Unified A+B results */
-    .result{padding:clamp(8px,2vw,18px);overscroll-behavior:contain;}
-    .result .r-card.result-unified{width:100%;max-width:480px;padding:var(--ui-dialog-pad) var(--ui-dialog-pad) 0;border-radius:18px;background:#111827;border-color:#38455b;display:flex;flex-direction:column;gap:12px;text-align:left;min-width:0;color:#f1f5fb;}
-    .result .r-card.result-unified.wide{max-width:560px;}
+    .result{padding:clamp(8px,2vw,14px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;}
+    .result .r-card.result-unified{width:100%;max-width:440px;padding:var(--ui-dialog-pad) var(--ui-dialog-pad) 0;border-radius:18px;background:#111827;border-color:#38455b;display:flex;flex-direction:column;gap:12px;text-align:left;min-width:0;color:#f1f5fb;}
+    .result .r-card.result-unified.wide{max-width:480px;}
     .result-unified .r-close{top:10px;right:10px;width:var(--ui-control);height:var(--ui-control);}
     .result-title{font-size:var(--ui-font);font-weight:650;color:#cbd5e1;margin-right:42px;}
     .result-hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0 8px;min-width:0;}
@@ -1216,7 +1217,7 @@
     .winner-label strong{font-size:var(--ui-font);line-height:1.4;}
     .result-list-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;border-top:1px solid #344158;font-size:var(--ui-font);font-weight:700;}
     .result-list-head small{font-size:var(--ui-small);font-weight:500;color:#bdc9db;}
-    .result-ranks{display:grid;gap:5px;max-height:clamp(128px,30vh,264px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+    .result-ranks{display:grid;gap:5px;max-height:clamp(128px,30vh,264px);overflow-y:auto;overscroll-behavior-y:auto;scrollbar-width:thin;}
     .result-rank{display:grid;grid-template-columns:36px 22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:36px;padding:7px 9px;border:1px solid #2c394e;background:#172133;border-radius:9px;font-size:var(--ui-font);}
     .result-rank.is-winner{border-color:#8c713a;background:#2a251b;}
     .result-rank .place{color:#bdc9db;font-weight:700;}
@@ -1417,8 +1418,8 @@
     .stage:not(.narrow-hud):not(.mobile-toolbar) .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(90deg);}
     .result-detail-heading{padding:10px 12px;font-size:var(--ui-font);font-weight:700;}
     @media(min-width:861px) and (pointer:fine){
-      .stage:not(.narrow-hud):not(.mobile-toolbar) .result .r-card.result-unified.details-open{max-width:820px;}
-      .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-body{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:14px;}
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .result .r-card.result-unified.details-open{max-width:720px;}
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-body{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start;gap:12px;}
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-detail{margin-top:9px;}
     }
     .result-copy-status{font-size:var(--ui-small);color:#fda4af;text-align:center;}
@@ -1529,8 +1530,8 @@
     .sidebar #teamSummaryCards .team-col .names:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
     .sidebar .team-col{min-width:0;padding:8px;}
     .sidebar .team-col h4{display:flex;justify-content:space-between;margin-bottom:5px;}
-    .sidebar .team-col .names{--team-row:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--team-row);gap:5px;max-height:calc(var(--team-row)*2 + 5px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-anchor:none;}
-    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 6px;font-size:var(--ui-font);font-weight:600;line-height:1.25;text-align:center;justify-content:center;border:1px solid var(--line-2);}
+    .sidebar .team-col .names{--team-row:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--team-row);gap:4px;max-height:calc(var(--team-row)*2 + 4px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-anchor:none;}
+    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:3px;min-width:0;padding:2px 3px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;justify-content:center;border:1px solid var(--line-2);}
     .sidebar .team-col .names::-webkit-scrollbar,.sidebar .rank-picks::-webkit-scrollbar{display:block;width:5px;}
     .sidebar .team-col .names::-webkit-scrollbar-thumb,.sidebar .rank-picks::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;}
     .sidebar .team-col.a .names{scrollbar-color:#5984b8 transparent;}
@@ -2282,13 +2283,18 @@
       const names=parsePlayers(value);
       return names.length>MAX_PLAYERS?names.slice(0,MAX_PLAYERS).join(', '):value;
     }
+    function rosterInsertionBlocked(current,start,end,data) {
+      const proposed=current.slice(0,start)+data+current.slice(end);
+      if(parsePlayers(proposed).length>MAX_PLAYERS)return true;
+      // Prevent a trailing separator for a new participant at capacity, but allow edits to existing names.
+      return parsePlayers(current).length>=MAX_PLAYERS&&start===end&&end===current.length&&/[,，\n]/.test(data);
+    }
     function onNamesBeforeInput(event) {
       if(!event.cancelable||event.isComposing||!event.inputType?.startsWith('insert'))return;
       const ta=event.target;
       const data=event.data??event.dataTransfer?.getData('text/plain')??(event.inputType==='insertLineBreak'?'\n':null);
       if(data===null||ta.selectionStart==null||ta.selectionEnd==null)return;
-      const proposed=ta.value.slice(0,ta.selectionStart)+data+ta.value.slice(ta.selectionEnd);
-      if(parsePlayers(proposed).length>MAX_PLAYERS){event.preventDefault();setText('noticeMsg',ROSTER_LIMIT_MESSAGE);}
+      if(rosterInsertionBlocked(ta.value,ta.selectionStart,ta.selectionEnd,data)){event.preventDefault();setText('noticeMsg',ROSTER_LIMIT_MESSAGE);}
     }
 
     function isSampleInput() {
@@ -2445,7 +2451,7 @@
         chip.appendChild(el('span',team?'member-name':'chip-name',f.name));
         box.appendChild(chip);
       });
-      box.tabIndex=list.length>(team?6:12)?0:-1;
+      box.tabIndex=list.length>(team?8:12)?0:-1;
       box.scrollTop=scroll;
     }
     function renderParticipantChips(names) {
@@ -2599,8 +2605,8 @@
     }
 
     function updateNamesMeta(count) {
-      setText('countMeta', isSampleInput() ? '샘플 4명' : `참가자 ${Math.min(count,MAX_PLAYERS)}명`);
-      setText('noticeMsg', count > MAX_PLAYERS ? ROSTER_LIMIT_MESSAGE : '');
+      setText('countMeta', isSampleInput() ? '샘플 4명' : `총 ${Math.min(count,MAX_PLAYERS)}명`);
+      setText('noticeMsg', count >= MAX_PLAYERS ? ROSTER_LIMIT_MESSAGE : '');
     }
 
     function renderTeamPreview(names, teamMap) {
@@ -2651,7 +2657,7 @@
     function onNamesInput(event) {
       if (running || pendingResult || event?.isComposing) return;
       const ta=$('participantsInput');
-      if(ta&&parsePlayers(ta.value).length>MAX_PLAYERS){
+      if(ta&&(parsePlayers(ta.value).length>MAX_PLAYERS||(parsePlayers(acceptedRosterInput).length>=MAX_PLAYERS&&ta.value.startsWith(acceptedRosterInput)&&/[,，\n]/.test(ta.value.slice(acceptedRosterInput.length))))){
         const pos=Math.min(ta.selectionStart??acceptedRosterInput.length,acceptedRosterInput.length);
         ta.value=acceptedRosterInput;ta.setSelectionRange?.(pos,pos);
         setText('noticeMsg',ROSTER_LIMIT_MESSAGE);return;
