@@ -445,7 +445,7 @@
       box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 16px 40px rgba(0, 0, 0, 0.5);
     }
     .stage-start:hover { filter: brightness(1.08); }
-    .stage.is-fs:not(.locked) .stage-start { display: block; }
+    .stage:not(.locked) .stage-start:not(:disabled) { display: inline-flex; }
     @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(0.92); } to { opacity: 1; transform: none; } }
     .r-tag { display: inline-block; font-size: 0.74rem; font-weight: 900; letter-spacing: 0.12em; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
     .r-tag.gold { color: #fde68a; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.45); }
@@ -1059,6 +1059,9 @@
     .record-download { color:var(--accent); font-size:.8rem; text-decoration:underline; overflow-wrap:anywhere; }
     .record-download[hidden] { display:none; }
     .pause-panel strong,.pause-panel small,.pause-panel button { white-space:nowrap; word-break:keep-all; }
+    /* Start controls are centered on the arena, not the page or sidebar. */
+    .stage .stage-start { left:50%; top:50%; right:auto; bottom:auto; margin:0; transform:translate(-50%,-50%); align-items:center; justify-content:center; white-space:nowrap; text-align:center; padding:14px 24px; font-weight:750; max-width:calc(100% - 24px); font-size:clamp(14px,2.1vw,20px); z-index:4; }
+    .stage.locked .stage-start,.stage .stage-start:disabled,.stage:has(.result.show) .stage-start { display:none!important; }
   </style>
 </head>
 <body>
