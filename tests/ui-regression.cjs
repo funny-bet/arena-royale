@@ -1,0 +1,150 @@
+const assert = require('node:assert/strict');
+const { readFileSync, mkdirSync } = require('node:fs');
+const { createServer } = require('node:http');
+const { join } = require('node:path');
+const { chromium, devices } = require('playwright');
+
+const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
+const server = createServer((req, res) => {
+  if (req.url === '/' || req.url.startsWith('/?')) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(html);
+  } else { res.writeHead(404); res.end(); }
+});
+const layouts = [
+  ['desktop', { viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' }],
+  ['short-desktop', { viewport: { width: 1280, height: 650 }, reducedMotion: 'no-preference' }],
+  ['mobile', { ...devices['iPhone 13'], reducedMotion: 'no-preference' }]
+];
+
+async function checkLayout(browser, url, label, options) {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', err => errors.push(String(err)));
+  await page.route('**/*', route => route.request().url().startsWith(url) ? route.continue() : route.abort());
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !!window.ArenaTest);
+    assert.equal(await page.locator('.seg button.active').count(), 0, label + ': no initial mode');
+    assert.equal(await page.locator('#foldHeadMode').getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#foldHeadMap').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#btnStart').isDisabled(), true);
+
+    await page.locator('#modeChampion').click();
+    assert.equal(await page.locator('#foldHeadMode').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('#btnStart').isEnabled(), true);
+    assert.equal(await page.locator('#foldNextRoster').count(), 0);
+    assert.equal(await page.locator('#participantOpenChips .name-chip').count(), 4);
+    assert.equal(await page.locator('#rosterOpenCards').isVisible(), true);
+    const input = page.locator('#participantsInput');
+    await input.focus();
+    assert.equal(await page.locator('#rosterOpenCards').isVisible(), false);
+    await input.evaluate(e => e.blur());
+    assert.equal(await page.locator('#rosterOpenCards').isVisible(), true);
+
+    const full = Array.from({ length: 30 }, (_, i) => '참가자' + (i + 1)).join(',');
+    await input.fill(full);
+    await input.evaluate(e => e.setSelectionRange(e.value.length, e.value.length));
+    await page.keyboard.insertText(',');
+    await page.keyboard.insertText(',추가');
+    assert.equal(await input.inputValue(), full);
+    assert.equal(await page.locator('#countMeta').textContent(), '총 30명');
+    assert.equal(await page.locator('#noticeMsg').textContent(), '30명까지만 참가 가능합니다.');
+    await input.fill('민수,지우,아영,찬민');
+    assert.equal(await page.locator('#participantOpenChips .name-chip').count(), 4);
+
+    await page.locator('#foldHeadMode').click();
+    await page.locator('#modeTeam').click();
+    assert.equal(await page.locator('#rosterOpenCards').isVisible(), false);
+    assert.equal(await page.locator('#rosterSummaryCards').isVisible(), false);
+    const columns = id => page.locator(id).evaluate(e => getComputedStyle(e).gridTemplateColumns.split(/\s+/).length);
+    assert.equal(await columns('#teamSummaryA'), 4);
+    assert.equal(await columns('#teamSummaryB'), 4);
+    await page.locator('#foldHeadExtra').click();
+    assert.equal(await columns('#teamANames'), 4);
+    assert.equal(await columns('#teamBNames'), 4);
+
+    // Use the real simulation, not a mock result or hard-coded winner.
+    for (const mode of ['champion', 'team', 'rank']) {
+      const result = await page.evaluate(mode => {
+        resetMatch();
+        ArenaTest.start({ mode, names: parsePlayers(), map: 'neon', headless: true, ranks: [1] });
+        for (let i = 0; i < 10800 && (running || pendingResult); i++) {
+          simTime += STEP;
+          updateSimulation(simTime);
+        }
+        if (!lastResult || running || pendingResult) throw Error('match did not finish');
+        headlessMode = false;
+        openResultModal(lastResult);
+        return lastResult.rankingFighters.length;
+      }, mode);
+      assert.equal(result, 4);
+      const card = page.locator('#resultCard');
+      await card.waitFor({ state: 'visible' });
+      assert.equal(await card.locator('.result-rank').count(), 4);
+      assert.equal(await card.locator('.result-damage-note').count(), 0);
+      if (mode === 'champion') {
+        const symbol = await card.locator('.hero-symbol').boundingBox();
+        const info = await card.locator('.hero-info').boundingBox();
+        assert.ok(symbol && info && info.x >= symbol.x + symbol.width - 1, 'champion header columns');
+      }
+      if (mode === 'team') {
+        const identity = await card.locator('.rank-identity').first().boundingBox();
+        const note = await card.locator('.rank-note').first().boundingBox();
+        assert.ok(identity && note && note.x >= identity.x + identity.width - 1, 'team rank columns');
+      }
+      const toggle = card.locator('.result-detail-toggle');
+      const angle = () => toggle.locator('.detail-arrow').evaluate(e => new DOMMatrixReadOnly(getComputedStyle(e).transform).b);
+      assert.ok(await angle() < -0.9, 'right chevron');
+      await toggle.click();
+      assert.ok(await angle() > 0.9, 'left chevron');
+      assert.equal(await card.locator('.result-award').count(), 6);
+      const coffee = card.locator('.result-support');
+      assert.equal(await coffee.locator('svg').evaluate(e => getComputedStyle(e).animationName), 'coffee-wiggle');
+      assert.equal(await coffee.locator('span').evaluate(e => getComputedStyle(e).animationName), 'coffee-text-shimmer');
+      assert.equal(await coffee.locator('span').evaluate(e => getComputedStyle(e).animationDuration), '2s');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      assert.equal(await coffee.locator('svg').evaluate(e => getComputedStyle(e).animationName), 'none');
+      assert.equal(await coffee.locator('span').evaluate(e => getComputedStyle(e).animationName), 'none');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.waitForTimeout(500);
+      if (!label.includes('mobile')) {
+        const frame = await page.locator('#resultModal').boundingBox();
+        const footer = await coffee.boundingBox();
+        assert.ok(frame && footer && footer.y + footer.height <= frame.y + frame.height + 2, 'desktop footer fits');
+      }
+      await coffee.scrollIntoViewIfNeeded();
+      const reachable = await coffee.evaluate(e => {
+        const r = e.getBoundingClientRect();
+        const m = document.getElementById('resultModal').getBoundingClientRect();
+        return r.top >= m.top - 2 && r.bottom <= m.bottom + 2;
+      });
+      assert.ok(reachable, 'footer reachable');
+      await card.locator('.r-close').evaluate(e => e.click());
+      await page.evaluate(() => selectMap('ice'));
+      assert.equal(await page.evaluate(() => fighters.filter(f => f.alive).length), 4, 'all roster restored on map change');
+    }
+    assert.deepEqual(errors, []);
+    console.log('PASS ' + label);
+  } catch (err) {
+    mkdirSync(join(__dirname, '..', 'test-results'), { recursive: true });
+    await page.screenshot({ path: join(__dirname, '..', 'test-results', label + '.png') }).catch(() => {});
+    throw err;
+  } finally { await context.close(); }
+}
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port + '/';
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
+  } finally {
+    if (browser) await browser.close();
+    server.close();
+  }
+})().catch(err => { console.error(err); process.exitCode = 1; });
