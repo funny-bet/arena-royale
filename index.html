@@ -1281,6 +1281,21 @@
     .result-unified .result-support{border-top:1px solid #344158;min-height:50px;padding:14px 6px;margin:0;font-size:var(--ui-font);}
     @media(max-height:680px){.result .r-card.result-unified{gap:8px;}.hero-emblem{width:80px;height:80px;}.hero-name{font-size:24px;}.result-ranks{max-height:150px;}.result-unified .result-support{min-height:40px;padding:10px 6px;}}
     @media(max-width:420px){.result-rank{grid-template-columns:31px 20px minmax(0,1fr) auto;gap:5px;padding:7px 6px;}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
+    /* Minimal support link: no card background, only a gentle cup motion. */
+    .sidebar #btnSupport,html[data-theme="light"] .sidebar #btnSupport {background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;line-height:1.4;}
+    .sidebar #btnSupport svg {display:block;flex:none;transform:translateY(-2px);transform-origin:50% 65%;animation:coffee-wiggle 4.8s ease-in-out infinite;}
+    .sidebar #btnSupport:hover:not(:disabled){filter:none;color:#fff0c9;}
+    html[data-theme="light"] .sidebar #btnSupport:hover:not(:disabled){color:#9a5612;}
+    .sidebar #btnSupport:disabled svg{animation:none;}
+    .sidebar #btnSupport:disabled{cursor:default;}
+    @keyframes coffee-wiggle {
+      0%,78%,100%{transform:translateY(-2px) rotate(0deg);}
+      82%{transform:translateY(-2px) rotate(-9deg);}
+      86%{transform:translateY(-2px) rotate(7deg);}
+      90%{transform:translateY(-2px) rotate(-4deg);}
+      94%{transform:translateY(-2px) rotate(0deg);}
+    }
+    @media(prefers-reduced-motion:reduce){.sidebar #btnSupport svg{animation:none;}}
   </style>
 </head>
 <body>
