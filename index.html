@@ -965,8 +965,10 @@
 
     .stage .hud .hud-actions { grid-row:1; }
     .stage .hud .hud-time { flex:0 0 auto; align-self:center; justify-self:auto; }
-    .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-time{position:absolute;left:50%;top:0;transform:translateX(-50%);}
-    .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-info{max-width:calc(50% - 65px);}
+    .stage:not(.compact-hud):not(.mobile-toolbar) .hud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
+    .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-info{grid-column:1;grid-row:1;max-width:100%;}
+    .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-time{grid-column:2;grid-row:1;align-self:start;justify-self:center;}
+    .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-actions{grid-column:3;grid-row:1;justify-self:end;}
     .stage.narrow-hud .hud-status-group { grid-column:1 / -1; }
     @media(min-width:861px){
       .map-dialog .maps { grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
@@ -2163,6 +2165,12 @@
       stageArea.classList.toggle('narrow-hud',viewW<660);
       stageArea.classList.toggle('tiny-hud',viewW<340);
       stageArea.classList.toggle('short-combat', mobile && viewH < 420);
+      const hud=$('matchHud'),timer=$('hudElapsed')?.parentElement,actions=hud?.querySelector('.hud-actions');
+      if(hud&&timer&&actions){
+        const wide=viewW>=1100&&!stageArea.classList.contains('mobile-toolbar');
+        if(wide&&timer.parentElement!==hud)hud.insertBefore(timer,actions);
+        else if(!wide&&timer.parentElement!==actions)actions.prepend(timer);
+      }
       updateHudSpacing();
       floorCache = null;
       initAmbient();
