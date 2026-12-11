@@ -3,7 +3,6 @@
 <head>
   <meta name="referrer" content="no-referrer" />
   <!-- Google Analytics 4 (G-1NFV73M985) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1NFV73M985"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -11,13 +10,18 @@
     // 공유 URL에 포함된 참가자 명단을 분석 서비스로 전달하지 않음.
     const analyticsLocation = location.origin + location.pathname;
     gtag('set', { page_location: analyticsLocation, page_referrer: '' });
-    gtag('config', 'G-1NFV73M985', { page_location: analyticsLocation, page_referrer: '' });
+    let analyticsDisabled=false;
+    try{analyticsDisabled=localStorage.getItem('arenaRoyale.analytics')==='off';}catch(_){}
+    window['ga-disable-G-1NFV73M985']=analyticsDisabled;
+    if(!analyticsDisabled){
+      gtag('config','G-1NFV73M985',{page_location:analyticsLocation,page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+      const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id=G-1NFV73M985';document.head.appendChild(tag);
+    }
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>아레나 배틀로얄 · 커피 내기·당첨자 뽑기·팀 나누기 무료 게임</title>
-  <meta name="description" content="이름만 넣으면 배틀로얄로 당첨자를 뽑는 무료 내기·추첨 게임. 커피 내기, 점심 내기, 순서·당번 정하기, 경품 추첨, 팀 나누기까지. 사다리 타기나 룰렛 대신 설치·로그인 없이 2~40명이 공정하게 대결합니다." />
-  <meta name="keywords" content="내기 게임, 커피 내기, 점심 내기, 당첨자 뽑기, 랜덤 뽑기, 추첨 게임, 제비뽑기, 사다리 타기, 룰렛, 돌림판, 복불복, 벌칙 게임, 순서 정하기, 당번 정하기, 팀 나누기, 조 편성, 랜덤 팀, 경품 추첨, 배틀로얄, 웹 게임, 무료 게임, 아레나 배틀로얄" />
+  <meta name="description" content="이름만 넣으면 배틀로얄로 당첨자를 뽑는 무료 내기·추첨 게임. 커피 내기, 점심 내기, 순서·당번 정하기, 경품 추첨, 팀 나누기까지. 사다리 타기나 룰렛 대신 설치·로그인 없이 2~40명이 무작위 배치로 대결합니다." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="application-name" content="아레나 배틀로얄" />
   <meta name="apple-mobile-web-app-title" content="아레나 배틀로얄" />
@@ -482,82 +486,13 @@
 
     /* ---------- 결과 순위표 (랭크 카드 그리드) ---------- */
     .r-card.wide { max-width: 540px; padding-bottom: 16px; }
-    .r-card.wide .rb-tile { padding: 9px 5px 6px; gap: 3px; }
     .r-card.wide .r-actions { margin-top: 12px; }
     .r-card.wide .r-awards { margin-top: 10px; }
     .r-card.rankmode .r-tag { margin-bottom: 8px; }
     .r-card.rankmode .r-name { font-size: 1.9rem; }
     .r-card.rankmode .r-sub { margin-top: 2px; }
-    .r-card.rankmode .rb-hero { padding: 10px 14px; gap: 12px; }
-    .r-card.rankmode .rb-hero .avatar { width: 40px; height: 40px; }
-    .r-card.rankmode .rb-hero .nm { font-size: 1.35rem; }
-    .r-card.rankmode .rb-hero .tags { margin-top: 3px; }
-    .r-card.rankmode .rb-hero .ghost { font-size: 80px; top: -16px; }
     .r-head { height: 38px; margin: -12px 44px 6px 0; display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .r-head b { color: #cbd5e1; }
-    .rb { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; text-align: left; }
-    .rb-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, #3a2c05, #1b1606 60%, #0d1530); border: 1.5px solid #eab308; box-shadow: 0 0 30px rgba(250, 204, 21, 0.18); animation: rbIn 0.5s 0.1s both cubic-bezier(0.2, 1.3, 0.4, 1); }
-    .rb-hero .ghost { position: absolute; right: -2px; top: -24px; font-size: 112px; font-weight: 900; color: rgba(250, 204, 21, 0.1); line-height: 1; pointer-events: none; }
-    .rb-hero .avatar { width: 62px; height: 62px; margin: 0; flex: none; }
-    .rb-hero .info { flex: 1; min-width: 0; position: relative; }
-    .rb-hero .lbl { display: flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.18em; color: #fde68a; }
-    .rb-hero .lbl .crown-svg { margin: 0; }
-    .rb-hero .nm { font-size: 1.9rem; font-weight: 900; color: #fde047; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 20px rgba(250, 204, 21, 0.4); }
-    .rb-hero .tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .rb-hero .tags span { font-size: 0.7rem; font-weight: 800; color: #fde68a; background: rgba(250, 204, 21, 0.12); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
-    .rb-hero .tags span.win { color: #1a1200; background: #facc15; }
-    .rb-medals { display: grid; gap: 8px; }
-    .rb-medal { position: relative; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px; min-width: 0; animation: rbIn 0.45s both cubic-bezier(0.2, 1.3, 0.4, 1); }
-    .rb-medal.r2 { background: linear-gradient(135deg, #252d44, #141b33); border: 1.5px solid #94a3b8; animation-delay: 0.22s; }
-    .rb-medal.r3 { background: linear-gradient(135deg, #33200c, #161527); border: 1.5px solid #b45309; animation-delay: 0.3s; }
-    .rb-medal .num { font-size: 1.6rem; font-weight: 900; line-height: 1; width: 22px; text-align: center; flex: none; }
-    .rb-medal.r2 .num { color: #e2e8f0; }
-    .rb-medal.r3 .num { color: #fdba74; }
-    .rb-medal .avatar { width: 32px; height: 32px; margin: 0; flex: none; }
-    .rb-medal .info { min-width: 0; }
-    .rb-medal .nm { font-size: 1rem; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rb-medal .sub { font-size: 0.7rem; color: #8e9bb8; white-space: nowrap; }
-    .rb-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .rb-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 5px 8px; border-radius: 11px; background: #0a1024; border: 1px solid #18213f; min-width: 0; animation: rbIn 0.35s both ease-out; }
-    .rb-tile .rk { position: absolute; left: 7px; top: 5px; font-size: 0.7rem; font-weight: 900; color: #64748b; }
-    .rb-tile .avatar { width: 22px; height: 22px; margin: 0; flex: none; filter: none; }
-    .rb-tile .nm { font-size: 0.8rem; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e2e8f0; }
-    .rb-tile .sub { font-size: 0.64rem; color: #64748b; white-space: nowrap; }
-    .rb-tile.last { border-color: #7f1d1d; background: #160b18; }
-    .rb-tile.last .rk, .rb-tile.last .sub { color: #fb7185; }
-    .rb .hl { border-color: #facc15 !important; box-shadow: 0 0 0 1px #facc15, 0 0 18px rgba(250, 204, 21, 0.25); }
-    .rb-tile.hl { background: rgba(250, 204, 21, 0.1); }
-    .rb-tile.hl .rk, .rb-tile.hl .sub { color: #fde68a; }
-    .rb-win { position: absolute; top: -7px; right: 6px; font-size: 0.6rem; font-weight: 900; color: #1a1200; background: #facc15; border-radius: 999px; padding: 2px 7px; }
-    .rb.dense .rb-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .rb.dense .rb-tile { padding: 11px 4px 7px; }
-    .rb.dense .rb-tile .sub { display: none; }
-    .rb.compact .rb-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-    .rb.compact .rb-tile { flex-direction: row; justify-content: center; padding: 6px 4px 6px 4px; gap: 4px; }
-    .rb.compact .rb-tile .rk { position: static; font-size: 0.62rem; flex: none; }
-    .rb.compact .rb-tile .avatar, .rb.compact .rb-tile .sub { display: none; }
-    .rb.compact .rb-tile .nm { font-size: 0.72rem; }
-    .rb-tile .rb-win { display: none; }
-    .rb.few .rb-tiles { grid-template-columns: minmax(0, 1fr); }
-    .rb.few .rb-tile { flex-direction: row; justify-content: flex-start; padding: 9px 12px; gap: 10px; }
-    .rb.few .rb-tile .rk { position: static; font-size: 0.9rem; width: 22px; text-align: center; flex: none; }
-    .rb.few .rb-tile .nm { font-size: 0.9rem; flex: 1; }
-    .rb.few .rb-tile .sub { font-size: 0.72rem; }
-    /* 세로가 짧은 화면에서 인원이 많으면 타일을 한 줄형으로 줄여 결과 창이 한 화면에 들어오게 함 */
-    @media (min-width: 861px) and (max-height: 820px) {
-      .r-card.wide .rb-tile { flex-direction: row; justify-content: flex-start; padding: 7px 8px; gap: 6px; }
-      .r-card.wide .rb-tile .rk { position: static; flex: none; min-width: 14px; }
-      .r-card.wide .rb-tile .avatar { width: 18px; height: 18px; }
-      .r-card.wide .rb-tile .sub { display: none; }
-      .r-card.wide .rb-tile .rb-win { display: block; }
-    }
-    @keyframes rbIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
-    @media (max-width: 860px) {
-      .rb-hero .nm { font-size: 1.5rem; }
-      .rb-hero .avatar { width: 50px; height: 50px; }
-      .rb.compact .rb-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-
     /* ---------- 소개·FAQ (게임 화면 아래) ---------- */
     .about { background: var(--panel); border-top: 1px solid var(--line); padding: 40px 24px 44px; }
     .about-in { max-width: 980px; margin: 0 auto; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
@@ -649,9 +584,7 @@
     .brand-actions { display: flex; align-items: center; gap: 10px; flex: none; }
     .brand-actions .icon-btn { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 11px; }
     .brand-actions svg { width: 20px; height: 20px; }
-    #btnSound .ico-muted { display: none; }
     #btnSound:not(.on) .ico-volume { display: none; }
-    #btnSound:not(.on) .ico-muted { display: block; }
     .sec-label { font-size: .83rem; font-weight: 650; letter-spacing: -.015em; color: var(--text); margin-bottom: 7px; }
     .seg button { flex-direction: column; gap: 3px; font-size: .86rem; font-weight: 650; padding: 8px 3px; line-height: 1.3; }
     .seg button .mode-icon { width: 16px; height: 16px; }
@@ -1370,6 +1303,59 @@
       .result .result-stats th{position:static;}
       .result{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
     }
+    /* Final contrast, readable disabled state, and stage-scoped dark palette. */
+    html[data-theme="light"] .sidebar #btnSupport{color:#78501b;}
+    html[data-theme="light"] .sidebar #btnSupport svg{color:#a65a0a;}
+    html[data-theme="light"] .sidebar :is(button,textarea):disabled{opacity:.72;cursor:not-allowed;}
+    html[data-theme="light"] .sidebar #btnSupport:disabled{opacity:.82;}
+    html[data-theme="light"] .sidebar #modeChampion .mode-icon{color:#96600c;}
+    html[data-theme="light"] .sidebar #modeTeam .mode-icon{color:#1d65c0;}
+    html[data-theme="light"] .sidebar #modeRank .mode-icon{color:#7543bf;}
+    html[data-theme="light"] #btnMobileSettings svg:first-child{color:#7543bf;}
+    html[data-theme="light"] #btnMobileSettings svg:last-child{color:#1d65c0;}
+    html[data-theme="light"] .stage .btn-sub,.stage .result-unified .btn-sub{background:#263449;color:#f1f5fb;border:1px solid #465570;}
+    .stage .result-unified .btn-sub:hover:not(:disabled){background:#34445d;}
+    .stage .result-unified .r-head{color:#bdc9db;}
+    .stage.mobile-combat .toast,.stage.mobile-combat.duel .toast{bottom:max(12px,var(--arena-toast-bottom,12px));}
+    .stage.mobile-combat .kill-feed{bottom:calc(max(12px,var(--arena-toast-bottom,12px)) + 56px);}
+    .names-title{display:flex;align-items:center;gap:6px;min-width:0;}
+    .names-help{position:relative;font-size:var(--ui-small);color:var(--muted);}
+    .names-help summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:var(--accent);font-weight:800;}
+    .names-help summary::-webkit-details-marker{display:none;}
+    .names-help p{position:absolute;top:26px;left:0;width:min(230px,70vw);padding:10px;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;z-index:10;box-shadow:0 6px 18px #0003;line-height:1.6;}
+    .sidebar .names-heading .sec-label{margin:0;}
+    .sidebar .names-heading{margin-bottom:5px;}
+    .sidebar .names-meta{min-height:20px;}
+    .privacy-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .privacy-links button{background:none;border:0;color:var(--accent);font:inherit;padding:4px 0;}
+    .privacy-dialog{width:min(520px,calc(100% - 24px));max-height:85dvh;overflow:auto;padding:var(--ui-dialog-pad);background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:16px;}
+    .privacy-dialog::backdrop{background:#0009;}
+    .privacy-dialog h3{font-size:14px;margin:12px 0 4px;}
+    .privacy-dialog p{font-size:13px;line-height:1.65;color:var(--muted);}
+    .privacy-dialog a{color:var(--accent);overflow-wrap:anywhere;}
+    .privacy-dialog .btn{margin-top:12px;min-height:40px;}
+    .result-body,.result-rank-section{display:grid;gap:8px;min-width:0;}
+    .result-detail[hidden],.record-mode[hidden],.record-save-actions [hidden]{display:none!important;}
+    .result-detail-toggle{display:flex;align-items:center;gap:8px;min-height:40px;padding:9px 12px;border:1px solid #344158;border-radius:9px;background:#172133;color:#f1f5fb;font-size:var(--ui-font);font-weight:650;}
+    .result-detail-toggle svg{width:16px;height:16px;color:#93c5fd;flex:none;}
+    .result-detail-toggle .detail-arrow{margin-left:auto;}
+    .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(180deg);}
+    .result-detail-heading{padding:10px 12px;font-size:var(--ui-font);font-weight:700;}
+    @media(min-width:861px) and (pointer:fine){
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .result .r-card.result-unified.details-open{max-width:820px;}
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-body{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:14px;}
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-detail{margin-top:9px;}
+    }
+    .result-copy-status{font-size:var(--ui-small);color:#fda4af;text-align:center;}
+    .result-copy-status:empty{display:none;}
+    #recordSaveDialog video{display:block;width:100%;max-height:32dvh;background:#05080f;border-radius:8px;margin:8px 0;}
+    #recordSaveDialog video[hidden]{display:none;}
+    .stage .record-dialog .btn-sub{color:#f1f5fb;}
+    .record-save-actions a{display:flex;justify-content:center;align-items:center;text-decoration:none;}
+    .sidebar-main,.result,.record-dialog,.privacy-dialog{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;}
+    .sidebar-main::-webkit-scrollbar,.result::-webkit-scrollbar,.record-dialog::-webkit-scrollbar,.privacy-dialog::-webkit-scrollbar{display:block;width:5px;}
+    .sidebar-main::-webkit-scrollbar-thumb,.result::-webkit-scrollbar-thumb,.record-dialog::-webkit-scrollbar-thumb,.privacy-dialog::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;}
+    @media(prefers-reduced-motion:reduce){.result .r-card,.toast,.result-detail-toggle{animation:none;transition:none;}}
   </style>
 </head>
 <body>
@@ -1396,7 +1382,7 @@
         </div>
 
         <div id="optChampion" class="opt-box show">
-          <div class="hint"><b>최후의 1인이 챔피언.</b> 왕관 1위는 받는 피해 +15%.</div>
+          <div class="hint">최후까지 살아남은 1인이 승리합니다.</div>
         </div>
 
         <div id="optTeam" class="opt-box">
@@ -1406,7 +1392,7 @@
             <button type="button" id="teamPickManual" class="chip team-ctl" onclick="setTeamPick('manual')">✋ 직접 지정</button>
             <button type="button" id="btnRebalanceTeam" class="chip team-ctl" style="margin-left:auto;" title="팀 다시 짜기" onclick="reshuffleTeamsPreview()">🔀 다시</button>
           </div>
-          <div id="teamHint" class="hint">홀수면 한 팀이 1명 더 많고, 적은 팀은 <b>체력·공격력 보정</b>을 받습니다.</div>
+          <div id="teamHint" class="hint">인원이 적은 팀은 체력과 공격력이 보정됩니다.</div>
           <div class="team-cols">
             <div class="team-col a"><h4 id="teamAHead">블루</h4><div class="names" id="teamANames"></div></div>
             <div class="team-col b"><h4 id="teamBHead">오렌지</h4><div class="names" id="teamBNames"></div></div>
@@ -1416,9 +1402,9 @@
       </div>
 
       <div>
-        <div class="names-heading"><label class="sec-label" for="participantsInput">참가자 명단</label><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div>
+        <div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">참가자 명단</label><details class="names-help"><summary aria-label="명단 입력 방법">ⓘ</summary><p>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 40명까지 참가할 수 있습니다. 실명 대신 닉네임을 권장합니다.</p></details></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div>
         <textarea id="participantsInput" rows="2" maxlength="2000" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" oninput="onNamesInput()"></textarea>
-        <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">0명 · 쉼표/줄바꿈 · 이름*2 = 2장</span></div>
+        <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">샘플 4명</span></div>
         <div class="participant-chips" id="participantChips" aria-hidden="true"></div>
       </div>
       <div id="optRank" class="opt-box">
@@ -1427,7 +1413,7 @@
           <div class="rank-input"><input type="number" id="winCountInput" class="rank-ctl" min="1" max="40" value="1" inputmode="numeric" oninput="onRankInput()" onblur="onRankBlur()" aria-label="당첨 인원"/><span>명</span></div>
         </div>
         <div class="row">
-          <span class="rank-step rank-heading" id="rankPickHeading"><span class="rank-step-number">2</span>당첨 등수 선택</span>
+          <span class="rank-step rank-heading" id="rankPickHeading"><span class="rank-step-number">2</span>당첨 순위 선택</span>
           <span class="rank-count-summary" id="rankCountSummary">0 / 1 선택</span>
         </div>
         <div class="rank-picks" id="rankPicks" role="group" aria-labelledby="rankPickHeading"></div>
@@ -1445,7 +1431,7 @@
         <button type="button" id="btnStart" class="btn btn-start" onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
         <div class="btn-row compact-actions">
           <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()">섞기</button>
-          <button type="button" id="btnReset" class="btn btn-sub" onclick="clearParticipants()">초기화</button>
+          <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()">초기화</button>
           <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()">링크 복사</button>
         </div>
         <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
@@ -1455,12 +1441,12 @@
         <p>이름을 입력하고 대결을 시작하세요. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p>
         <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
       </details>
-      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>모바일 게임 집중 UI · 하단 설정 · 간소화 조작 · 커피잔 모션</p></details>
+      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>라이트 모드 가독성 개선 · 결과창 정리 · 모바일 녹화 저장 개선</p></details>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>개발자 카페인 충전해주기</button>
         <p class="support-note">즐겨주시는 것만으로도 감사합니다.</p>
-        <div class="feedback-row"><span>© funny-bet</span><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
+        <div class="feedback-row"><span class="privacy-links"><button type="button" onclick="openPrivacy()">데이터 이용 안내</button></span><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
       </div>
       <dialog id="mapDialog" class="map-dialog" aria-labelledby="mapDialogTitle">
         <div class="map-dialog-head"><div><h2 id="mapDialogTitle">아레나 선택</h2><p>전장마다 다른 위험과 역전의 기회가 있습니다.</p></div><button type="button" class="icon-btn map-close" aria-label="아레나 선택 닫기" onclick="closeMapPicker()">×</button></div>
@@ -1476,7 +1462,7 @@
           <div class="hud-status-group">
             <div class="pill phase" id="hudPhasePill"><b id="hudPhase">대기 중</b></div>
             <div class="pill" id="hudStatusPill">샘플 <b>4</b>명</div>
-            <div class="pill zone-pill">안전구역 <b id="hudZone">100%</b></div>
+            <div class="pill zone-pill">안전 구역 <b id="hudZone">100%</b></div>
             <div class="pill target-pill" id="hudTarget" hidden></div>
           </div>
         </div>
@@ -1501,7 +1487,7 @@
         <div class="record-heading"><h2 id="recordTitle">경기 녹화</h2><button type="button" class="icon-btn" aria-label="닫기" onclick="closeRecordDialog()">×</button></div>
         <p>녹화 방식을 선택하세요. 영상은 이 기기에만 저장됩니다.</p>
         <div class="record-modes" role="group" aria-label="녹화 방식">
-          <button type="button" id="recordModeTab" class="record-mode" aria-pressed="true" onclick="chooseRecordMode('tab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M12 16.5V21M7 21h10"/><circle cx="17" cy="8" r="2" fill="currentColor" stroke="none"/></svg><span class="record-mode-copy"><strong>전체 게임 화면 녹화</strong><small>PC 화면 그대로 · 메뉴, 알림, 순위, 탭 소리</small></span></button>
+          <button type="button" id="recordModeTab" class="record-mode" aria-pressed="true" onclick="chooseRecordMode('tab')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M12 16.5V21M7 21h10"/><circle cx="17" cy="8" r="2" fill="currentColor" stroke="none"/></svg><span class="record-mode-copy"><strong>전체 게임 화면 녹화</strong><small>게임 탭 화면 전체와 탭 소리 녹화</small></span></button>
           <button type="button" id="recordModeCanvas" class="record-mode" aria-pressed="false" onclick="chooseRecordMode('canvas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="record-mode-copy"><strong>경기장만 녹화</strong><small>경기장과 주요 정보 · 간편 녹화</small></span></button>
         </div>
         <label class="record-save-label" for="recordSaveMode">저장 방식</label>
@@ -1515,7 +1501,8 @@
       <dialog id="recordSaveDialog" class="record-dialog" aria-labelledby="recordSaveTitle">
         <div class="record-heading"><h2 id="recordSaveTitle">녹화 완료</h2><button type="button" class="icon-btn" aria-label="닫기" onclick="closeRecordingSaveDialog()">×</button></div>
         <p id="recordFileName"></p><p id="recordFileHint">저장할 위치를 선택하세요.</p>
-        <div class="record-save-actions"><button type="button" id="btnSaveVideoAs" class="btn btn-start" onclick="saveLastRecordingAs()">다른 이름으로 저장</button><button type="button" class="btn btn-sub" onclick="downloadLastRecording()">다운로드</button></div>
+        <video id="recordPreview" controls playsinline preload="metadata" hidden></video>
+        <div class="record-save-actions"><button type="button" id="btnSaveVideoAs" class="btn btn-start" onclick="saveLastRecordingAs()">저장 위치 선택</button><a id="btnDownloadVideo" class="btn btn-sub" download>다운로드</a><button type="button" id="btnShareVideo" class="btn btn-sub" onclick="shareLastRecording()" hidden>영상 공유 / 파일에 저장</button></div>
         <p>닫아도 녹화 메뉴에서 최근 영상을 다시 저장할 수 있습니다. 새로고침 전 저장해 주세요.</p>
       </dialog>
       <div class="pause-overlay" id="pauseOverlay" hidden><div class="pause-panel"><strong>일시정지</strong><small>경기와 경과 시간이 멈췄습니다.</small><button type="button" class="btn btn-start" onclick="togglePause()">▶ 계속하기</button></div></div>
@@ -1539,9 +1526,18 @@
   </div>
 
   <footer class="footer-bar">
-    <span>© 2026 funny-bet. All rights reserved.</span>
+    <span>© 2026 funny-bet. All rights reserved.</span><button type="button" onclick="openPrivacy()" style="border:0;background:transparent;color:inherit;font:inherit">데이터 이용 안내</button>
   </footer>
 
+  <dialog id="privacyDialog" class="privacy-dialog" aria-labelledby="privacyTitle">
+    <div class="record-heading"><h2 id="privacyTitle">개인정보 및 데이터 이용 안내</h2><button type="button" class="icon-btn" aria-label="닫기" onclick="document.getElementById('privacyDialog').close()">×</button></div>
+    <p>2026년 12월 11일 · 아레나 배틀로얄 (funny-bet)</p>
+    <h3>참가자 명단과 녹화</h3><p>닉네임 사용을 권장합니다. 명단과 설정은 경기 실행 및 이전 명단 불러오기를 위해 브라우저에 저장되며, 초기화 또는 브라우저 사이트 데이터 삭제로 지울 수 있습니다. 게임 전용 서버로 명단이나 녹화 파일을 업로드하지 않습니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요. 이전 방식의 주소 쿼리에 포함된 이름은 최초 HTTP 요청에 노출될 수 있습니다.</p>
+    <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 게임 이벤트에는 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages 및 jsDelivr는 페이지·폰트 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
+    <p>후원(LinkTo) 및 건의하기(Google Forms)는 외부 서비스로 이동합니다. 해당 서비스의 정책이 적용되며, 건의 내용에 이름·연락처·계좌번호 등 개인정보를 입력하지 마세요.</p>
+    <h3>통계 수집 선택 및 문의</h3><p>이 브라우저에서 방문 통계 수집을 끌 수 있습니다. 변경 후 페이지를 새로 열면 적용되며 기존 경기·저장되지 않은 영상이 있다면 먼저 저장해 주세요. 문의는 건의하기를 이용하세요.</p>
+    <button type="button" id="analyticsPreference" class="btn btn-sub" onclick="toggleAnalyticsPreference()">방문 통계 수집 설정</button>
+  </dialog>
   <section class="about" aria-labelledby="aboutTitle">
     <div class="about-in">
       <h2 id="aboutTitle">아레나 배틀로얄 — 이름만 넣으면 끝나는 내기·추첨 게임</h2>
@@ -1551,7 +1547,7 @@
       <div class="about-grid">
         <div class="about-card"><h4>☕ 커피·점심 내기</h4>오늘 커피 살 사람, 점심값 낼 사람, 회식 2차 계산할 사람을 한 판으로 정합니다.</div>
         <div class="about-card"><h4>🔢 순서·당번 정하기</h4>발표 순서, 청소 당번, 운전 당번, 게임 순서처럼 차례를 정할 때 탈락 순서를 그대로 쓰면 됩니다.</div>
-        <div class="about-card"><h4>🎁 경품·당첨자 추첨</h4>이벤트 경품, 회식 상품, 단체방 이벤트 당첨자를 모두가 보는 앞에서 공정하게 뽑습니다.</div>
+        <div class="about-card"><h4>🎁 경품·당첨자 추첨</h4>이벤트 경품, 회식 상품, 단체방 이벤트 당첨자를 모두가 보는 앞에서 경기 결과로 정합니다.</div>
         <div class="about-card"><h4>👥 팀·조 나누기</h4>풋살·농구 팀 편성, 스터디나 워크숍 조 편성을 랜덤으로 나누고 바로 팀 대결까지 합니다.</div>
         <div class="about-card"><h4>😈 벌칙·복불복</h4>MT, 술자리, 모임에서 벌칙 받을 사람을 정하는 복불복 게임으로 쓸 수 있습니다.</div>
         <div class="about-card"><h4>🪜 사다리 타기·룰렛 대신</h4>제비뽑기, 사다리 타기, 돌림판 룰렛보다 보는 재미가 있고, 화면 공유로 다 같이 지켜보기 좋습니다.</div>
@@ -1572,9 +1568,9 @@
       </ol>
 
       <h3>자주 묻는 질문</h3>
-      <details><summary>결과는 공정한가요?</summary><p>모든 참가자가 같은 체력과 공격력으로 시작하고, 시작 위치와 아이템은 매 판 암호학적 난수로 무작위 배치됩니다. 입력한 순서는 결과에 영향을 주지 않습니다.</p></details>
-      <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 2장으로 참가합니다.</p></details>
-      <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>게임 링크 복사 버튼을 누르면 지금 명단과 설정이 담긴 링크가 복사됩니다. 링크를 받은 사람은 같은 명단으로 바로 시작할 수 있습니다.</p></details>
+      <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
+      <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
+      <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
       <details><summary>휴대폰에서도 되나요?</summary><p>네. 별도 앱 없이 모바일 브라우저에서 그대로 실행됩니다.</p></details>
     </div>
   </section>
@@ -1598,7 +1594,7 @@
       collapse: { name: '붕괴하는 경기장', short: '붕괴', ring: '#fbbf24', accent: '#f97316', bgTop: '#1d150b', bgBottom: '#050302', danger: [244, 63, 94], friction: 0.974, maxSpeed: 6.4, hazard: 'collapse', teamExp: 0.9, desc: '바닥 구역에 <b>금이 간 뒤 1.5초</b> 후 무너집니다. 무너진 구역에 있으면 큰 피해를 입어요.' },
       ice: { name: '사이버 빙판', ring: '#67e8f9', accent: '#a78bfa', bgTop: '#062233', bgBottom: '#02060d', danger: [129, 140, 248], friction: 0.991, maxSpeed: 7.6, hazard: 'bumper', teamExp: 0.55, short: '빙판', desc: '잘 미끄러지는 빙판 위 <b>핀볼 범퍼</b>와 <b>돌풍</b>. 한 번 튕기면 장외까지 날아갑니다.' },
       prison: { name:'전자 감옥',short:'감옥',ring:'#2dd4bf',accent:'#60a5fa',bgTop:'#082b30',bgBottom:'#020b12',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'prison',teamExp:.85,desc:'1.4초 경고 후 전기 감옥 경계가 활성화됩니다. 닿으면 피해와 안쪽 넉백을 받습니다.' },
-      compress: { name:'압축 박스',short:'압축',ring:'#fb7185',accent:'#fbbf24',bgTop:'#30111e',bgBottom:'#09040a',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'compress',teamExp:.85,desc:'2초마다 사각 안전구역이 단계적으로 줄어듭니다. 바깥은 지속 피해를 받습니다.' }
+      compress: { name:'압축 박스',short:'압축',ring:'#fb7185',accent:'#fbbf24',bgTop:'#30111e',bgBottom:'#09040a',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'compress',teamExp:.85,desc:'2초마다 사각 안전 구역이 단계적으로 줄어듭니다. 바깥은 지속 피해를 받습니다.' }
     };
 
     const MAP_ORDER = ['neon','lava','ice','space','rift','collapse','prison','compress'];
@@ -1613,7 +1609,6 @@
       { type: 'swap', label: '운명 교환', color: '#c084fc', weight: 2 }
     ];
 
-    const HAZARD_LABELS = ['자기장', '레이저', '분화', '용암', '코어', '범퍼', '블랙홀', '붕괴'];
     const SHAPES = ['circle', 'triangle', 'square', 'diamond', 'pentagon', 'hexagon', 'star4', 'star5'];
     const MELEE_CD = 800;
     const MELEE_DMG = 3;
@@ -1891,6 +1886,7 @@
       updateHudSpacing();
       stageArea.classList.toggle('short-combat', mobile && viewH < 420);
       worldScale = Math.min(viewW, viewH) * 0.45 / WORLD_R;
+      stageArea.style.setProperty('--arena-toast-bottom',Math.max(12,(viewH-Math.min(viewW,viewH)*.9)/2-54)+'px');
       floorCache = null;
       initAmbient();
       if (paused && !headlessMode) renderArena(simTime);
@@ -2088,7 +2084,7 @@
     }
 
     function updateNamesMeta(count) {
-      setText('countMeta', isSampleInput() ? '빈칸이면 샘플 4명 · 쉼표/줄바꿈' : `${Math.min(count, 40)}명 · 쉼표/줄바꿈 · 이름*2 = 2장`);
+      setText('countMeta', isSampleInput() ? '샘플 4명' : `참가자 ${Math.min(count,40)}명`);
       setText('noticeMsg', count > 40 ? `40명까지만 참가합니다 (${count - 40}명 제외)` : '');
     }
 
@@ -2270,7 +2266,7 @@
       rift: { headline: '포털 순간이동', detail: '연결된 포털의 반대편으로 이동합니다. 포털은 주기적으로 자리를 옮깁니다.' },
       collapse: { headline: '1.5초 후 바닥 붕괴', detail: '금이 간 구역이 무너지고 그 위에 있으면 큰 피해를 입습니다.' },
       prison:{headline:'1.4초 후 전기 감옥',detail:'전기 경계에 닿으면 피해를 입고 안쪽으로 튕겨납니다.'},
-      compress:{headline:'2초마다 사각 구역 압축',detail:'안전구역이 단계적으로 좁아집니다. 바깥은 지속 피해를 받습니다.'},
+      compress:{headline:'2초마다 사각 구역 압축',detail:'안전 구역이 단계적으로 좁아집니다. 바깥은 지속 피해를 받습니다.'},
       random: { detail: '경기마다 8개 아레나 중 하나를 무작위로 선택합니다.' }
     };
 
@@ -3024,13 +3020,26 @@
     // GA4 태그는 <head>에서 로드합니다. 여기서는 게임 이벤트만 보냅니다.
     // 참가자 이름 등 개인정보는 보내지 않고 모드·맵·인원 수·경기 시간만 보냅니다.
     function track(name, params) {
-      if (headlessMode) return;
+      if (headlessMode || window['ga-disable-G-1NFV73M985']) return;
       try { if (typeof window.gtag === 'function') window.gtag('event', name, { ...(params || {}), page_location: location.origin + location.pathname, page_referrer: '' }); } catch (_) {}
     }
 
     // ================= 공유 링크·최근 명단 =================
     const SITE_URL = 'https://funny-bet.github.io/arena-royale/';
     const STORE_KEY = 'arenaRoyale.last';
+    let matchShareUrl=SITE_URL;
+    function openPrivacy(){
+      setText('analyticsPreference',window['ga-disable-G-1NFV73M985']?'방문 통계 수집 켜기':'방문 통계 수집 끄기');
+      const d=$('privacyDialog');if(d&&!d.open)d.showModal();
+    }
+    function toggleAnalyticsPreference(){
+      const off=!window['ga-disable-G-1NFV73M985'];
+      try{localStorage.setItem('arenaRoyale.analytics',off?'off':'on');}
+      catch(_){showToast('브라우저 저장 설정을 변경할 수 없습니다.');return;}
+      if(off)window['ga-disable-G-1NFV73M985']=true;
+      setText('analyticsPreference',off?'수집 중지 설정됨 · 다음 접속부터 적용':'수집 허용 설정됨 · 다음 접속부터 적용');
+      $('analyticsPreference').disabled=true;
+    }
 
     function namesForShare() {
       // Keep the share link bounded, preserving expanded ticket counts and order.
@@ -3055,25 +3064,20 @@
       return `${base}#${q.toString()}`;
     }
 
-    function copyText(text, okMsg) {
-      const fallback = () => {
-        try {
-          const t = document.createElement('textarea');
-          t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-          document.body.appendChild(t); t.select();
-          const ok = document.execCommand && document.execCommand('copy');
-          document.body.removeChild(t);
-          showToast(ok ? okMsg : '복사하지 못했습니다');
-        } catch (_) { showToast('복사하지 못했습니다'); }
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(okMsg), fallback);
-      else fallback();
+    async function copyText(text,okMsg){
+      let ok=false;
+      try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);ok=true;}}catch(_){}
+      if(!ok){
+        let t;
+        try{t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';(document.querySelector('dialog[open]')||document.body).appendChild(t);t.select();ok=Boolean(document.execCommand?.('copy'));}
+        catch(_){}finally{t?.remove();}
+      }
+      showToast(ok?okMsg:'복사하지 못했습니다. 다시 시도해 주세요.');return ok;
     }
-
-    function copyShareLink() {
-      const shareUrl = effectiveNames().length >= 2 && (gameMode!=='rank'||selectedRanks.length===winCount) ? buildShareUrl() : SITE_URL;
-      copyText(shareUrl, '링크를 복사했습니다. 단톡방에 붙여 넣어 보세요');
-      track('copy_link', { game_mode: gameMode, map_name: mapChoice });
+    async function copyShareLink(){
+      const valid=effectiveNames().length>=2&&(gameMode!=='rank'||selectedRanks.length===winCount);
+      if(valid&&!isSampleInput()&&!window.confirm('공유 링크에 참가자 명단과 설정이 포함됩니다. 링크를 받은 사람이 명단을 볼 수 있습니다. 복사할까요?'))return;
+      if(await copyText(valid?buildShareUrl():SITE_URL,'게임 링크를 복사했습니다.'))track('copy_link',{game_mode:gameMode,map_name:mapChoice});
     }
 
     function saveSettings() {
@@ -3123,7 +3127,7 @@
         setTeamPick('manual');
       }
       if (['champion', 'team', 'rank'].includes(cfg.mode)) setGameMode(cfg.mode);
-      if (cfg.fromUrl) setTimeout(() => showToast('공유받은 명단을 불러왔습니다'), 400);
+      if(cfg.fromUrl){try{if(new URLSearchParams(location.search).has('n'))history.replaceState(null,'',buildShareUrl());}catch(_){}setTimeout(()=>showToast('공유받은 명단을 불러왔습니다'),400);}
     }
 
     function getPreviousNames() {
@@ -3156,6 +3160,7 @@
       const ta = $('participantsInput');
       if (ta) ta.value = '';
       teamPreview = null;
+      try{localStorage.removeItem(STORE_KEY);}catch(_){}
       autoGrowNames();
       resetMatch();
     }
@@ -3164,7 +3169,6 @@
     function openSupport(source) {
       if (running || pendingResult) return;
       track('support_click', { source });
-      track('support_link_open', { source });
       window.open(SUPPORT_URL, '_blank', 'noopener,noreferrer');
     }
 
@@ -3181,6 +3185,7 @@
       headlessMode = false;
       // A sample round must not overwrite the user's previous real participant list.
       if (!isSampleInput()) saveSettings();
+      matchShareUrl=buildShareUrl();
       if (mapChoice === 'random') {
         applyMap(MAP_ORDER[secureRandomInt(MAP_ORDER.length)]);
         setText('hudMapName', MAP_CONFIGS[currentMapKey].name);
@@ -3266,7 +3271,7 @@
       running = false;
       paused=false;
       slowMoScale = 1;
-      res.mapKey=currentMapKey;res.startSim=matchStartSim;
+      res.mapKey=currentMapKey;res.startSim=matchStartSim;res.shareUrl=matchShareUrl;
       lastResult = res;
       fieldItems = []; projectiles = [];
       if (hz) { hz.lasers = []; hz.eruptions = []; hz.wells = []; hz.tiles = []; }
@@ -3314,69 +3319,6 @@
     }
 
     // 랭크 카드 그리드: 1등 대형 카드 → 2·3등 메달 카드 → 나머지 타일 (인원에 따라 열 수 조정)
-    function rankBoard(res, isWin) {
-      const list = res.rankingFighters;
-      const n = list.length;
-      const rest = Math.max(0, n - 3);
-      const board = el('div', 'rb' + (rest > 25 ? ' compact' : rest > 12 ? ' dense' : rest <= 3 ? ' few' : ''));
-      const winBadge = (node) => node.appendChild(el('span', 'rb-win', '당첨'));
-
-      const top = list[0];
-      const hero = el('div', 'rb-hero' + (isWin(0) ? ' hl' : ''));
-      hero.appendChild(el('div', 'ghost', '1'));
-      hero.appendChild(avatarEl(top));
-      const hi = el('div', 'info');
-      const lbl = el('div', 'lbl');
-      lbl.appendChild(crownSvg(16));
-      lbl.appendChild(document.createTextNode('CHAMPION'));
-      hi.appendChild(lbl);
-      hi.appendChild(el('div', 'nm', top.name));
-      const tags = el('div', 'tags');
-      tags.appendChild(el('span', null, `${top.kills}킬`));
-      tags.appendChild(el('span', null, `${survivalSec(top, res).toFixed(1)}초 생존`));
-      if (isWin(0)) tags.appendChild(el('span', 'win', '당첨'));
-      hi.appendChild(tags);
-      hero.appendChild(hi);
-      board.appendChild(hero);
-
-      const medals = list.slice(1, 3);
-      if (medals.length) {
-        const mg = el('div', 'rb-medals');
-        mg.style.gridTemplateColumns = `repeat(${medals.length}, minmax(0, 1fr))`;
-        medals.forEach((f, k) => {
-          const i = k + 1;
-          const c = el('div', `rb-medal r${i + 1}` + (isWin(i) ? ' hl' : ''));
-          c.appendChild(el('span', 'num', String(i + 1)));
-          c.appendChild(avatarEl(f));
-          const info = el('div', 'info');
-          info.appendChild(el('div', 'nm', f.name));
-          info.appendChild(el('div', 'sub', `${survivalSec(f, res).toFixed(1)}초 · ${f.kills}킬`));
-          c.appendChild(info);
-          if (isWin(i)) winBadge(c);
-          mg.appendChild(c);
-        });
-        board.appendChild(mg);
-      }
-
-      if (rest > 0) {
-        const tg = el('div', 'rb-tiles');
-        list.slice(3).forEach((f, k) => {
-          const i = k + 3;
-          const last = i === n - 1;
-          const t = el('div', 'rb-tile' + (last ? ' last' : '') + (isWin(i) ? ' hl' : ''));
-          t.style.animationDelay = `${0.36 + Math.min(k, 24) * 0.025}s`;
-          t.appendChild(el('span', 'rk', String(i + 1)));
-          t.appendChild(avatarEl(f));
-          t.appendChild(el('span', 'nm', f.name));
-          t.appendChild(el('span', 'sub', isWin(i) ? '당첨' : last ? '첫 탈락' : `${survivalSec(f, res).toFixed(1)}초`));
-          if (isWin(i)) winBadge(t);
-          tg.appendChild(t);
-        });
-        board.appendChild(tg);
-      }
-      return board;
-    }
-
     function resultHead(res) {
       const h = el('div', 'r-head');
       h.appendChild(el('span','r-meta-item r-meta-map',MAP_CONFIGS[res.mapKey || currentMapKey]?.name || '아레나'));
@@ -3423,10 +3365,7 @@
       });return group;
     }
     function unifiedResultDetails(res){
-      const list=res.rankingFighters,details=el('details','result-detail'),summary=el('summary');
-      summary.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>';
-      const label=el('span',null,'상세 경기 정보 보기');summary.appendChild(label);
-      details.addEventListener('toggle',()=>{label.textContent=details.open?'상세 경기 정보 접기':'상세 경기 정보 보기';});details.appendChild(summary);
+      const list=res.rankingFighters,details=el('section','result-detail');details.id='resultDetailsPanel';details.hidden=true;details.appendChild(el('div','result-detail-heading','상세 경기 정보'));
       const scroll=el('div','result-stats-scroll');scroll.tabIndex=0;
       const table=el('table','result-stats'),head=el('thead'),tr=el('tr');table.setAttribute('aria-label','참가자별 경기 기록');
       ['참가자','처치','생존 시간','피해량'].forEach(v=>{const th=el('th',null,v);th.scope='col';tr.appendChild(th);});head.appendChild(tr);table.appendChild(head);
@@ -3434,32 +3373,34 @@
       const awards=el('div','result-awards');
       const award=(name,value)=>{const row=el('div','result-award');row.appendChild(el('span',null,name));row.appendChild(el('b',null,value));awards.appendChild(row);};
       const kill=list.slice().sort((a,b)=>(b.kills||0)-(a.kills||0)||(b.dmgDealt||0)-(a.dmgDealt||0))[0],dmg=list.slice().sort((a,b)=>(b.dmgDealt||0)-(a.dmgDealt||0))[0];
-      if(kill?.kills>0)award('최다 처치',kill.name+' · '+kill.kills+'킬');if(dmg?.dmgDealt>0)award('최고 피해량',dmg.name+' · '+Math.round(dmg.dmgDealt));
+      if(kill?.kills>0)award('최다 처치',kill.name+' · '+kill.kills+'킬');if(dmg?.dmgDealt>0)award('최다 누적 피해량',dmg.name+' · '+Math.round(dmg.dmgDealt));
       const champ=list[0],first=list[list.length-1];if(res.mode!=='team'&&champ?.maxHp&&champ.minHp/champ.maxHp<.15)award('기적의 생존',champ.name+' · 최저 '+Math.max(1,Math.round(champ.minHp/champ.maxHp*100))+'%');if(first&&!first.alive)award('첫 탈락',first.name);
       if(awards.children.length)details.appendChild(awards);return details;
     }
     function openResultModal(res) {
       const card=$('resultCard'),modal=$('resultModal');
       if(!card||!modal||!res.rankingFighters.length)return;
-      card.textContent='';card.classList.add('result-unified');card.classList.toggle('wide',res.rankingFighters.length>8);card.classList.toggle('rankmode',res.mode==='rank');
+      card.textContent='';card.classList.remove('details-open');card.classList.add('result-unified');card.classList.toggle('wide',res.rankingFighters.length>8);card.classList.toggle('rankmode',res.mode==='rank');
       const closeBtn=el('button','r-close','✕');closeBtn.type='button';closeBtn.setAttribute('aria-label','결과 창 닫기');closeBtn.onclick=closeResult;card.appendChild(closeBtn);
       $('btnReopen')?.classList.remove('show');card.appendChild(el('div','result-title','경기 결과'));
       const indices=resultWinnerIndices(res);card.appendChild(unifiedResultHero(res,indices));
-      const heading=el('div','result-list-head');heading.appendChild(el('span',null,'최종 순위'));heading.appendChild(el('small',null,res.rankingFighters.length+'명 참가'));card.appendChild(heading);
-      card.appendChild(unifiedResultRanks(res,indices));card.appendChild(unifiedResultDetails(res));
+      const body=el('div','result-body'),rank=el('div','result-rank-section'),heading=el('div','result-list-head');
+      heading.appendChild(el('span',null,'최종 순위'));rank.appendChild(heading);rank.appendChild(unifiedResultRanks(res,indices));
+      const detail=unifiedResultDetails(res);body.appendChild(rank);body.appendChild(detail);card.appendChild(body);
+      const detailBtn=el('button','result-detail-toggle');detailBtn.type='button';detailBtn.setAttribute('aria-controls','resultDetailsPanel');detailBtn.setAttribute('aria-expanded','false');
+      detailBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg><span>상세정보 보기</span><svg class="detail-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      detailBtn.onclick=()=>{const open=detail.hidden;detail.hidden=!open;card.classList.toggle('details-open',open);detailBtn.setAttribute('aria-expanded',String(open));detailBtn.querySelector('span').textContent=open?'상세정보 접기':'상세정보 보기';};
+      rank.appendChild(detailBtn);
       const actions = el('div', 'r-actions');
       const again = el('button', 'btn btn-start', '다시 대결');
       again.type = 'button';
       again.onclick = () => { resetMatch(); startMatch(); };
       const copy = el('button', 'btn btn-sub', '결과 복사');
       copy.type = 'button';
-      copy.onclick = () => {
-        copyResult(res);
-        copy.textContent = '✓ 복사됨';
-        setTimeout(() => { copy.textContent = '결과 복사'; }, 1600);
-      };
+      const status=el('div','result-copy-status');status.setAttribute('role','status');
+      copy.onclick=async()=>{copy.disabled=true;status.textContent='';const ok=await copyResult(res);copy.textContent=ok?'✓ 복사됨':'다시 복사';if(!ok)status.textContent='복사하지 못했습니다. 다시 시도해 주세요.';copy.disabled=false;setTimeout(()=>{copy.textContent='결과 복사';},1600);};
       actions.appendChild(again); actions.appendChild(copy);
-      card.appendChild(actions);
+      card.appendChild(actions);card.appendChild(status);
       const support = el('button', 'result-support');
       support.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg>';
       support.appendChild(el('span',null,'개발자 카페인 충전해주기'));
@@ -3485,7 +3426,7 @@
       if (lastResult && !running) openResultModal(lastResult);
     }
 
-    function copyResult(res) {
+    async function copyResult(res) {
       let text;
       if (res.mode === 'team') {
         const w = res.teams.winner, l = w === 'A' ? 'B' : 'A';
@@ -3495,8 +3436,8 @@
       } else {
         text = `[아레나 배틀로얄] 챔피언: ${res.winners[0]}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
       }
-      copyText(`${text}\n\n같은 명단으로 하기: ${buildShareUrl()}`, '결과를 복사했습니다');
-      track('copy_result', { game_mode: res.mode });
+      const ok=await copyText(`${text}\n\n같은 명단으로 하기: ${res.shareUrl||SITE_URL}`,'결과를 복사했습니다');
+      if(ok)track('copy_result',{game_mode:res.mode});return ok;
     }
 
     // ================= 시뮬레이션 =================
@@ -3533,7 +3474,7 @@
         if(now>=hz.compressAt){
           const prev=zoneRatio;
           zoneRatio=Math.max(target,zoneRatio-rate*2); hz.compressAt=now+2000;
-          if(zoneRatio<prev&&!headlessMode){showToast('⚠ 사각 안전구역 압축!');sfx('warn');}
+          if(zoneRatio<prev&&!headlessMode){showToast('⚠ 사각 안전 구역 압축!');sfx('warn');}
         }
       }else if (zoneRatio > target) zoneRatio = Math.max(target, zoneRatio - rate * dt);
       zoneR = WORLD_R * zoneRatio;
@@ -3568,7 +3509,7 @@
         let ax = tx - f.x, ay = ty - f.y;
         const al = Math.hypot(ax, ay) || 1;
         ax /= al; ay /= al;
-        // 안전구역 유지 성향
+        // 안전 구역 유지 성향
         const dc = arenaDistance(f.x,f.y);
         if (dc > zoneR - f.r * 2.2 && dc > 0.01) {
           const w = Math.min(1.4, (dc - (zoneR - f.r * 2.2)) / (f.r * 2));
@@ -3970,7 +3911,7 @@
       // 외곽 테두리
       ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(148,163,184,0.18)'; ctx.lineWidth = 2; ctx.stroke();
-      // 안전구역 링
+      // 안전 구역 링
       const ringColor = currentPhase === 3 ? '#fb7185' : map.ring;
       const g = glowSprite(ringColor);
       ctx.save();
@@ -4861,7 +4802,8 @@
 
     // ================= 루프 =================
     // Local-only recording. A fixed-size recording canvas prevents encoding changes on resize.
-    function tabRecordingSupported() { return typeof MediaRecorder==='function' && typeof navigator!=='undefined' && typeof navigator.mediaDevices?.getDisplayMedia==='function'; }
+    function mobileRecordingDevice(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'') || (navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform||'')) || (typeof window.matchMedia==='function'&&window.matchMedia('(pointer: coarse)').matches);}
+    function tabRecordingSupported() { return !mobileRecordingDevice() && typeof MediaRecorder==='function' && typeof navigator.mediaDevices?.getDisplayMedia==='function'; }
     function canvasRecordingSupported() { return typeof MediaRecorder==='function' && typeof canvas.captureStream==='function'; }
     function recordingSupported() { return tabRecordingSupported()||canvasRecordingSupported(); }
 
@@ -4905,11 +4847,14 @@
       const d=$('recordDialog');if(!d||typeof d.showModal!=='function')return;
       recordState='picking';recordFolder=null;recordResume=running&&!paused;
       if(recordResume)setPaused(true);
-      $('recordModeTab').disabled=!tabRecordingSupported();
-      $('recordModeCanvas').disabled=!canvasRecordingSupported();
+      $('recordModeTab').hidden=!tabRecordingSupported();$('recordModeTab').disabled=!tabRecordingSupported();
+      $('recordModeCanvas').hidden=!canvasRecordingSupported();$('recordModeCanvas').disabled=!canvasRecordingSupported();
       $('btnRecordFolder').disabled=typeof window.showDirectoryPicker!=='function';
-      $('recordSaveMode').value='download';
-      chooseRecordSaveMode('download');
+      const saveSelect=$('recordSaveMode');const mobile=mobileRecordingDevice();
+      saveSelect.querySelector('[value="download"]').hidden=mobile;saveSelect.querySelector('[value="download"]').disabled=mobile;
+      saveSelect.querySelector('[value="ask"]').textContent=mobile?'녹화 후 다운로드 또는 공유':'녹화 후 저장 위치 선택';
+      saveSelect.querySelector('[value="folder"]').hidden=mobile||typeof window.showDirectoryPicker!=='function';saveSelect.querySelector('[value="folder"]').disabled=mobile||typeof window.showDirectoryPicker!=='function';
+      chooseRecordSaveMode(mobile?'ask':'download');
       $('btnLastRecording').hidden=!lastRecording;
       chooseRecordMode(tabRecordingSupported()?'tab':'canvas');
       d.showModal();updateRecordButton();
@@ -4925,10 +4870,11 @@
     }
     function chooseRecordSaveMode(mode){
       recordSaveMode=['download','ask','folder'].includes(mode)?mode:'download';
+      if(mobileRecordingDevice()||(recordSaveMode==='folder'&&typeof window.showDirectoryPicker!=='function'))recordSaveMode='ask';
       if(recordSaveMode!=='folder')recordFolder=null;
       $('recordSaveMode').value=recordSaveMode;
       $('recordFolderRow').hidden=recordSaveMode!=='folder';
-      const hints={download:'브라우저의 다운로드 설정에 따라 저장됩니다.',ask:'녹화가 끝나면 파일 이름과 저장 위치를 선택할 수 있습니다.',folder:'다운로드 또는 동영상 폴더 안에 새 하위 폴더를 만든 뒤 선택하세요. 시스템 폴더는 제한될 수 있습니다.'};
+      const hints={download:'브라우저의 다운로드 설정에 따라 저장됩니다.',ask:'녹화가 끝나면 다운로드 또는 지원되는 저장 방법을 선택할 수 있습니다.',folder:'다운로드 또는 동영상 폴더 안에 새 하위 폴더를 만든 뒤 선택하세요. 시스템 폴더는 제한될 수 있습니다.'};
       setText('recordSaveHint',hints[recordSaveMode]);
       if(recordSaveMode==='folder')setText('recordFolderLabel',recordFolder?'저장 위치: '+recordFolder.name:'폴더 미지정');
     }
@@ -4969,7 +4915,7 @@
 
     function recordingMime(stream) {
       const audio=stream.getAudioTracks().length>0;
-      const choices=audio?['video/mp4','video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm']:['video/mp4','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
+      const choices=audio?['video/mp4;codecs=avc1.42001E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1.42001E','video/mp4','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
       return choices.find(m=>typeof MediaRecorder.isTypeSupported==='function'&&MediaRecorder.isTypeSupported(m))||'';
     }
 
@@ -5009,6 +4955,14 @@
         const winners=finalResult.winners||[];
         const label=winners.slice(0,6).join(', ')+(winners.length>6?' 외 '+(winners.length-6)+'명':'');
         c.fillText(label,w/2,h*.56,w*.76);
+        const ranks=finalResult.ranking||[],cols=Math.ceil(ranks.length/10),rows=Math.ceil(ranks.length/Math.max(1,cols));
+        c.fillStyle='rgba(5,9,20,.96)';c.fillRect(w*.04,h*.12,w*.92,h*.80);
+        c.textAlign='center';c.fillStyle='#f6c453';c.font='800 '+Math.max(12,size*1.2)+'px Pretendard, sans-serif';c.fillText(finalResult.mode==='team'?'승리 팀':finalResult.mode==='rank'?'당첨 결과':'챔피언',w/2,h*.18,w*.86);
+        c.fillStyle='#f1f5fb';c.fillText(label,w/2,h*.25,w*.86);
+        const cw=w*.86/Math.max(1,cols),rh=h*.58/Math.max(1,rows);
+        c.font='600 '+Math.max(8,Math.min(size,rh*.7,cw*.12))+'px Pretendard, sans-serif';c.textAlign='left';
+        const chosen=new Set(finalResult.mode==='rank'?resultRanks(finalResult).map(r=>r-1):finalResult.mode==='team'?resultWinnerIndices(finalResult):[0]);
+        ranks.forEach((name,i)=>{c.fillStyle=chosen.has(i)?'#f6c453':'#dbeafe';c.fillText((i+1)+'등 '+name,w*.07+Math.floor(i/rows)*cw,h*.32+(i%rows+.5)*rh,cw-5);});
       }
     }
 
@@ -5054,7 +5008,7 @@
         recordSession=session; recordFolder=null;
         recorder.ondataavailable=e=>{
           if(e.data?.size){session.chunks.push(e.data);session.bytes+=e.data.size;}
-          if(session.bytes>=(tab?256:128)*1024*1024 && recordSession===session && recordState==='recording') stopRecording();
+          if(session.bytes>=(tab?256:128)*1024*1024 && recordSession===session && recordState==='recording'){showToast('녹화 용량 한도에 도달해 현재까지의 영상을 저장합니다.');stopRecording();}
         };
         recorder.onstop=()=>saveRecording(session);
         recorder.onerror=()=>{if(recordSession===session){showToast('녹화 오류 · 저장 가능한 영상만 저장합니다.');stopRecording();}};
@@ -5115,15 +5069,22 @@
       if(!lastRecording)return;
       const d=$('recordSaveDialog');
       if(!d||typeof d.showModal!=='function'){offerRecordingDownload(lastRecording.blob,lastRecording.name);return;}
-      setText('recordFileName',lastRecording.name);
+      setText('recordFileName',lastRecording.name+' · '+(lastRecording.blob.size/1048576).toFixed(1)+' MB');
+      const link=$('btnDownloadVideo');link.href=recordDownloadUrl;link.download=lastRecording.name;
+      const preview=$('recordPreview');preview.src=recordDownloadUrl;preview.hidden=false;
+      $('btnShareVideo').hidden=!canShareRecording();
       const supported=typeof window.showSaveFilePicker==='function';
       $('btnSaveVideoAs').hidden=!supported;
-      setText('recordFileHint',supported?'파일을 저장할 위치를 선택하세요.':'이 브라우저에서는 다운로드로 저장할 수 있습니다.');
+      setText('recordFileHint',mobileRecordingDevice()?'다운로드 또는 영상 공유를 눌러 저장하세요. 인앱 브라우저에서 저장이 실패하면 Chrome 또는 Safari에서 게임을 열어 다시 녹화해 주세요.':supported?'파일을 저장할 위치를 선택하세요.':'다운로드를 눌러 저장하세요.');
       if(!d.open)d.showModal();
     }
     function closeRecordingSaveDialog(){
-      if(!savingLastRecording&&$('recordSaveDialog')?.open)$('recordSaveDialog').close();
+      if(!savingLastRecording&&$('recordSaveDialog')?.open){$('recordPreview')?.pause();$('recordSaveDialog').close();}
     }
+    function recordingFile(){return lastRecording?new File([lastRecording.blob],lastRecording.name,{type:lastRecording.blob.type}):null;}
+    function canShareRecording(){try{const f=recordingFile();return Boolean(f&&navigator.share&&navigator.canShare?.({files:[f]}));}catch(_){return false;}}
+    async function shareLastRecording(){if(!canShareRecording())return;try{await navigator.share({files:[recordingFile()]});setText('recordFileHint','영상 공유를 요청했습니다. 선택한 앱에서 저장 여부를 확인하세요.');}catch(e){if(e.name!=='AbortError')setText('recordFileHint','영상 공유가 제한되었습니다. 다운로드를 이용하세요.');}}
+
     function downloadLastRecording(){
       if(!lastRecording)return;
       offerRecordingDownload(lastRecording.blob,lastRecording.name);
@@ -5149,7 +5110,7 @@
       if(r.saved) return;
       r.saved=true;clearTimeout(r.finalTimer);recordState='saving';updateRecordButton();
       for(const t of r.stream.getTracks()) t.stop();
-      const type=r.recorder.mimeType||r.chunks[0]?.type||'video/webm';
+      const type=r.chunks.find(c=>c.type)?.type||r.recorder.mimeType||'video/webm';
       const ext=type.includes('mp4')?'mp4':'webm';
       const blob=new Blob(r.chunks,{type});
       r.chunks=[];
@@ -5170,7 +5131,7 @@
             openRecordingSaveDialog();
             showToast('폴더 저장 실패 · 다른 저장 방식을 선택하세요.');
           }
-        }else if(r.saveMode==='ask'){
+        }else if(r.saveMode==='ask'||mobileRecordingDevice()){
           openRecordingSaveDialog();
         }else{
           offerRecordingDownload(blob,name);
@@ -5276,15 +5237,14 @@
       document.addEventListener('keydown', (e) => {
         if(e.key==='Escape'&&!$('mobileActions')?.hidden){closeMobileMenu();return;}
         if(e.key==='Escape'&&$('gameLayout')?.classList.contains('settings-open')&&!$('mapDialog')?.open){setMobileSettings(false);return;}
-        if (e.key === 'Escape' && !$('mapDialog')?.open && !$('recordDialog')?.open && !$('recordSaveDialog')?.open) closeResult();
+        if (e.key === 'Escape' && !$('privacyDialog')?.open && !$('mapDialog')?.open && !$('recordDialog')?.open && !$('recordSaveDialog')?.open) closeResult();
         // Best-effort shortcut deterrent only; client-side code remains inspectable.
         const key = String(e.key || '').toLowerCase();
         const inspect = key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c','k'].includes(key))
           || (e.metaKey && e.altKey && ['i','j','c','u'].includes(key)) || (e.ctrlKey && key === 'u');
         if (inspect) { e.preventDefault(); e.stopPropagation(); }
       }, { capture: true });
-      // Page-wide deterrent only; browser inspection remains possible.
-      document.addEventListener('contextmenu', (e) => { e.preventDefault(); }, { capture: true, passive: false });
+      // Keep native context menus available for copying and saving on touch devices.
       $('mapDialog')?.addEventListener('close', () => {
         const picker = $('btnMapPicker');
         picker?.setAttribute('aria-expanded','false');
