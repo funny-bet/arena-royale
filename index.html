@@ -4764,7 +4764,7 @@
         if (e >= 1) announce = null;
         else { text = announce.text; sub = announce.sub; color = announce.color; k = e < 0.15 ? e / 0.15 : e > 0.75 ? (1 - e) / 0.25 : 1; big = e < 0.15 ? 1.4 - e / 0.15 * 0.4 : 1; }
       }
-      const countdown = running && now < countdownUntil;
+      const countdown = running && (now < countdownUntil || (countdownUntil > 0 && now - countdownUntil < 700));
       const mobileEvent = stageArea.classList.contains('mobile-combat') && !countdown;
       updateCombatAnnouncement(mobileEvent ? text : null, sub, color, k, big);
       if (!text || mobileEvent) return;
