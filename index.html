@@ -1682,6 +1682,7 @@
     let running = false;
     let paused = false;
     const SAMPLE_NAMES = ['민수','지우','아영','찬민'];
+    let sampleOrder = SAMPLE_NAMES.slice();
     let currentPhase = 0;
     let suddenDeath = false;
     let matchStartSim = 0, countdownUntil = 0, lastItemSpawnSim = 0;
@@ -1963,7 +1964,7 @@
     }
 
     function effectiveNames() {
-      return isSampleInput() ? SAMPLE_NAMES.slice() : parsePlayers().slice(0,40);
+      return isSampleInput() ? sampleOrder.slice() : parsePlayers().slice(0,40);
     }
 
     function namesKey(names) { return names.join('\u0001'); }
@@ -2096,7 +2097,7 @@
       const validRanks = gameMode !== 'rank' || (selectedRanks.length === winCount && normalizeRanks(selectedRanks,Math.min(40,count),winCount).length === winCount);
       ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || count < 2 || !validRanks; });
       const shuffle = $('btnShuffle');
-      if (shuffle) shuffle.disabled = locked || parsePlayers().length < 2;
+      if (shuffle) shuffle.disabled = locked || count < 2;
       for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) { const label=b.querySelector('.start-label'); if(label) label.textContent=isSampleInput()?'샘플 대결 시작':'대결 시작'; } }
       syncMatchControls();
       const support = $('btnSupport');
@@ -2407,13 +2408,19 @@
     }
 
     function shuffleInput() {
-      if (running) return;
-      const list = parsePlayers().slice(0, 40);
-      if (list.length < 2) { setText('noticeMsg', '섞을 참가자를 2명 이상 입력해 주세요.'); return; }
-      const ta = $('participantsInput');
-      if (ta) ta.value = shuffleArray(list).join(', ');
-      autoGrowNames();
-      layoutPreviewFighters();
+      if (running || pendingResult) return;
+      const sample=isSampleInput();
+      const list=effectiveNames();
+      if(list.length<2){setText('noticeMsg','섞을 참가자를 2명 이상 입력해 주세요.');return;}
+      let shuffled=shuffleArray(list);
+      if(sample){
+        if(shuffled.every((name,i)=>name===list[i]))shuffled.push(shuffled.shift());
+        sampleOrder=shuffled;
+      }else{
+        const ta=$('participantsInput');
+        if(ta)ta.value=shuffled.join(', ');
+      }
+      onNamesInput();
     }
 
     function showToast(msg) {
@@ -3066,7 +3073,7 @@
 
     function namesForShare() {
       // Keep the share link bounded, preserving expanded ticket counts and order.
-      return isSampleInput() ? SAMPLE_NAMES.join(',') : ($('participantsInput')?.value || '').slice(0, 2000).split(/[\n,，]+/).map((x) => x.trim()).filter(Boolean).join(',');
+      return isSampleInput() ? sampleOrder.join(',') : ($('participantsInput')?.value || '').slice(0, 2000).split(/[\n,，]+/).map((x) => x.trim()).filter(Boolean).join(',');
     }
 
     function buildShareUrl() {
@@ -3182,6 +3189,7 @@
       if (running || pendingResult) return;
       const ta = $('participantsInput');
       if (ta) ta.value = '';
+      sampleOrder=SAMPLE_NAMES.slice();
       teamPreview = null;
       try{localStorage.removeItem(STORE_KEY);if(location.hash||new URLSearchParams(location.search).has('n'))history.replaceState(null,'',location.pathname);}catch(_){}
       autoGrowNames();
@@ -4741,7 +4749,7 @@
       list.forEach((f) => drawFighter(f, now));
       // Example pieces are render-only: never part of fighters, rankings or matches.
       if (!running && !pendingResult && !fighters.length && isSampleInput() && document.activeElement !== $('participantsInput')) {
-        if (!demoFighters) { const tm=gameMode==='team'?ensureTeamPreview(SAMPLE_NAMES):null; demoFighters=SAMPLE_NAMES.map((name,i)=>createFighterObj(name,i,i,4,tm?tm.get(i):null,1)); }
+        if (!demoFighters) { const tm=gameMode==='team'?ensureTeamPreview(sampleOrder):null; demoFighters=sampleOrder.map((name,i)=>createFighterObj(name,i,i,sampleOrder.length,tm?tm.get(i):null,1)); }
         ctx.save();
         demoFighters.forEach((f) => { ctx.save(); ctx.globalAlpha = 0.38; drawFighter(f, now); ctx.restore(); });
         ctx.restore();
