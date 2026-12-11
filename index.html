@@ -1225,8 +1225,8 @@
     .result-rank .avatar{width:21px;height:21px;margin:0;filter:none;}
     .result-rank .player-name{font-weight:650;min-width:0;overflow-wrap:anywhere;}
     .result-rank .rank-note{font-size:var(--ui-small);color:#bdc9db;white-space:nowrap;}
-    .result-ranks.team-ranks .result-rank{grid-template-columns:31px 21px minmax(0,clamp(42px,22%,90px)) max-content;gap:6px;justify-content:start;}
-    .result-ranks.team-ranks .rank-note{margin-inline-start:6px;color:var(--team-note,#bdc9db);}
+    .result-ranks.team-ranks .result-rank{grid-template-columns:31px 21px minmax(0,1.35fr) minmax(max-content,1fr);gap:6px;}
+    .result-ranks.team-ranks .rank-note{justify-self:center;margin:0;color:var(--team-note,#bdc9db);}
     .result-ranks.team-ranks .result-rank.is-winner{border-color:var(--team-border);background:var(--team-bg);}
     .result-ranks.team-ranks .result-rank.is-winner .place{color:var(--team-note);}
     .result-ranks.team-ranks .player-name{overflow-wrap:anywhere;}
@@ -1412,10 +1412,8 @@
     .result-detail[hidden],.record-mode[hidden],.record-save-actions [hidden]{display:none!important;}
     .result-detail-toggle{display:flex;align-items:center;gap:8px;min-height:40px;padding:9px 12px;border:1px solid #344158;border-radius:9px;background:#172133;color:#f1f5fb;font-size:var(--ui-font);font-weight:650;}
     .result-detail-toggle svg{width:16px;height:16px;color:#93c5fd;flex:none;}
-    .result-detail-toggle .detail-arrow{margin-left:auto;}
-    .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(180deg);}
-    .stage:not(.narrow-hud):not(.mobile-toolbar) .result-detail-toggle .detail-arrow{transform:rotate(-90deg);}
-    .stage:not(.narrow-hud):not(.mobile-toolbar) .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(90deg);}
+    .result-detail-toggle .detail-arrow{margin-inline-start:auto;transform:rotate(-90deg);}
+    .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(90deg);}
     .result-detail-heading{padding:10px 12px;font-size:var(--ui-font);font-weight:700;}
     @media(min-width:861px) and (pointer:fine){
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result .r-card.result-unified.details-open{max-width:720px;}
