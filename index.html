@@ -1062,6 +1062,12 @@
     /* Start controls are centered on the arena, not the page or sidebar. */
     .stage .stage-start { left:50%; top:50%; right:auto; bottom:auto; margin:0; transform:translate(-50%,-50%); align-items:center; justify-content:center; white-space:nowrap; text-align:center; padding:14px 24px; font-weight:750; max-width:calc(100% - 24px); font-size:clamp(14px,2.1vw,20px); z-index:4; }
     .stage.locked .stage-start,.stage .stage-start:disabled,.stage:has(.result.show) .stage-start { display:none!important; }
+    /* Keep icon and label centered as a single group. */
+    #btnStart, #btnStageStart { align-items:center; justify-content:center; flex-direction:row; gap:6px; line-height:1.3; text-align:center; }
+    #btnStart { display:flex; }
+    #btnStart .start-bolt,#btnStageStart .start-bolt { display:block; flex:0 0 18px; width:18px; height:18px; color:#fbbf24; margin:0; }
+    #btnStart .start-label,#btnStageStart .start-label { display:block; line-height:1.3; white-space:nowrap; margin:0; padding:0; }
+    #modeChampion .mode-icon,#modeTeam .mode-icon { fill:currentColor; }
   </style>
 </head>
 <body>
@@ -1131,7 +1137,7 @@
         </button>
       </div>
       <div class="match-actions">
-        <button type="button" id="btnStart" class="btn btn-start" onclick="startMatch()">⚡ 대결 시작</button>
+        <button type="button" id="btnStart" class="btn btn-start" onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
         <div class="btn-row compact-actions">
           <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()">섞기</button>
           <button type="button" id="btnReset" class="btn btn-sub" onclick="clearParticipants()">초기화</button>
@@ -1191,7 +1197,7 @@
       <div id="toastBanner" class="toast"></div>
       <div id="killFeed" class="kill-feed"></div>
       <button type="button" id="btnReopen" class="reopen-btn" onclick="reopenResult()">🏆 결과 다시 보기</button>
-      <button type="button" id="btnStageStart" class="stage-start" onclick="startMatch()">⚡ 대결 시작</button>
+      <button type="button" id="btnStageStart" class="stage-start" onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
       <div class="result" id="resultModal"><div class="r-card" id="resultCard" role="dialog" aria-modal="true" aria-label="경기 결과"></div></div>
     </main>
   </div>
@@ -1656,7 +1662,7 @@
       ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || count < 2 || !validRanks; });
       const shuffle = $('btnShuffle');
       if (shuffle) shuffle.disabled = locked || parsePlayers().length < 2;
-      for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) b.textContent=isSampleInput()?'⚡ 샘플 대결 시작':'⚡ 대결 시작'; }
+      for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) { const label=b.querySelector('.start-label'); if(label) label.textContent=isSampleInput()?'샘플 대결 시작':'대결 시작'; } }
       syncMatchControls();
       const support = $('btnSupport');
       if (support) support.disabled = locked;
