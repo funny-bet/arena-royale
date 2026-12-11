@@ -721,6 +721,64 @@
       .sidebar .map-card { padding: 6px 8px; min-height: 32px; }
       .support-footer { padding-top: 8px; }
     }
+
+    /* Compact configuration layout and accessible map dialog. */
+    .sidebar { overflow: hidden; gap: 10px; }
+    .sidebar-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+    .sidebar-main::-webkit-scrollbar { display: block; width: 4px; }
+    .sidebar-main::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+    .sidebar-main > * { flex-shrink: 0; }
+    .sidebar .support-footer { margin-top: 0; flex: none; gap: 5px; }
+    .sidebar .support-note { margin: 0; }
+    .seg button { padding: 7px 3px; gap: 2px; }
+    #optChampion { padding: 6px 9px; margin-top: 5px; }
+    .names-heading .sec-label { margin-bottom: 5px; }
+    .participant-chips { max-height: 48px; }
+    .map-picker { width: 100%; text-align: left; gap: 11px; min-height: 54px; padding: 9px 12px; color: var(--text); }
+    .map-picker .thumb { width: 29px; height: 29px; }
+    .map-picker-label { flex: 1; min-width: 0; display: grid; gap: 1px; }
+    .map-picker-label strong { font-size: .9rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
+    .map-picker-label small { font-size: .75rem; color: var(--muted); font-weight: 400; white-space: normal; }
+    .picker-arrow { flex: none; color: var(--muted); }
+    .map-picker:hover:not(:disabled) { border-color: var(--accent); }
+    .map-picker[data-map="random"] { justify-content: flex-start; }
+    .match-actions { display: grid; gap: 6px; }
+    .match-actions > .btn-start { width: 100%; min-height: 44px; }
+    .compact-actions { gap: 6px; }
+    .compact-actions .btn { min-height: 34px; padding: 6px 3px; font-size: .8rem; }
+    .sidebar .compact-details { padding: 7px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; font-size: .76rem; color: var(--muted); }
+    .compact-details summary { cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 550; font-size: .8rem; list-style: none; padding: 0; }
+    .compact-details summary::-webkit-details-marker { display: none; }
+    .compact-details summary::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin-right: 3px; }
+    .compact-details[open] summary::after { transform: rotate(225deg); }
+    .compact-details p { margin-top: 7px; line-height: 1.55; }
+    .map-dialog { position: fixed; inset: 0; margin: auto; width: min(510px,calc(100% - 28px)); max-height: calc(100% - 28px); overflow-y: auto; padding: 18px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--panel); color: var(--text); box-shadow: 0 20px 70px #0008; z-index: 50; }
+    .map-dialog:not([open]) { display: none; }
+    .map-dialog::backdrop { background: rgba(0,0,0,.60); backdrop-filter: blur(3px); }
+    .map-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .map-dialog-head h2 { font-size: 1.15rem; font-weight: 700; }
+    .map-dialog-head p { color: var(--muted); font-size: .8rem; margin-top: 3px; }
+    .map-dialog .map-close { width: 36px; height: 36px; padding: 0; font-size: 1.3rem; }
+    .map-dialog .maps { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .map-dialog .map-card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; text-align: left; min-width: 0; border-radius: 12px; white-space: normal; }
+    .map-dialog .map-card.active { border-color: var(--accent); }
+    .map-dialog .map-preview { width: 100%; height: 58px; display: block; border-radius: 8px; background: #080e20; }
+    .map-dialog .map-choice-text { display: flex; justify-content: space-between; align-items: center; gap: 4px; color: var(--text); }
+    .map-dialog .map-keyword { font-size: .72rem; white-space: normal; }
+    .map-dialog .map-card[data-map="random"] { grid-column: 1 / -1; }
+    .map-dialog .map-card[data-map="random"] .map-preview { height: 36px; }
+    .map-dialog .map-desc { display: block; margin-top: 10px; }
+    @media (max-width: 860px) {
+      .sidebar { overflow: visible; }
+      .sidebar-main { flex: none; overflow: visible; }
+      .map-dialog { inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 540px; max-height: 88vh; max-height: 88dvh; border-radius: 20px 20px 0 0; padding: 18px 14px max(18px,env(safe-area-inset-bottom)); }
+    }
+    @media (min-width: 861px) and (max-height: 820px) {
+      .sidebar-main { gap: 8px; }
+      .sidebar .map-picker { min-height: 48px; padding: 7px 10px; }
+      .sidebar .compact-details { padding: 6px 9px; }
+      .sidebar .support-footer { padding-top: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -734,6 +792,7 @@
         </div>
       </div>
 
+      <div class="sidebar-main">
       <div>
         <span class="sec-label">당첨 방식</span>
         <div class="seg">
@@ -743,7 +802,7 @@
         </div>
 
         <div id="optChampion" class="opt-box show">
-          <div class="hint"><b>최후의 1인이 챔피언.</b> 체력 1위는 왕관을 쓰고 <b>받는 피해가 15% 늘어나요.</b></div>
+          <div class="hint"><b>최후의 1인이 챔피언.</b> 왕관 1위는 받는 피해 +15%.</div>
         </div>
 
         <div id="optTeam" class="opt-box">
@@ -786,28 +845,37 @@
         <div class="participant-chips" id="participantChips" aria-hidden="true"></div>
       </div>
 
-      <div class="btn-row">
-        <button type="button" id="btnStart" class="btn btn-start" onclick="startMatch()">⚡ 대결 시작</button>
-        <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()">섞기</button>
-        <button type="button" id="btnReset" class="btn btn-sub" onclick="clearParticipants()">초기화</button>
-      </div>
-      <button type="button" id="btnShare" class="share-btn" onclick="copyShareLink()">🔗 게임 링크 복사</button>
-
       <div>
-        <span class="sec-label">아레나</span>
+        <span class="sec-label">아레나 선택</span>
+        <button type="button" id="btnMapPicker" class="map-card map-picker" data-map="neon" aria-haspopup="dialog" aria-controls="mapDialog" aria-expanded="false" onclick="openMapPicker()">
+          <span class="thumb" aria-hidden="true"></span><span class="map-picker-label"><strong id="mapPickerName">네온 콜로세움</strong><small id="mapPickerKeyword">레이저</small></span><svg class="picker-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="match-actions">
+        <button type="button" id="btnStart" class="btn btn-start" onclick="startMatch()">⚡ 대결 시작</button>
+        <div class="btn-row compact-actions">
+          <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()">섞기</button>
+          <button type="button" id="btnReset" class="btn btn-sub" onclick="clearParticipants()">초기화</button>
+          <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()">링크 복사</button>
+        </div>
+      </div>
+      <details class="arena-tip compact-details">
+        <summary>게임 방법 및 역전 규칙</summary>
+        <p>참가자를 입력하고 당첨 방식과 아레나를 선택한 뒤 대결을 시작하세요.</p>
+        <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
+      </details>
+      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>아레나 팝업 선택 · 접이식 메뉴 · 간편 후원 · 구글폼 건의</p></details>
+      </div>
+      <div class="support-footer">
+        <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>개발자 카페인 충전해주기</button>
+        <p class="support-note">즐겨주시는 것만으로도 감사합니다.</p>
+        <div class="feedback-row"><span>© funny-bet</span><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
+      </div>
+      <dialog id="mapDialog" class="map-dialog" aria-labelledby="mapDialogTitle">
+        <div class="map-dialog-head"><div><h2 id="mapDialogTitle">아레나 선택</h2><p>전장을 선택하면 바로 적용됩니다.</p></div><button type="button" class="icon-btn map-close" aria-label="아레나 선택 닫기" onclick="closeMapPicker()">×</button></div>
         <div class="maps" id="mapTiles"></div>
         <div class="map-desc" id="mapDesc"></div>
-      </div>
-      <div class="arena-tip">
-        <strong>마지막까지 방심하지 마세요!</strong>
-        <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
-      </div>
-      <details class="update-info"><summary>최근 업데이트</summary><p>UI 개선 · 참가자 미리보기 · 개발자 응원 기능 추가</p></details>
-      <div class="support-footer">
-        <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>개발자에게 커피 한 잔 사주기</button>
-        <p class="support-note">즐겨주시는 것만으로도 감사합니다.</p>
-        <div class="feedback-row"><span>© funny-bet</span><span aria-disabled="true" title="건의 양식 연결 준비 중">건의하기 (준비 중)</span></div>
-      </div>
+      </dialog>
     </aside>
 
     <main class="stage" id="stageArea">
@@ -1324,6 +1392,7 @@
       });
       stageArea.classList.toggle('locked', locked);
       document.querySelectorAll('.map-card, .rank-ctl, .team-ctl').forEach((el) => { el.disabled = locked; });
+      if (locked) closeMapPicker();
       refreshStartControls();
       updatePreviewGuide();
     }
@@ -1408,7 +1477,30 @@
       ta.style.height = `${Math.min(150, Math.max(52, ta.scrollHeight + 2))}px`;
     }
 
+    const MAP_KEYWORDS = { neon: '레이저', lava: '화산 분화', ice: '범퍼·돌풍', space: '블랙홀', rift: '포털', collapse: '바닥 붕괴', random: '매 판 무작위' };
+
+    // Static SVG miniatures: no external images or user-supplied markup.
+    function mapPreview(key) {
+      const color = key === 'random' ? '#cbd5e1' : MAP_CONFIGS[key].ring;
+      const motifs = {
+        neon: '<path d="M27 18 113 56M29 16 115 54" stroke="#38bdf8" stroke-width="2.5"/>',
+        lava: '<circle cx="70" cy="36" r="9" fill="#fb923c"/><path d="m70 36-24-19m24 19 23-24m-23 24 28 12" stroke="#fb923c" stroke-width="2"/>',
+        ice: '<path d="m34 22 65 29m-70-10 78-17" stroke="#67e8f9" opacity=".65"/><circle cx="47" cy="27" r="6" fill="#a5f3fc"/><circle cx="93" cy="45" r="6" fill="#67e8f9"/>',
+        space: '<ellipse cx="70" cy="36" rx="29" ry="12" transform="rotate(-24 70 36)" fill="none" stroke="#c084fc" stroke-width="3"/><circle cx="70" cy="36" r="11" fill="#030712" stroke="#a78bfa" stroke-width="2"/>',
+        rift: '<ellipse cx="48" cy="29" rx="10" ry="15" fill="#0e7490" stroke="#22d3ee" stroke-width="2"/><ellipse cx="92" cy="43" rx="10" ry="15" fill="#701a75" stroke="#e879f9" stroke-width="2"/>',
+        collapse: '<path d="m72 7-10 22 14 7-13 12 9 16M26 36l36-7m14 7 40 5" stroke="#facc15" stroke-width="2" fill="none"/>',
+        random: '<text x="70" y="45" text-anchor="middle" fill="#f1f5f9" font-size="28" font-weight="700">?</text>'
+      };
+      const wrap = document.createElement('span');
+      wrap.innerHTML = '<svg class="map-preview" viewBox="0 0 140 72" aria-hidden="true"><ellipse cx="70" cy="36" rx="50" ry="30" fill="' + color + '" fill-opacity=".10" stroke="' + color + '" stroke-width="2"/><ellipse cx="70" cy="36" rx="34" ry="20" fill="none" stroke="' + color + '" stroke-opacity=".25"/><ellipse cx="70" cy="36" rx="18" ry="11" fill="none" stroke="' + color + '" stroke-opacity=".25"/>' + motifs[key] + '</svg>';
+      return wrap;
+    }
+
     function renderMapTiles() {
+      const picker = $('btnMapPicker');
+      if (picker) picker.dataset.map = mapChoice;
+      setText('mapPickerName', mapChoice === 'random' ? '랜덤 아레나' : MAP_CONFIGS[mapChoice].name);
+      setText('mapPickerKeyword', MAP_KEYWORDS[mapChoice]);
       const box = $('mapTiles');
       if (!box || !box.appendChild) return;
       box.textContent = '';
@@ -1417,26 +1509,46 @@
         b.type = 'button';
         b.className = 'map-card' + (k === mapChoice ? ' active' : '');
         b.dataset.map = k;
-        b.title = k === 'random' ? '랜덤 맵' : MAP_CONFIGS[k].name;
-        const th = document.createElement('span'); th.className = 'thumb';
-        b.appendChild(th);
-        b.appendChild(document.createTextNode(k === 'random' ? '랜덤 아레나' : MAP_CONFIGS[k].short));
-        const keywords = { neon: '레이저', lava: '화산 분화', ice: '범퍼·돌풍', space: '블랙홀', rift: '포털', collapse: '바닥 붕괴', random: '매 판 무작위' };
-        b.appendChild(el('span', 'map-keyword', keywords[k]));
-        b.addEventListener('click', () => selectMap(k));
+        b.disabled = running || Boolean(pendingResult);
+        b.title = k === 'random' ? '랜덤 아레나' : MAP_CONFIGS[k].name;
+        b.setAttribute('aria-pressed', String(k === mapChoice));
+        b.appendChild(mapPreview(k));
+        const line = el('span','map-choice-text');
+        line.appendChild(el('strong', null, k === 'random' ? '랜덤 아레나' : MAP_CONFIGS[k].name));
+        if (k === mapChoice) line.appendChild(el('span', 'map-keyword', '✓'));
+        b.appendChild(line);
+        b.appendChild(el('span', 'map-keyword', MAP_KEYWORDS[k]));
+        b.addEventListener('click', () => { selectMap(k); closeMapPicker(); });
         box.appendChild(b);
       });
       const d = $('mapDesc');
       if (d) {
         d.textContent = '';
         const t = document.createElement('strong');
-        t.textContent = mapChoice === 'random' ? '🎲 랜덤 맵' : MAP_CONFIGS[mapChoice].name;
+        t.textContent = mapChoice === 'random' ? '랜덤 아레나' : MAP_CONFIGS[mapChoice].name;
         d.appendChild(t);
         const body = document.createElement('span');
         if (mapChoice === 'random') body.textContent = '시작할 때 6개 맵 중 하나를 무작위로 고릅니다.';
-        else body.innerHTML = MAP_CONFIGS[mapChoice].desc; // 고정 문구(사용자 입력 아님)
+        else body.innerHTML = MAP_CONFIGS[mapChoice].desc; // fixed configuration only
         d.appendChild(body);
       }
+    }
+
+    function openMapPicker() {
+      if (running || pendingResult) return;
+      const dialog = $('mapDialog');
+      if (!dialog || dialog.open) return;
+      renderMapTiles();
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open','');
+      $('btnMapPicker')?.setAttribute('aria-expanded','true');
+    }
+
+    function closeMapPicker() {
+      const dialog = $('mapDialog');
+      if (!dialog || !dialog.open) return;
+      if (typeof dialog.close === 'function') dialog.close();
+      else { dialog.removeAttribute('open'); $('btnMapPicker')?.setAttribute('aria-expanded','false'); }
     }
 
     function applyMap(key) {
@@ -2476,7 +2588,7 @@
       };
       actions.appendChild(again); actions.appendChild(copy);
       card.appendChild(actions);
-      const support = el('button', 'result-support', '☕ 재미있게 즐기셨다면 개발자에게 커피 한 잔');
+      const support = el('button', 'result-support', '☕ 개발자 카페인 충전해주기');
       support.type = 'button';
       support.onclick = () => openSupport('result');
       card.appendChild(support);
@@ -3743,7 +3855,7 @@
 
     if (document.addEventListener) {
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeResult();
+        if (e.key === 'Escape' && !$('mapDialog')?.open) closeResult();
         // Best-effort shortcut deterrent only; client-side code remains inspectable.
         const key = String(e.key || '').toLowerCase();
         const inspect = key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c','k'].includes(key))
@@ -3752,6 +3864,16 @@
       }, { capture: true });
       // Page-wide deterrent only; browser inspection remains possible.
       document.addEventListener('contextmenu', (e) => { e.preventDefault(); }, { capture: true, passive: false });
+      $('mapDialog')?.addEventListener('close', () => {
+        const picker = $('btnMapPicker');
+        picker?.setAttribute('aria-expanded','false');
+        if (picker && !picker.disabled) picker.focus();
+      });
+      $('mapDialog')?.addEventListener('click', (e) => {
+        if (e.target !== $('mapDialog')) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeMapPicker();
+      });
       $('participantsInput')?.addEventListener('focus', updatePreviewGuide);
       $('participantsInput')?.addEventListener('blur', updatePreviewGuide);
       $('resultModal')?.addEventListener('click', (e) => { if (e.target === $('resultModal')) closeResult(); });
