@@ -2297,8 +2297,9 @@
     }
 
     function setTeamPick(mode) {
-      if (running) return;
+      if (running || pendingResult) return;
       const next = mode === 'manual' ? 'manual' : 'random';
+      const changed=next!==teamPickMode;
       if (next === 'random' && teamPickMode === 'manual') teamPreview = null;
       teamPickMode = next;
       $('teamPickRandom')?.classList.toggle('active', teamPickMode === 'random');
@@ -2320,7 +2321,8 @@
           hint.appendChild(document.createTextNode('을 받습니다.'));
         }
       }
-      layoutPreviewFighters();
+      if(changed)refreshSetupPreview();
+      else if(!lastResult)layoutPreviewFighters();
     }
 
     function toggleTeamMember(i) {
@@ -2328,8 +2330,9 @@
       const a=$('teamANames'),b=$('teamBNames'),main=$('gameSidebar')?.querySelector?.('.sidebar-main');
       const offsets=[a,b,main].map(el=>el?.scrollTop||0);
       const cur = teamPreview.map.get(i);
+      if(cur!=='A'&&cur!=='B')return;
       teamPreview.map.set(i, cur === 'A' ? 'B' : 'A');
-      layoutPreviewFighters();
+      refreshSetupPreview();
       // Other UI updates may change layout; apply the offsets once more at the end.
       [a,b,main].forEach((el,k)=>{if(el)el.scrollTop=offsets[k];});
     }
@@ -2338,6 +2341,12 @@
       let ca = 0, cb = 0;
       map.forEach((t) => { if (t === 'A') ca++; else cb++; });
       return [ca, cb];
+    }
+
+    // A new setup must never be mixed with a completed match's state.
+    function refreshSetupPreview() {
+      if(lastResult)resetMatch();
+      else layoutPreviewFighters();
     }
 
     function layoutPreviewFighters() {
@@ -2593,29 +2602,27 @@
         setText('noticeMsg',ROSTER_LIMIT_MESSAGE);return;
       }
       acceptedRosterInput=ta?.value||'';
-      if (lastResult) {
-        resetMatch();
-        return;
-      }
-      layoutPreviewFighters();
+      refreshSetupPreview();
     }
 
     function setGameMode(mode, advance=false) {
       if (running || pendingResult || !['champion','team','rank'].includes(mode)) return;
+      const changed=gameMode!==mode;
       gameMode = mode;
       ['Champion', 'Team', 'Rank'].forEach((k) => {
         const on = mode === k.toLowerCase();
         const button=$('mode'+k);button?.classList.toggle('active',on);button?.setAttribute('aria-pressed',String(on));
         $('opt' + k)?.classList.toggle('show', on);
       });
-      layoutPreviewFighters();
+      if(changed)refreshSetupPreview();
+      else if(!lastResult)layoutPreviewFighters();
       if(advance){setOpenSettingCards(['Roster']);revealSettingHead('Roster');}
     }
 
     function reshuffleTeamsPreview() {
       if (running || pendingResult) return;
       teamPreview = null;
-      layoutPreviewFighters();
+      refreshSetupPreview();
     }
 
     // Winning ranks are distinct positions, not an implied consecutive range.
@@ -2696,8 +2703,8 @@
       if (selectedRanks.includes(rank)) selectedRanks=selectedRanks.filter(r=>r!==rank);
       else if (selectedRanks.length<winCount) selectedRanks=normalizeRanks([...selectedRanks,rank],n,winCount);
       else return;
-      updateRankLabel(n);
-      syncHud();
+      if(lastResult)resetMatch();
+      else{updateRankLabel(n);syncHud();}
       // Re-rendering the grid should not lose keyboard focus.
       const next=$('rankPicks')?.querySelector?.('[data-rank="'+rank+'"]');
       if (next && !next.disabled) next.focus({preventScroll:true});
@@ -2708,9 +2715,10 @@
       const ci=$('winCountInput');
       const c=Number(ci?.value);
       if (!Number.isInteger(c)||c<1||c>MAX_PLAYERS) return;
+      const changed=winCount!==c;
       winCount=c;
-      updateRankLabel();
-      syncHud();
+      if(changed&&lastResult)resetMatch();
+      else{updateRankLabel();syncHud();}
     }
 
     function onRankBlur() {
@@ -2890,8 +2898,7 @@
       if (key !== 'random') applyMap(key);
       setText('hudMapName', key === 'random' ? '🎲 랜덤 맵' : MAP_CONFIGS[key].name);
       renderMapTiles();
-      if(lastResult)resetMatch();
-      else layoutPreviewFighters();
+      refreshSetupPreview();
     }
 
     function shuffleInput() {
