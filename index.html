@@ -21,7 +21,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>아레나 배틀로얄 · 커피 내기·당첨자 뽑기·팀 나누기 무료 게임</title>
-  <meta name="description" content="이름만 넣으면 배틀로얄로 당첨자를 뽑는 무료 내기·추첨 게임. 커피 내기, 점심 내기, 순서·당번 정하기, 경품 추첨, 팀 나누기까지. 사다리 타기나 룰렛 대신 설치·로그인 없이 2~40명이 무작위 배치로 대결합니다." />
+  <meta name="description" content="이름만 넣으면 배틀로얄로 당첨자를 뽑는 무료 내기·추첨 게임. 커피 내기, 점심 내기, 순서·당번 정하기, 경품 추첨, 팀 나누기까지. 사다리 타기나 룰렛 대신 설치·로그인 없이 2~30명이 무작위 배치로 대결합니다." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="application-name" content="아레나 배틀로얄" />
   <meta name="apple-mobile-web-app-title" content="아레나 배틀로얄" />
@@ -1366,12 +1366,47 @@
     .map-card[data-map="ice"] .thumb{--thumb-ring:#67e8f9;}
     .map-card[data-map="rift"] .thumb{--thumb-ring:#22d3ee;}
     .map-card[data-map="collapse"] .thumb{--thumb-ring:#fbbf24;}
+    /* Sidebar settings: compact mode-specific content, expanding spacing only on tall desktop displays. */
+    .sidebar .settings-section{min-width:0;border-bottom:1px solid var(--line);padding-bottom:var(--ui-gap);}
+    .sidebar .settings-step{color:var(--accent);font-size:.83em;font-weight:800;margin-right:6px;}
+    .sidebar .settings-section .sec-label{font-weight:750;}
+    .sidebar .roster-actions{margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+    .sidebar .roster-actions .btn{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;}
+    .sidebar .roster-actions svg{width:14px;height:14px;flex:none;color:var(--accent);}
+    .sidebar textarea{max-height:100px;}
+    .sidebar .participant-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-height:56px;overflow:auto;}
+    .sidebar .participant-chips:empty,.sidebar[data-mode="team"] .participant-chips{display:none;}
+    .sidebar .participant-chips .name-chip{min-height:24px;padding:3px 5px;min-width:0;}
+    .sidebar .participant-chips .name-chip:not(.more-chip){background:var(--chip-bg,var(--panel-2));border-color:var(--chip-border,var(--line));}
+    .sidebar .participant-chips .more-chip{justify-content:center;color:var(--muted);}
+    .sidebar .team-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+    .sidebar .team-col{min-width:0;padding:7px;}
+    .sidebar .team-col h4{display:flex;justify-content:space-between;margin-bottom:5px;}
+    .sidebar .team-col .names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:100px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;}
+    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 3px;font-size:var(--ui-small);line-height:1.35;text-align:left;}
+    .sidebar .team-member .avatar{display:grid;place-items:center;width:13px;height:13px;flex:0 0 13px;margin:0;padding:0;border:0;background:none;box-shadow:none;filter:none;}
+    .sidebar .team-member .avatar i{width:12px;height:12px;margin:0;}
+    .sidebar .team-member .member-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;font:inherit;}
+    .sidebar .team-member:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+    .sidebar #optTeam,.sidebar #optRank{margin-top:0;}
+    .sidebar #optTeam .hint{font-size:var(--ui-small);}
+    .sidebar .map-mechanic-summary{display:flex;flex-direction:column;gap:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-top:7px;color:var(--muted);font-size:var(--ui-small);line-height:1.45;overflow-wrap:anywhere;}
+    .sidebar .map-mechanic-summary strong{color:var(--accent);font-weight:700;}
+    .sidebar .support-footer .feedback-row{justify-content:flex-end;}
+    @media(min-width:861px) and (min-height:900px){.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .sidebar-main{gap:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .settings-section{padding-bottom:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .seg button{padding-top:14px;padding-bottom:14px;}}
+    @media(min-width:861px) and (max-height:850px){.sidebar:is([data-mode="team"],[data-mode="rank"]) .sidebar-main{gap:6px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .settings-section{padding-bottom:6px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .map-mechanic-summary{padding:5px 7px;}.sidebar .team-col .names{max-height:78px;}.sidebar .rank-picks{max-height:90px;}}
+    @media(min-width:861px) and (max-height:760px){.sidebar .sidebar-main{gap:6px;}.sidebar .settings-section{padding-bottom:5px;}.sidebar textarea{max-height:76px;}.sidebar .map-mechanic-summary{padding:5px 7px;}.sidebar .team-col .names{max-height:68px;}}
+    .shp-octagon{clip-path:polygon(95.27% 31.25%,95.27% 68.75%,68.75% 95.27%,31.25% 95.27%,4.73% 68.75%,4.73% 31.25%,31.25% 4.73%,68.75% 4.73%);}
+    .shp-cross{clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%);}
+    .shp-star6{clip-path:polygon(50.00% 1.00%,63.54% 26.54%,92.44% 25.50%,77.09% 50.00%,92.44% 74.50%,63.54% 73.46%,50.00% 99.00%,36.46% 73.46%,7.56% 74.50%,22.91% 50.00%,7.56% 25.50%,36.46% 26.54%);}
+    .shp-clover{clip-path:polygon(98.15% 50.00%,96.36% 56.10%,91.51% 61.12%,84.92% 64.47%,78.25% 66.31%,72.88% 67.55%,69.41% 69.41%,67.55% 72.88%,66.31% 78.25%,64.47% 84.92%,61.12% 91.51%,56.10% 96.36%,50.00% 98.15%,43.90% 96.36%,38.88% 91.51%,35.53% 84.92%,33.69% 78.25%,32.45% 72.88%,30.59% 69.41%,27.12% 67.55%,21.75% 66.31%,15.08% 64.47%,8.49% 61.12%,3.64% 56.10%,1.85% 50.00%,3.64% 43.90%,8.49% 38.88%,15.08% 35.53%,21.75% 33.69%,27.12% 32.45%,30.59% 30.59%,32.45% 27.12%,33.69% 21.75%,35.53% 15.08%,38.88% 8.49%,43.90% 3.64%,50.00% 1.85%,56.10% 3.64%,61.12% 8.49%,64.47% 15.08%,66.31% 21.75%,67.55% 27.12%,69.41% 30.59%,72.88% 32.45%,78.25% 33.69%,84.92% 35.53%,91.51% 38.88%,96.36% 43.90%);}
+
   </style>
 </head>
 <body>
   <div class="app-wrap" id="gameLayout">
     <div id="settingsBackdrop" class="settings-backdrop" onclick="setMobileSettings(false)" hidden></div>
-    <aside class="sidebar" id="gameSidebar" aria-label="게임 설정">
+    <aside class="sidebar" id="gameSidebar" data-mode="champion" aria-label="게임 설정">
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
         <div class="brand-actions">
@@ -1383,8 +1418,8 @@
       </div>
 
       <div class="sidebar-main">
-      <div>
-        <span class="sec-label">당첨 방식</span>
+      <div class="settings-section">
+        <span class="sec-label"><span class="settings-step" aria-hidden="true">01</span>당첨 방식</span>
         <div class="seg">
           <button type="button" id="modeChampion" class="active" onclick="setGameMode('champion')"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 4 5 5-7 5 7 4-5-2 13H5z"/></svg>챔피언<small>최후의 1인</small></button>
           <button type="button" id="modeTeam" onclick="setGameMode('team')"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>팀전<small>두 팀의 대결</small></button>
@@ -1395,6 +1430,19 @@
           <div class="hint">최후까지 살아남은 1인이 승리합니다.</div>
         </div>
 
+      </div>
+
+      <div class="settings-section">
+        <div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput"><span class="settings-step" aria-hidden="true">02</span>참가자 명단</label><details class="names-help"><summary aria-label="명단 입력 방법">ⓘ</summary><p>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다. 실명 대신 닉네임을 권장합니다.</p></details></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div>
+        <textarea id="participantsInput" rows="2" maxlength="2000" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" oninput="onNamesInput()"></textarea>
+        <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">샘플 4명</span></div>
+        <div class="participant-chips" id="participantChips" aria-hidden="true"></div>
+        <div class="btn-row compact-actions roster-actions">
+          <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4"/></svg>섞기</button>
+          <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5"/></svg>초기화</button>
+          <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>링크 복사</button>
+        </div>
+      </div>
         <div id="optTeam" class="opt-box">
           <div class="row" style="justify-content:flex-start; gap:6px;">
             <b style="margin-right:4px;">팀 편성</b>
@@ -1408,19 +1456,10 @@
             <div class="team-col b"><h4 id="teamBHead">오렌지</h4><div class="names" id="teamBNames"></div></div>
           </div>
         </div>
-
-      </div>
-
-      <div>
-        <div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">참가자 명단</label><details class="names-help"><summary aria-label="명단 입력 방법">ⓘ</summary><p>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 40명까지 참가할 수 있습니다. 실명 대신 닉네임을 권장합니다.</p></details></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div>
-        <textarea id="participantsInput" rows="2" maxlength="2000" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" oninput="onNamesInput()"></textarea>
-        <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">샘플 4명</span></div>
-        <div class="participant-chips" id="participantChips" aria-hidden="true"></div>
-      </div>
       <div id="optRank" class="opt-box">
         <div class="row">
           <label class="rank-step rank-heading" for="winCountInput"><span class="rank-step-number">1</span>당첨 인원</label>
-          <div class="rank-input"><input type="number" id="winCountInput" class="rank-ctl" min="1" max="40" value="1" inputmode="numeric" oninput="onRankInput()" onblur="onRankBlur()" aria-label="당첨 인원"/><span>명</span></div>
+          <div class="rank-input"><input type="number" id="winCountInput" class="rank-ctl" min="1" max="30" value="1" inputmode="numeric" oninput="onRankInput()" onblur="onRankBlur()" aria-label="당첨 인원"/><span>명</span></div>
         </div>
         <div class="row">
           <span class="rank-step rank-heading" id="rankPickHeading"><span class="rank-step-number">2</span>당첨 순위 선택</span>
@@ -1431,19 +1470,16 @@
         <div id="rankHint" class="hint">참가자를 입력한 뒤 당첨될 등수를 선택하세요.</div>
       </div>
 
-      <div>
-        <span class="sec-label">아레나 선택</span>
+      <div class="settings-section">
+        <span class="sec-label"><span class="settings-step" aria-hidden="true">03</span>아레나 선택</span>
         <button type="button" id="btnMapPicker" class="map-card map-picker" data-map="neon" aria-haspopup="dialog" aria-controls="mapDialog" aria-expanded="false" onclick="openMapPicker()">
           <span class="thumb" aria-hidden="true"></span><span class="map-picker-label"><strong id="mapPickerName">네온 콜로세움</strong><small id="mapPickerKeyword">레이저</small></span><svg class="picker-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
+        <div class="map-mechanic-summary"><strong id="mapMechanicTitle">레이저</strong><span id="mapMechanicDetail">빨간 경고선이 뜬 뒤 레이저가 발사됩니다.</span></div>
       </div>
       <div class="match-actions">
         <button type="button" id="btnStart" class="btn btn-start" onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
-        <div class="btn-row compact-actions">
-          <button type="button" id="btnShuffle" class="btn btn-sub" onclick="shuffleInput()">섞기</button>
-          <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()">초기화</button>
-          <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()">링크 복사</button>
-        </div>
+
         <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
       </div>
       <details class="arena-tip compact-details">
@@ -1451,11 +1487,11 @@
         <p>이름을 입력하고 대결을 시작하세요. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p>
         <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
       </details>
-      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>라이트 모드 가독성 개선 · 결과창 정리 · 모바일 녹화 저장 개선</p></details>
+      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>사이드바 개선 · 최대 30명 · 캐릭터 도형 12종 · 오각형 아레나 추가</p></details>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>개발자 카페인 충전해주기</span></button>
         <p class="support-note">즐겨주시는 것만으로도 감사합니다.</p>
-        <div class="feedback-row"><span class="privacy-links"><button type="button" onclick="openPrivacy()">데이터 이용 안내</button></span><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
+        <div class="feedback-row"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
       </div>
       </div>
       <dialog id="mapDialog" class="map-dialog" aria-labelledby="mapDialogTitle">
@@ -1573,7 +1609,7 @@
 
       <h3>사용 방법</h3>
       <ol>
-        <li>참가자 이름을 쉼표 또는 줄바꿈으로 구분해 입력합니다. 예: 민수, 지우, 아영, 찬민 (2~40명)</li>
+        <li>참가자 이름을 쉼표 또는 줄바꿈으로 구분해 입력합니다. 예: 민수, 지우, 아영, 찬민 (2~30명)</li>
         <li>당첨 방식과 아레나를 고릅니다. 순위 지정은 당첨 인원을 먼저 정한 후 등수를 선택합니다. 아레나마다 다른 기믹이 있습니다.</li>
         <li>대결 시작을 누르고 결과를 확인합니다. 결과 복사와 게임 링크 복사로 단톡방에 바로 공유할 수 있습니다.</li>
       </ol>
@@ -1588,6 +1624,7 @@
 
   <script>
     // ================= 설정 =================
+    const MAX_PLAYERS = 30;
     const WORLD_R = 300;
     const STEP = 1000 / 60;
     const PALETTE = ['#38bdf8', '#f472b6', '#facc15', '#34d399', '#a78bfa', '#fb923c', '#22d3ee', '#f87171', '#a3e635', '#e879f9', '#fbbf24', '#60a5fa'];
@@ -1654,7 +1691,7 @@
       { type: 'swap', label: '운명 교환', color: '#c084fc', weight: 2 }
     ];
 
-    const SHAPES = ['circle', 'triangle', 'square', 'diamond', 'pentagon', 'hexagon', 'star4', 'star5'];
+    const SHAPES = ['circle', 'triangle', 'square', 'diamond', 'pentagon', 'hexagon', 'star4', 'star5', 'octagon', 'cross', 'star6', 'clover'];
     const MELEE_CD = 800;
     const MELEE_DMG = 3;
     const SHOT_DMG = 2.5;
@@ -1683,6 +1720,7 @@
     }
 
     const SHAPE_ORDER = shuffleArray(SHAPES);
+    const COLOR_ORDER = shuffleArray(PALETTE);
 
     // ================= 상태 =================
     const canvas = document.getElementById('arenaCanvas');
@@ -1998,7 +2036,7 @@
     }
 
     function effectiveNames() {
-      return isSampleInput() ? sampleOrder.slice() : parsePlayers().slice(0,40);
+      return isSampleInput() ? sampleOrder.slice() : parsePlayers().slice(0, MAX_PLAYERS);
     }
 
     function namesKey(names) { return names.join('\u0001'); }
@@ -2011,14 +2049,14 @@
       return map;
     }
 
-    function fighterRadius(total) { return total <= 6 ? 21 : total <= 12 ? 18 : total <= 24 ? 14.5 : 12; }
+    function fighterRadius(total) { return total <= 4 ? 23 : total <= 8 ? 21 : total <= 12 ? 18 : total <= 18 ? 16 : total <= 24 ? 14.5 : 13; }
 
     function createFighterObj(name, origIdx, slotIdx, total, team, power) {
       const r = fighterRadius(total);
       const ang = (Math.PI * 2 * slotIdx) / Math.max(total, 1) - Math.PI / 2;
       const dist = total === 1 ? 0 : total === 2 ? 140 : total <= 12 ? 170 : 205;
-      const sameTeamIdx = team ? origIdx : 0;
-      const color = team ? TEAM_INFO[team].shades[sameTeamIdx % TEAM_INFO[team].shades.length] : PALETTE[origIdx % PALETTE.length];
+      const colorIndex=origIdx+Math.floor(origIdx/SHAPE_ORDER.length);
+      const color=team?TEAM_INFO[team].shades[colorIndex%TEAM_INFO[team].shades.length]:COLOR_ORDER[colorIndex%COLOR_ORDER.length];
       const maxHp = Math.round(100 * power);
       return {
         id: slotIdx + 1, origIdx, name, team, color,
@@ -2098,14 +2136,15 @@
 
     function layoutPreviewFighters() {
       const names = parsePlayers();
-      const capped = names.slice(0, 40);
+      const capped = names.slice(0, MAX_PLAYERS);
       const effective = effectiveNames();
       const teamMap = gameMode === 'team' ? ensureTeamPreview(effective) : null;
       fighters = capped.map((n, i) => createFighterObj(n, i, i, capped.length, teamMap ? teamMap.get(i) : null, 1));
       demoFighters = null;
-      renderTeamPreview(effective, teamMap);
-      renderParticipantChips(fighters);
+      const sidebar=$('gameSidebar');if(sidebar)sidebar.dataset.mode=gameMode;
       updateNamesMeta(names.length);
+      renderTeamPreview(effective, teamMap);
+      renderParticipantChips(gameMode==='team'?[]:fighters);
       updateRankLabel(effective.length);
       syncHud();
       refreshStartControls();
@@ -2116,19 +2155,23 @@
       const box = $('participantChips');
       if (!box || !box.appendChild) return;
       box.textContent = '';
-      list.slice(0, 12).forEach((f) => {
+      const limit=6;
+      list.slice(0, limit).forEach((f) => {
         const chip = el('span', 'name-chip');
+        chip.style.setProperty('--chip-bg',rgba(f.color,.08));
+        chip.style.setProperty('--chip-border',rgba(f.color,.42));
+        chip.title=f.name;
         chip.appendChild(avatarEl(f));
         chip.appendChild(el('span', 'chip-name', f.name));
         box.appendChild(chip);
       });
-      if (list.length > 12) box.appendChild(el('span', 'name-chip', '+' + (list.length - 12) + '명'));
+      if (list.length > limit) box.appendChild(el('span', 'name-chip more-chip', '+' + (list.length - limit) + '명'));
     }
 
     function refreshStartControls() {
       const count = effectiveNames().length;
       const locked = running || Boolean(pendingResult);
-      const validRanks = gameMode !== 'rank' || (selectedRanks.length === winCount && normalizeRanks(selectedRanks,Math.min(40,count),winCount).length === winCount);
+      const validRanks = gameMode !== 'rank' || (selectedRanks.length === winCount && normalizeRanks(selectedRanks,Math.min(MAX_PLAYERS, count),winCount).length === winCount);
       ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || count < 2 || !validRanks; });
       const shuffle = $('btnShuffle');
       if (shuffle) shuffle.disabled = locked || count < 2;
@@ -2140,32 +2183,38 @@
     }
 
     function updateNamesMeta(count) {
-      setText('countMeta', isSampleInput() ? '샘플 4명' : `참가자 ${Math.min(count,40)}명`);
-      setText('noticeMsg', count > 40 ? `40명까지만 참가합니다 (${count - 40}명 제외)` : '');
+      setText('countMeta', isSampleInput() ? '샘플 4명' : `참가자 ${Math.min(count,MAX_PLAYERS)}명`);
+      setText('noticeMsg', count > MAX_PLAYERS ? `${MAX_PLAYERS}명까지만 참가합니다 (${count - MAX_PLAYERS}명 제외)` : '');
     }
 
     function renderTeamPreview(names, teamMap) {
       const a = $('teamANames'), b = $('teamBNames');
       if (!a || !b || !a.appendChild) return;
+      const scrollA=a.scrollTop||0,scrollB=b.scrollTop||0;
+      const focusIdx=document.activeElement?.dataset?.teamMember;
       a.textContent = ''; b.textContent = '';
       if (!teamMap) return;
       let ca = 0, cb = 0;
       const manual = teamPickMode === 'manual';
       names.forEach((n, i) => {
         const s = document.createElement(manual ? 'button' : 'span');
-        s.textContent = n;
+        const f=fighters[i]||createFighterObj(n,i,i,names.length,teamMap.get(i),1);
+        s.className='team-member';s.title=n;
+        s.appendChild(avatarEl(f));s.appendChild(el('span','member-name',n));
         if (manual) {
           s.type = 'button';
-          s.className = 'team-ctl';
-          s.title = '눌러서 팀 바꾸기';
+          s.classList.add('team-ctl');s.dataset.teamMember=String(i);
+          s.title = n+' · 눌러서 팀 바꾸기';s.setAttribute('aria-label',n+' 팀 바꾸기');
           s.addEventListener('click', () => toggleTeamMember(i));
         }
         if (teamMap.get(i) === 'A') { a.appendChild(s); ca++; } else { b.appendChild(s); cb++; }
       });
+      a.scrollTop=scrollA;b.scrollTop=scrollB;
+      if(focusIdx!==undefined){const target=[...a.children,...b.children].find(el=>el.dataset.teamMember===focusIdx);target?.focus?.({preventScroll:true});}
       setText('teamAHead', `블루 · ${ca}명`);
       setText('teamBHead', `오렌지 · ${cb}명`);
-      if (manual && (ca === 0 || cb === 0)) setText('noticeMsg', '두 팀 모두 1명 이상 있어야 합니다.');
-      else if (manual && Math.abs(ca - cb) >= 2) setText('noticeMsg', '인원 차이가 2명 이상이면 보정이 정확하지 않을 수 있어요.');
+      const warning=manual&&(ca===0||cb===0)?'두 팀 모두 1명 이상 있어야 합니다.':manual&&Math.abs(ca-cb)>=2?'인원 차이가 2명 이상이면 보정이 정확하지 않을 수 있어요.':'';
+      if(warning)setText('noticeMsg',[$('noticeMsg')?.textContent,warning].filter(Boolean).join(' · '));
     }
 
     // ================= UI 컨트롤 =================
@@ -2209,13 +2258,13 @@
 
     // Winning ranks are distinct positions, not an implied consecutive range.
     function normalizeRanks(values, total, count) {
-      const n = Math.max(0, Math.min(40, Math.floor(Number(total)) || 0));
+      const n = Math.max(0, Math.min(MAX_PLAYERS, Math.floor(Number(total)) || 0));
       const limit = Math.max(0, Math.min(n, Math.floor(Number(count)) || 0));
       return [...new Set((Array.isArray(values) ? values : []).map(Number).filter(v => Number.isInteger(v) && v >= 1 && v <= n))].sort((a,b) => a-b).slice(0,limit);
     }
 
     function legacyRanks(rank, count, total) {
-      const n = Math.max(1, Math.min(40, Math.floor(Number(total)) || 1));
+      const n = Math.max(1, Math.min(MAX_PLAYERS, Math.floor(Number(total)) || 1));
       const start = Math.min(n, Math.max(1, Math.floor(Number(rank)) || 1));
       const size = Math.min(n - start + 1, Math.max(1, Math.floor(Number(count)) || 1));
       return Array.from({length:size}, (_,i) => start+i);
@@ -2239,12 +2288,12 @@
     }
 
     function updateRankLabel(total) {
-      const n = typeof total === 'number' ? Math.min(40,total) : effectiveNames().length;
+      const n = typeof total === 'number' ? Math.min(MAX_PLAYERS, total) : effectiveNames().length;
       const ci = $('winCountInput');
-      const max = n >= 2 ? n : 40;
+      const max = n >= 2 ? n : MAX_PLAYERS;
       winCount = Math.max(1,Math.min(max,Math.floor(Number(winCount))||1));
       if (n >= 2) selectedRanks = normalizeRanks(selectedRanks,n,winCount);
-      else selectedRanks = normalizeRanks(selectedRanks,40,winCount);
+      else selectedRanks = normalizeRanks(selectedRanks,MAX_PLAYERS,winCount);
       targetRank = selectedRanks[0] || 1;
       if (ci) {
         ci.max = String(max);
@@ -2294,7 +2343,7 @@
       if (running || pendingResult) return;
       const ci=$('winCountInput');
       const c=Number(ci?.value);
-      if (!Number.isInteger(c)||c<1||c>40) return;
+      if (!Number.isInteger(c)||c<1||c>MAX_PLAYERS) return;
       winCount=c;
       updateRankLabel();
       syncHud();
@@ -2310,7 +2359,8 @@
       const ta = $('participantsInput');
       if (!ta || !ta.style || typeof ta.scrollHeight !== 'number') return;
       ta.style.height = 'auto';
-      ta.style.height = `${Math.min(150, Math.max(52, ta.scrollHeight + 2))}px`;
+      const max=typeof window.getComputedStyle==='function'?parseFloat(window.getComputedStyle(ta).maxHeight)||100:100;
+      ta.style.height = `${Math.min(max, Math.max(64, ta.scrollHeight + 2))}px`;
     }
 
     const MAP_KEYWORDS = { neon: '레이저', lava: '화산 분화', ice: '범퍼·돌풍', space: '블랙홀', rift: '포털', collapse: '바닥 붕괴', prison:'전기 감옥',compress:'구역 압축', random: '매 판 무작위' };
@@ -2373,7 +2423,10 @@
       const picker = $('btnMapPicker');
       if (picker) picker.dataset.map = mapChoice;
       setText('mapPickerName', mapChoice === 'random' ? '랜덤 아레나' : MAP_CONFIGS[mapChoice].name);
-      setText('mapPickerKeyword', MAP_KEYWORDS[mapChoice]);
+      const shape=mapChoice==='random'?'': ' · '+({circle:'원형',pentagon:'오각형',square:'사각형'}[MAP_CONFIGS[mapChoice].shape]);
+      setText('mapPickerKeyword', MAP_KEYWORDS[mapChoice]+shape);
+      setText('mapMechanicTitle', MAP_CARD_DETAILS[mapChoice].headline||'랜덤 아레나');
+      setText('mapMechanicDetail', MAP_CARD_DETAILS[mapChoice].detail);
       const box = $('mapTiles');
       if (!box || !box.appendChild) return;
       box.textContent = '';
@@ -3014,6 +3067,7 @@
 
     // ================= 경기 흐름 =================
     function beginMatchInternal(names, opts = {}) {
+      names=names.slice(0,MAX_PLAYERS);
       if (opts.mode && ['champion', 'team', 'rank'].includes(opts.mode)) gameMode = opts.mode;
       if (opts.map && MAP_CONFIGS[opts.map] && opts.map !== currentMapKey) applyMap(opts.map);
       if (gameMode === 'rank') {
@@ -3161,7 +3215,7 @@
       try {
         let ta = null;
         if (teamPickMode === 'manual') {
-          const names = parsePlayers().slice(0, 40);
+          const names = parsePlayers().slice(0, MAX_PLAYERS);
           const map = ensureTeamPreview(names);
           ta = names.map((_, i) => i).filter((i) => map.get(i) === 'A').join('.');
         }
@@ -3187,15 +3241,15 @@
       if (cfg.map && (Object.prototype.hasOwnProperty.call(MAP_CONFIGS, cfg.map) || cfg.map === 'random')) selectMap(cfg.map);
       const r = parseInt(cfg.rank,10);
       const c = parseInt(cfg.count,10);
-      if (c>0) winCount=Math.min(40,c);
-      if (Array.isArray(cfg.ranks)) selectedRanks=normalizeRanks(cfg.ranks,40,winCount);
+      if (c>0) winCount=Math.min(MAX_PLAYERS, c);
+      if (Array.isArray(cfg.ranks)) selectedRanks=normalizeRanks(cfg.ranks,MAX_PLAYERS,winCount);
       else if (r>0) {
-        selectedRanks=legacyRanks(r,winCount,40);
+        selectedRanks=legacyRanks(r,winCount,MAX_PLAYERS);
         winCount=selectedRanks.length;
       }
       targetRank=selectedRanks[0]||1;
       if (cfg.tm === 'manual') {
-        const names = parsePlayers(ta ? ta.value : '').slice(0, 40);
+        const names = parsePlayers(ta ? ta.value : '').slice(0, MAX_PLAYERS);
         const aSet = new Set(String(cfg.ta || '').split('.').filter((x) => x !== '').map((x) => parseInt(x, 10)));
         const map = new Map();
         names.forEach((_, i) => map.set(i, aSet.has(i) ? 'A' : 'B'));
@@ -4596,6 +4650,14 @@
       else if (shape === 'hexagon') poly(6, 0, 1.06);
       else if (shape === 'star4') star(4, 1.32, 0.6);
       else if (shape === 'star5') star(5, 1.3, 0.62);
+      else if (shape === 'octagon') poly(8, -Math.PI/8, 1.04);
+      else if (shape === 'star6') star(6, 1.23, .68);
+      else if (shape === 'cross') {
+        const points=[[-.36,-1],[.36,-1],[.36,-.36],[1,-.36],[1,.36],[.36,.36],[.36,1],[-.36,1],[-.36,.36],[-1,.36],[-1,-.36],[-.36,-.36]];
+        points.forEach(([x,y],i)=>i?ctx.lineTo(x*r,y*r):ctx.moveTo(x*r,y*r));ctx.closePath();
+      } else if (shape === 'clover') {
+        for(let i=0;i<=64;i++){const a=i*Math.PI/32,rr=r*(.84+.23*Math.cos(4*a));i?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();
+      }
       else ctx.arc(0, 0, r, 0, Math.PI * 2);
     }
 
@@ -5339,7 +5401,7 @@
     window.ArenaTest = {
       start(opts = {}) {
         headlessMode = Boolean(opts.headless);
-        const list = Array.isArray(opts.names) && opts.names.length >= 2 ? opts.names.slice(0, 40) : ['A', 'B', 'C', 'D'];
+        const list = Array.isArray(opts.names) && opts.names.length >= 2 ? opts.names.slice(0, MAX_PLAYERS) : ['A', 'B', 'C', 'D'];
         beginMatchInternal(list, opts);
       },
       isRunning() { return Boolean(running || pendingResult); },
