@@ -1236,10 +1236,16 @@
     .result-stats :is(th,td):nth-child(4){width:27%;}
     .result-stats th{white-space:normal;word-break:keep-all;}
     .result-damage-note{color:#bdc9db;font-size:11px;line-height:1.5;text-align:center;padding:8px 14px;}
-    .result-awards{display:grid;gap:5px;padding:10px clamp(14px,4%,22px);font-size:var(--ui-small);border-top:1px solid #344158;}
-    .result-award{display:grid;grid-template-columns:minmax(0,30fr) minmax(0,43fr) minmax(0,27fr);align-items:center;line-height:1.5;}
-    .result-award span{grid-column:1;color:#bdc9db;text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
-    .result-award b{grid-column:3;min-width:0;overflow-wrap:anywhere;text-align:center;font-weight:600;}
+    .result-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px clamp(14px,4%,22px) 14px;font-size:var(--ui-small);border-top:1px solid #344158;}
+    .result-award{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:70px;padding:10px 6px;line-height:1.4;text-align:center;background:#111b2d;border:1px solid #344158;border-radius:8px;--award-color:#94a3b8;}
+    .result-award[data-kind="kills"]{--award-color:#fbbf24;}
+    .result-award[data-kind="damage"]{--award-color:#fb923c;}
+    .result-award[data-kind="survival"]{--award-color:#4ade80;}
+    .result-award[data-kind="first-out"]{--award-color:#94a3b8;}
+    .result-award-label{display:flex;align-items:center;justify-content:center;gap:5px;color:#bdc9db;word-break:keep-all;}
+    .result-award-label svg{width:16px;height:16px;flex:0 0 16px;color:var(--award-color);}
+    .result-award b{color:var(--award-color);max-width:100%;overflow-wrap:anywhere;font-weight:700;font-size:var(--ui-font);}
+    @media(max-width:380px){.result-awards{gap:6px;}.result-award{padding:9px 4px;gap:5px;}.result-award-label{gap:4px;}}
     .result-unified .r-actions,.result-unified.wide .r-actions{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
     .result-unified .r-actions .btn{min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
     .result-unified .result-support{border-top:1px solid #344158;min-height:50px;padding:14px 6px;margin:0;font-size:var(--ui-font);}
@@ -3910,10 +3916,11 @@
       const body=el('tbody');list.forEach(f=>{const row=el('tr');[f.name,(f.kills||0)+'킬',survivalSec(f,res).toFixed(1)+'초',String(Math.round(f.dmgDealt||0))].forEach(v=>row.appendChild(el('td',null,v)));body.appendChild(row);});table.appendChild(body);scroll.appendChild(table);details.appendChild(scroll);
       details.appendChild(el('p','result-damage-note','가한 피해: 상대에게 입힌 누적 공격 피해 (환경 피해 제외)'));
       const awards=el('div','result-awards');
-      const award=(name,value)=>{const row=el('div','result-award');row.appendChild(el('span',null,name));row.appendChild(el('b',null,value));awards.appendChild(row);};
+      const awardIcons={kills:'<path d="m14.5 17.5 3 3 3-3-3-3M3 3l7 2 10 10M9.5 17.5l-3 3-3-3 3-3M21 3l-7 2L4 15"/>',damage:'<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',survival:'<path d="M20.8 8.6a5.5 5.5 0 0 0-8.8-3.8 5.5 5.5 0 0 0-8.8 6.6L12 21l8.8-9.6"/><path d="M2 12h5l2-4 4 8 2-4h7"/>','first-out':'<path d="M8 21v-4H6a4 4 0 0 1-4-4V10a10 10 0 0 1 20 0v3a4 4 0 0 1-4 4h-2v4H8Z"/><circle cx="8" cy="11" r="1.5"/><circle cx="16" cy="11" r="1.5"/><path d="M12 17v4"/>'};
+      const award=(kind,name,value)=>{const card=el('div','result-award');card.dataset.kind=kind;const label=el('span','result-award-label');const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');icon.innerHTML=awardIcons[kind];label.appendChild(icon);label.appendChild(el('span',null,name));card.appendChild(label);card.appendChild(el('b',null,value));awards.appendChild(card);};
       const kill=list.slice().sort((a,b)=>(b.kills||0)-(a.kills||0)||(b.dmgDealt||0)-(a.dmgDealt||0))[0],dmg=list.slice().sort((a,b)=>(b.dmgDealt||0)-(a.dmgDealt||0))[0];
-      if(kill?.kills>0)award('최다 처치',kill.name+' · '+kill.kills+'킬');if(dmg?.dmgDealt>0)award('최다 가한 피해',dmg.name+' · '+Math.round(dmg.dmgDealt));
-      const champ=list[0],first=list[list.length-1];if(res.mode!=='team'&&champ?.maxHp&&champ.minHp/champ.maxHp<.15)award('기적의 생존',champ.name+' · 최저 '+Math.max(1,Math.round(champ.minHp/champ.maxHp*100))+'%');if(first&&!first.alive)award('첫 탈락',first.name);
+      if(kill?.kills>0)award('kills','최다 처치',kill.name+' · '+kill.kills+'킬');if(dmg?.dmgDealt>0)award('damage','최다 가한 피해',dmg.name+' · '+Math.round(dmg.dmgDealt));
+      const champ=list[0],first=list[list.length-1];if(res.mode!=='team'&&champ?.maxHp&&champ.minHp/champ.maxHp<.15)award('survival','기적의 생존',champ.name+' · 최저 '+Math.max(1,Math.round(champ.minHp/champ.maxHp*100))+'%');if(first&&!first.alive)award('first-out','첫 탈락',first.name);
       if(awards.children.length)details.appendChild(awards);return details;
     }
     function openResultModal(res) {
