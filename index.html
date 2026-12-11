@@ -518,6 +518,17 @@
     .about details[open] summary::after{transform:rotate(225deg);margin-bottom:-3px;}
     .about details p{padding:0 15px 13px;}
     .about summary:focus-visible,.about-return:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+    .about-changelog{width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel-2);}
+    .about-changelog table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:.85rem;}
+    .about-changelog th,.about-changelog td{padding:10px 14px;vertical-align:top;overflow-wrap:anywhere;}
+    .about-changelog thead th{color:var(--text);font-weight:700;border-bottom:1px solid var(--line-2);}
+    .about-changelog thead th:first-child{width:132px;}
+    .about-changelog tbody th{font-weight:550;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
+    .about-changelog tbody tr+tr>*{border-top:1px solid var(--line);}
+    .about-changelog ul{list-style:none;display:grid;gap:5px;}
+    .about-changelog li{word-break:keep-all;}
+    .about-changelog li+li{border-top:1px solid var(--line);padding-top:5px;}
+    @media(max-width:520px){.about-changelog thead th:first-child{width:100px;}.about-changelog th,.about-changelog td{padding:9px 8px;font-size:.78rem;}}
     .about-cta{border-top:1px solid var(--line);margin-top:32px;padding-top:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
     .about-cta h3{margin:0 0 4px;}
     .about-return{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel-2);color:var(--text);padding:10px 18px;font-size:.9rem;font-weight:750;white-space:nowrap;}
@@ -637,9 +648,6 @@
     .arena-tip strong { color: var(--text); font-weight: 650; font-size: .84rem; }
     .arena-tip p { margin-top: 5px; }
     .arena-tip b { color: var(--text); font-weight: 650; }
-    .sidebar .update-info { color: var(--muted); font-size: .76rem; }
-    .update-info summary { cursor: pointer; font-weight: 600; color: var(--text); padding: 3px 0; }
-    .update-info p { margin-top: 4px; }
     .support-footer { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
     .support-btn { display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #95723c; border-radius: 11px; padding: 11px 10px; width: 100%; min-height: 42px; background: #2c251b; color: #f0d59f; font-size: .88rem; font-weight: 650; text-decoration: none; cursor: pointer; }
     .support-btn:hover:not(:disabled) { filter: brightness(1.12); }
@@ -1431,6 +1439,8 @@
     .sidebar .support-footer .feedback-row{justify-content:center;}
     .sidebar .support-footer .feedback-row a{padding:4px 8px;}
     .sidebar #btnSupport{min-height:34px;padding:5px 4px;}
+    .sidebar .guide-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 5px;}
+    .sidebar .guide-links .guide-separator{color:var(--line-2);font-size:var(--ui-small);}
     .sidebar .guide-link{align-self:center;color:var(--muted);background:none;border:0;font-size:var(--ui-small);padding:3px 6px;line-height:1.4;cursor:pointer;}
     .sidebar .guide-link:hover{color:var(--accent);text-decoration:underline;}
     .sidebar .guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -1525,8 +1535,11 @@
 
         <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
       </div>
-      <button type="button" class="guide-link" onclick="openGameGuide()">게임 방법 및 역전 규칙 ↗</button>
-      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>사이드바 개선 · 최대 30명 · 캐릭터 도형 12종 · 오각형 아레나 추가</p></details>
+      <div class="guide-links">
+        <button type="button" class="guide-link" onclick="openGameGuide()">게임 방법 및 역전 규칙 ↗</button>
+        <span class="guide-separator" aria-hidden="true">|</span>
+        <button type="button" class="guide-link" onclick="openUpdateGuide()">최근 업데이트 ↗</button>
+      </div>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>개발자 카페인 충전해주기</span></button>
@@ -1678,6 +1691,23 @@
         <details><summary>캐릭터 색상이나 도형에 따라 유리한가요?</summary><p>아니요. 12가지 도형과 색상은 시각적인 구분 용도이며, 도형이나 색상에 따른 능력치 차이는 없습니다.</p></details>
         <details><summary>대결 영상을 저장할 수 있나요?</summary><p>녹화를 지원하는 브라우저에서 경기 영상을 녹화하고 파일로 저장할 수 있습니다. 지원되는 녹화 방식과 파일 형식은 브라우저에 따라 다릅니다.</p></details>
         <details><summary>참가자 명단은 서버에 저장되나요?</summary><p>게임 전용 서버에 명단을 업로드하지 않습니다. 명단은 브라우저에 저장될 수 있으며 공유 링크에 포함될 수 있으니 닉네임 사용을 권장합니다.</p></details>
+      </div>
+
+      <h3 id="updateGuideTitle" tabindex="-1">최근 업데이트</h3>
+      <p class="about-section-note">주요 기능 추가와 개선 사항을 날짜별로 안내합니다. (한국 시간)</p>
+      <div class="about-changelog">
+        <table aria-labelledby="updateGuideTitle">
+          <thead><tr><th scope="col">날짜</th><th scope="col">업데이트 내용</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><time datetime="2026-12-11">2026.12.11</time></th><td><ul>
+              <li><b>경기장</b> · 오각형·사각형 추가, 총 8개 아레나 및 맵별 연출 개선</li>
+              <li><b>캐릭터</b> · 도형 12종, 최대 30명, 인원별 캐릭터 크기 조정</li>
+              <li><b>편의 기능</b> · 샘플 섞기, 팀 편성 UI, 개별 당첨 순위 선택, 일시정지·중단·녹화 개선</li>
+              <li><b>화면 및 안내</b> · PC·모바일 레이아웃, 결과창, 사이드바 및 하단 이용 안내 개선</li>
+            </ul></td></tr>
+            <tr><th scope="row"><time datetime="2026-12-10">2026.12.10</time></th><td>아레나 배틀로얄 초기 버전 개발</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="about-cta">
@@ -2470,14 +2500,23 @@
       });
     }
 
-    function openGameGuide() {
-      const layout=$('gameLayout'),title=$('gameGuideTitle'),rules=$('comebackGuide');
+    function openGuideSection(id) {
+      const layout=$('gameLayout'),title=$(id);
       if(!title)return;
       if(layout?.classList.contains('settings-open'))setMobileSettings(false);
-      if(rules)rules.open=true;
       const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       title.focus({preventScroll:true});
       title.scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
+    }
+
+    function openGameGuide() {
+      const rules=$('comebackGuide');
+      if(rules)rules.open=true;
+      openGuideSection('gameGuideTitle');
+    }
+
+    function openUpdateGuide() {
+      openGuideSection('updateGuideTitle');
     }
 
     function returnToArena() {
