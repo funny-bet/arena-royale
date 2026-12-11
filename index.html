@@ -1573,7 +1573,7 @@
 <body>
   <div class="app-wrap" id="gameLayout">
     <div id="settingsBackdrop" class="settings-backdrop" onclick="setMobileSettings(false)" hidden></div>
-    <aside class="sidebar" id="gameSidebar" data-mode="champion" aria-label="게임 설정">
+    <aside class="sidebar" id="gameSidebar" data-mode="none" aria-label="게임 설정">
       <button type="button" class="mobile-sheet-head" id="btnCloseMobileSettings" aria-label="게임 설정 접기" aria-controls="gameSidebar" onclick="setMobileSettings(false)"><span class="sheet-grip" id="settingsDragHandle" aria-hidden="true"></span><span class="sheet-head-label"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>게임 설정<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
@@ -1586,15 +1586,15 @@
 
       <div class="sidebar-main">
       <div class="settings-section fold-card" id="foldCardMode">
-        <button type="button" class="fold-head" id="foldHeadMode" aria-expanded="true" aria-controls="foldBodyMode" onclick="toggleSettingCard('Mode')"><span class="fold-title"><span class="settings-step" id="foldStepMode" aria-hidden="true">01</span>게임 모드</span><span class="fold-summary" id="foldSummaryMode" hidden>챔피언</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" class="fold-head" id="foldHeadMode" aria-expanded="true" aria-controls="foldBodyMode" onclick="toggleSettingCard('Mode')"><span class="fold-title"><span class="settings-step" id="foldStepMode" aria-hidden="true">01</span>게임 모드</span><span class="fold-summary" id="foldSummaryMode" hidden>미선택</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="fold-body" id="foldBodyMode">
         <div class="seg">
-          <button type="button" id="modeChampion" class="active" onclick="setGameMode('champion',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 4 5 5-7 5 7 4-5-2 13H5z"/></svg>챔피언<small>최후의 1인</small></button>
-          <button type="button" id="modeTeam" onclick="setGameMode('team',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>팀전<small>두 팀의 대결</small></button>
-          <button type="button" id="modeRank" onclick="setGameMode('rank',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>순위 지정<small>원하는 등수</small></button>
+          <button type="button" id="modeChampion" aria-pressed="false" onclick="setGameMode('champion',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 4 5 5-7 5 7 4-5-2 13H5z"/></svg>챔피언<small>최후의 1인</small></button>
+          <button type="button" id="modeTeam" aria-pressed="false" onclick="setGameMode('team',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>팀전<small>두 팀의 대결</small></button>
+          <button type="button" id="modeRank" aria-pressed="false" onclick="setGameMode('rank',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>순위 지정<small>원하는 등수</small></button>
         </div>
 
-        <div id="optChampion" class="opt-box show">
+        <div id="optChampion" class="opt-box">
           <div class="hint">최후까지 살아남은 1인이 승리합니다.</div>
         </div>
         </div>
@@ -1602,7 +1602,7 @@
 
       <div class="settings-section fold-card" id="foldCardRoster">
         <button type="button" class="fold-head" id="foldHeadRoster" aria-expanded="false" aria-controls="foldBodyRoster" onclick="toggleSettingCard('Roster')"><span class="fold-title"><span class="settings-step" id="foldStepRoster" aria-hidden="true">02</span>참가자 명단</span><span class="fold-summary" id="foldSummaryRoster">샘플 4명</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div id="rosterSummaryCards"><div class="participant-chips" id="participantChips" role="list" aria-label="참가자별 캐릭터"></div></div>
+        <div id="rosterSummaryCards" hidden><div class="participant-chips" id="participantChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="fold-body" id="foldBodyRoster" hidden>
         <div class="names-help-wrap" id="rosterHelpWrap"><div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">명단 입력</label><button type="button" class="names-help" id="btnRosterHelp" aria-label="명단 입력 방법" aria-controls="rosterHelpText" aria-describedby="rosterHelpText" aria-expanded="false">ⓘ</button></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div><p class="names-help-text" id="rosterHelpText" hidden>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다.</p></div>
         <textarea id="participantsInput" rows="2" maxlength="2000" autocomplete="off" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" onbeforeinput="onNamesBeforeInput(event)" oninput="onNamesInput(event)" oncompositionend="onNamesInput()"></textarea>
@@ -1659,7 +1659,7 @@
         </div>
       </div>
       <div class="match-actions">
-        <button type="button" id="btnStart" class="btn btn-start" onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
+        <button type="button" id="btnStart" class="btn btn-start" disabled onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
 
         <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
       </div>
@@ -1748,7 +1748,7 @@
       <div id="toastBanner" class="toast"></div>
       <div id="killFeed" class="kill-feed"></div>
       <button type="button" id="btnReopen" class="reopen-btn" onclick="reopenResult()">🏆 결과 다시 보기</button>
-      <button type="button" id="btnStageStart" class="stage-start" onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
+      <button type="button" id="btnStageStart" class="stage-start" disabled onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
       <div class="result" id="resultModal"><div class="r-card" id="resultCard" role="dialog" aria-modal="true" aria-label="경기 결과"></div></div>
     </main>
     <div class="mobile-dock"><button type="button" id="btnMobileSettings" aria-controls="gameSidebar" aria-expanded="false" onclick="setMobileSettings(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>게임 설정</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div>
@@ -1962,7 +1962,7 @@
     let viewW = 640, viewH = 560, dpr = 1, worldScale = 1, arenaCenterY = 280;
     let currentMapKey = 'neon';
     let mapChoice = 'neon';
-    let gameMode = 'champion';
+    let gameMode = '';
     let targetRank = 1;
     let winCount = 1;
     let selectedRanks = [1];
@@ -2413,7 +2413,7 @@
       const teamMap = gameMode === 'team' ? ensureTeamPreview(effective) : null;
       fighters = capped.map((n, i) => createFighterObj(n, i, i, capped.length, teamMap ? teamMap.get(i) : null, 1));
       demoFighters = null;
-      const sidebar=$('gameSidebar');if(sidebar)sidebar.dataset.mode=gameMode;
+      const sidebar=$('gameSidebar');if(sidebar)sidebar.dataset.mode=gameMode||'none';
       updateNamesMeta(names.length);
       renderTeamPreview(effective, teamMap);
       updateRankLabel(effective.length);
@@ -2500,7 +2500,7 @@
     function setOpenSettingCards(keys) {
       const wasRosterOpen=openSettingCards.has('Roster');
       const rosterScroll=$(wasRosterOpen?'participantOpenChips':'participantChips')?.scrollTop||0;
-      openSettingCards=new Set(keys.filter(k=>k!=='Extra'||gameMode!=='champion'));
+      openSettingCards=new Set(keys.filter(k=>k!=='Extra'||gameMode==='team'||gameMode==='rank'));
       FOLD_KEYS.forEach(k=>{
         const head=$('foldHead'+k),body=$('foldBody'+k),summary=$('foldSummary'+k),open=openSettingCards.has(k);
         if(head)head.setAttribute('aria-expanded',String(open));
@@ -2509,7 +2509,7 @@
       });
       const rosterOpen=openSettingCards.has('Roster'),rosterSummary=$('rosterSummaryCards'),teamSummary=$('teamSummaryCards');
       const teamMode=gameMode==='team';
-      if(rosterSummary)rosterSummary.hidden=rosterOpen||teamMode;
+      if(rosterSummary)rosterSummary.hidden=rosterOpen||teamMode||!gameMode;
       const rosterOpenCards=$('rosterOpenCards');
       if(rosterOpenCards)rosterOpenCards.hidden=teamMode;
       if(teamSummary)teamSummary.hidden=gameMode!=='team'||openSettingCards.has('Extra');
@@ -2518,7 +2518,7 @@
     }
 
     function toggleSettingCard(key) {
-      if(!FOLD_KEYS.includes(key)||(key==='Extra'&&gameMode==='champion'))return;
+      if(!FOLD_KEYS.includes(key)||(key==='Extra'&&gameMode!=='team'&&gameMode!=='rank'))return;
       if(openSettingCards.has(key))setOpenSettingCards([...openSettingCards].filter(k=>k!==key));
       else setOpenSettingCards([key]);
     }
@@ -2547,12 +2547,13 @@
 
     function syncSettingCards() {
       if(!$('foldHeadMode'))return;
-      const names=effectiveNames(),n=names.length,extra=gameMode!=='champion',locked=running||Boolean(pendingResult);
+      const names=effectiveNames(),n=names.length,extra=gameMode==='team'||gameMode==='rank',locked=running||Boolean(pendingResult);
       const card=$('foldCardExtra');if(card)card.hidden=!extra;
       if(!extra)openSettingCards.delete('Extra');
       setText('foldStepMap',extra?'04':'03');
-      setText('foldSummaryMode',({champion:'챔피언',team:'팀전',rank:'순위 지정'})[gameMode]);
-      $('foldSummaryMode').dataset.mode=gameMode;
+      setText('foldSummaryMode',({champion:'챔피언',team:'팀전',rank:'순위 지정'})[gameMode]||'미선택');
+      $('foldSummaryMode').dataset.mode=gameMode||'none';
+      $('foldSummaryMode').dataset.incomplete=String(!gameMode);
       setText('foldSummaryRoster',isSampleInput()?'샘플 4명':`총 ${n}명`);
       $('foldSummaryRoster').dataset.incomplete=String(n<2);
       renderParticipantChips(names);
@@ -2584,10 +2585,10 @@
       const count = effectiveNames().length;
       const locked = running || Boolean(pendingResult);
       const validRanks = gameMode !== 'rank' || (selectedRanks.length === winCount && normalizeRanks(selectedRanks,Math.min(MAX_PLAYERS, count),winCount).length === winCount);
-      ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || count < 2 || !validRanks; });
+      ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || !gameMode || count < 2 || !validRanks; });
       const shuffle = $('btnShuffle');
       if (shuffle) shuffle.disabled = locked || count < 2;
-      for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) { const label=b.querySelector('.start-label'); if(label) label.textContent=isSampleInput()?'샘플 대결 시작':'대결 시작'; } }
+      for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) { const label=b.querySelector('.start-label'); if(label) label.textContent=!gameMode?'게임 모드를 선택하세요':isSampleInput()?'샘플 대결 시작':'대결 시작'; } }
       syncMatchControls();
       const support = $('btnSupport');
       if (support) support.disabled = locked;
@@ -2662,15 +2663,15 @@
     }
 
     function setGameMode(mode, advance=false) {
-      if (running || pendingResult) return;
+      if (running || pendingResult || !['champion','team','rank'].includes(mode)) return;
       gameMode = mode;
       ['Champion', 'Team', 'Rank'].forEach((k) => {
         const on = mode === k.toLowerCase();
-        $('mode' + k)?.classList.toggle('active', on);
+        const button=$('mode'+k);button?.classList.toggle('active',on);button?.setAttribute('aria-pressed',String(on));
         $('opt' + k)?.classList.toggle('show', on);
       });
       layoutPreviewFighters();
-      if(advance){setOpenSettingCards(['Mode','Roster']);revealSettingHead('Roster');}
+      if(advance){setOpenSettingCards(['Roster']);revealSettingHead('Roster');}
     }
 
     function reshuffleTeamsPreview() {
@@ -3523,6 +3524,7 @@
     function beginMatchInternal(names, opts = {}) {
       names=names.slice(0,MAX_PLAYERS);
       if (opts.mode && ['champion', 'team', 'rank'].includes(opts.mode)) gameMode = opts.mode;
+      if(!gameMode){if(opts.fromUI)return;gameMode='champion';}
       if (opts.map && MAP_CONFIGS[opts.map] && opts.map !== currentMapKey) applyMap(opts.map);
       if (gameMode === 'rank') {
         if (Array.isArray(opts.ranks)) {
@@ -3658,7 +3660,7 @@
       showToast(ok?okMsg:'복사하지 못했습니다. 다시 시도해 주세요.');return ok;
     }
     async function copyShareLink(){
-      const valid=effectiveNames().length>=2&&(gameMode!=='rank'||selectedRanks.length===winCount);
+      const valid=Boolean(gameMode)&&effectiveNames().length>=2&&(gameMode!=='rank'||selectedRanks.length===winCount);
       if(valid&&!isSampleInput()&&!window.confirm('공유 링크에 참가자 명단과 설정이 포함됩니다. 링크를 받은 사람이 명단을 볼 수 있습니다. 복사할까요?'))return;
       if(await copyText(valid?buildShareUrl():SITE_URL,'게임 링크를 복사했습니다.'))track('copy_link',{game_mode:gameMode,map_name:mapChoice});
     }
@@ -3683,10 +3685,6 @@
         const q = hash.has('n') ? hash : new URLSearchParams(location.search);
         if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), rank: q.get('r'), ranks: q.has('rs') ? q.get('rs').split('.').filter(Boolean).map(Number) : null, count: q.get('c'), tm: q.get('tm'), ta: q.get('ta'), fromUrl: true };
       } catch (_) {}
-      if (!cfg) {
-        try { cfg = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) {}
-        if (cfg && typeof cfg === 'object') cfg = { ...cfg, names: '', tm: 'random', ta: null };
-      }
       const ta = $('participantsInput');
       // Do not let browser form restoration substitute a previous roster on a fresh visit.
       if(ta){ta.value=boundedRosterInput(cfg?.fromUrl&&typeof cfg.names==='string'?cfg.names:'');acceptedRosterInput=ta.value;}
@@ -3761,6 +3759,7 @@
 
     function startMatch() {
       if (running || pendingResult || recordState==='picking') return;
+      if(!gameMode){setOpenSettingCards(['Mode']);setMobileSettings(true);revealSettingHead('Mode');return;}
       if(recordSession?.final && recordState==='recording') stopRecording();
       const names = effectiveNames();
       if (names.length < 2) { setOpenSettingCards(['Roster']); setText('noticeMsg', '2명 이상 입력하거나 빈칸으로 샘플 대결을 시작하세요.'); return; }
@@ -5992,10 +5991,11 @@
     renderMapTiles();
     renderAboutMaps();
     restoreSettings();
-    setOpenSettingCards(['Mode']);
+    setOpenSettingCards(gameMode?[]:['Mode']);
     applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     updateSoundButton();
     layoutPreviewFighters();
+    if(!gameMode&&touchLayoutWanted())setMobileSettings(true);
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loop);
   </script>
 </body>
