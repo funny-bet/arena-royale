@@ -27,9 +27,10 @@
 ## 검증
 - HTML의 인라인 JavaScript 구문 검사를 수행한다.
 - 넓은 PC·일반 PC·낮은 높이 PC·모바일 브라우저 회귀 테스트: 
-  `npm install --no-save --package-lock=false playwright@1.56.1`
+  `npm install --no-save --package-lock=false playwright@1.56.1 pixelmatch@5.3.0 pngjs@7.0.0`
   `npx playwright install chromium`
   `node tests/ui-regression.cjs`
+  `node tests/visual-regression.cjs`
 - 테스트가 통과하지 않으면 기준을 임의로 완화하지 말고 원인을 확인한다.
-- 화면 배치 변경은 실제 브라우저 캡처로 전후 확인한다. 테스트 파일은 구조·기하·동작 검사 및 화면 캡처를 수행한다. CI는 Ubuntu 24.04로 고정하고 캡처를 30일 보관한다. 승인된 픽셀 기준 이미지 비교는 아직 별도로 구축하지 않았다.
+- 화면 배치 변경은 실제 브라우저 캡처로 전후 확인한다. 테스트 파일은 구조·기하·동작 검사 및 화면 캡처를 수행한다. CI는 Ubuntu 24.04로 고정하고 캡처를 30일 보관한다. 픽셀 회귀 테스트는 tests/visual-reference.json에 고정한 기준 커밋과 현재 소스를 동일 브라우저에서 렌더링하여 비교한다. 4개 화면 크기와 라이트/다크 테마, 설정 및 4/12/17/30인 결과를 비교하며, 움직이는 경기장 캔버스만 제외한다. 고정된 테스트 데이터와 모션 감소를 사용하고 실제 게임의 난수나 전투 로직을 변경하지 않는다. 차이 허용 한도는 화면 픽셀의 0.01%이며 차이 이미지 및 JSON 보고서를 저장한다. 기준 커밋과 허용 한도는 테스트 실패를 감추기 위해 변경하지 않는다.
 - 배포/브라우저 확인과 소스 반영을 구분하여 보고한다.
