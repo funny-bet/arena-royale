@@ -1454,7 +1454,7 @@
     /* Sidebar settings: compact mode-specific content, expanding spacing only on tall desktop displays. */
     .sidebar .settings-section{min-width:0;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:10px;}
     .sidebar .sidebar-main{gap:12px;overflow-anchor:none;}
-    .sidebar .fold-card[hidden],.sidebar .fold-body[hidden],.sidebar .fold-summary[hidden],.sidebar #rosterSummaryCards[hidden],.sidebar #teamSummaryCards[hidden]{display:none!important;}
+    .sidebar .fold-card[hidden],.sidebar .fold-body[hidden],.sidebar .fold-summary[hidden],.sidebar #rosterSummaryCards[hidden],.sidebar #rosterOpenCards[hidden],.sidebar #foldNextRoster[hidden],.sidebar #teamSummaryCards[hidden]{display:none!important;}
     .sidebar .fold-card{container-type:inline-size;container-name:setting-card;}
     .sidebar .fold-head{display:grid;grid-template-columns:max-content minmax(0,1fr) 24px;grid-template-areas:'title summary chevron';align-items:center;gap:0 6px;width:100%;background:none;border:0;color:var(--text);text-align:left;font:inherit;font-weight:750;min-height:36px;}
     .sidebar .fold-head[aria-expanded="true"]{grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:'title chevron';}
@@ -2423,8 +2423,10 @@
     function renderParticipantChips(names) {
       const teamMap=gameMode==='team'?ensureTeamPreview(names):null;
       const list=rosterFighters(names,teamMap);
-      fillRosterGrid($('participantChips'),list);
-      fillRosterGrid($('participantOpenChips'),list);
+      if(!teamMap){
+        fillRosterGrid($('participantChips'),list);
+        fillRosterGrid($('participantOpenChips'),list);
+      }
       if(teamMap){
         const a=list.filter(f=>f.team==='A'),b=list.filter(f=>f.team==='B');
         fillRosterGrid($('teamSummaryA'),a,true);
@@ -2473,7 +2475,11 @@
         if(summary)summary.hidden=open;
       });
       const rosterOpen=openSettingCards.has('Roster'),rosterSummary=$('rosterSummaryCards'),teamSummary=$('teamSummaryCards');
-      if(rosterSummary)rosterSummary.hidden=rosterOpen;
+      const teamMode=gameMode==='team';
+      if(rosterSummary)rosterSummary.hidden=rosterOpen||teamMode;
+      const rosterOpenCards=$('rosterOpenCards'),rosterNext=$('foldNextRoster');
+      if(rosterOpenCards)rosterOpenCards.hidden=teamMode;
+      if(rosterNext)rosterNext.hidden=teamMode;
       if(teamSummary)teamSummary.hidden=gameMode!=='team'||openSettingCards.has('Extra');
       if(wasRosterOpen!==rosterOpen){const grid=$(rosterOpen?'participantOpenChips':'participantChips');if(grid)grid.scrollTop=rosterScroll;}
       if(!openSettingCards.has('Roster'))setRosterHelp(false);
