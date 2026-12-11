@@ -41,7 +41,9 @@ jobs:
           retention-days: 30
 
   release-v1:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'release: finalize v1.0.0'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.head_commit.message == 'release: finalize v1.0.0'
     needs: browser
     runs-on: ubuntu-24.04
     permissions:
