@@ -1463,8 +1463,9 @@
     .sidebar .fold-title{grid-area:title;display:flex;align-items:center;min-width:0;white-space:nowrap;}
     .sidebar .fold-chevron{grid-area:chevron;justify-self:end;flex:none;color:var(--muted);width:24px;height:24px;stroke-width:2;}
     .sidebar .fold-head[aria-expanded="true"] .fold-chevron{transform:rotate(180deg);}
-    .sidebar .fold-summary{grid-area:summary;display:block;min-width:0;color:var(--text);font-family:inherit;font-size:var(--ui-font);font-weight:600;line-height:1.5;padding:0;text-align:right;word-break:keep-all;overflow-wrap:anywhere;}
-    @container setting-card (max-width:230px){.sidebar .fold-head:not([aria-expanded="true"]){grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:'title chevron' 'summary summary';row-gap:3px;}.sidebar .fold-summary{text-align:left;padding-inline-start:31px;}}
+    .sidebar .fold-summary{grid-area:summary;display:block;min-width:0;color:var(--text);font-family:inherit;font-size:var(--ui-font);font-weight:600;line-height:1.5;padding:0 8px 0 0;text-align:right;word-break:keep-all;overflow-wrap:anywhere;}
+    @container setting-card (max-width:300px){.sidebar .fold-summary{padding-inline-end:2px;}}
+    @container setting-card (max-width:230px){.sidebar .fold-head:not([aria-expanded="true"]){grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:'title chevron' 'summary summary';row-gap:3px;}.sidebar .fold-summary{text-align:left;padding:0 0 0 31px;}}
     .sidebar #rosterSummaryCards:not([hidden]){display:block;min-width:0;}
     .sidebar #rosterSummaryCards .participant-chips{margin-top:6px;}
     .sidebar #rosterOpenCards{min-width:0;}
