@@ -524,10 +524,10 @@
     .about-changelog thead th{color:var(--text);font-weight:700;border-bottom:1px solid var(--line-2);}
     .about-changelog thead th:first-child{width:132px;}
     .about-changelog tbody th{font-weight:550;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
-    .about-changelog tbody tr+tr>*{border-top:1px solid var(--line);}
-    .about-changelog ul{list-style:none;display:grid;gap:5px;}
+    .about-changelog tbody tr+tr>*{border-top:1px solid rgba(226,232,240,.32);}
+    html[data-theme="light"] .about-changelog tbody tr+tr>*{border-top-color:var(--line-2);}
+    .about-changelog ul{list-style:none;display:grid;gap:0;}
     .about-changelog li{word-break:keep-all;}
-    .about-changelog li+li{border-top:1px solid var(--line);padding-top:5px;}
     @media(max-width:520px){.about-changelog thead th:first-child{width:100px;}.about-changelog th,.about-changelog td{padding:9px 8px;font-size:.78rem;}}
     .about-cta{border-top:1px solid var(--line);margin-top:32px;padding-top:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
     .about-cta h3{margin:0 0 4px;}
@@ -1700,10 +1700,10 @@
           <thead><tr><th scope="col">날짜</th><th scope="col">업데이트 내용</th></tr></thead>
           <tbody>
             <tr><th scope="row"><time datetime="2026-12-11">2026.12.11</time></th><td><ul>
-              <li><b>경기장</b> · 오각형·사각형 추가, 총 8개 아레나 및 맵별 연출 개선</li>
-              <li><b>캐릭터</b> · 도형 12종, 최대 30명, 인원별 캐릭터 크기 조정</li>
-              <li><b>편의 기능</b> · 샘플 섞기, 팀 편성 UI, 개별 당첨 순위 선택, 일시정지·중단·녹화 개선</li>
-              <li><b>화면 및 안내</b> · PC·모바일 레이아웃, 결과창, 사이드바 및 하단 이용 안내 개선</li>
+              <li>아레나 추가 및 전투 연출 개선</li>
+              <li>캐릭터 디자인 및 참가 인원 조정</li>
+              <li>게임 설정 및 편의 기능 개선</li>
+              <li>PC·모바일 UI 및 이용 안내 개선</li>
             </ul></td></tr>
             <tr><th scope="row"><time datetime="2026-12-10">2026.12.10</time></th><td>아레나 배틀로얄 초기 버전 개발</td></tr>
           </tbody>
