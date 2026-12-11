@@ -1068,6 +1068,11 @@
     #btnStart .start-bolt,#btnStageStart .start-bolt { display:block; flex:0 0 18px; width:18px; height:18px; color:#fbbf24; margin:0; transform:translateY(2px); }
     #btnStart .start-label,#btnStageStart .start-label { display:block; line-height:1.3; white-space:nowrap; margin:0; padding:0; }
     #modeChampion .mode-icon,#modeTeam .mode-icon { fill:currentColor; }
+    /* Timer belongs to the control group at every width. */
+    .stage .hud,.stage.compact-hud .hud,.stage.narrow-hud .hud { grid-template-columns:minmax(0,1fr) auto; }
+    .stage .hud .hud-actions { grid-column:2; grid-row:1; align-items:center; }
+    .stage .hud .hud-time { flex:0 0 auto; align-self:center; justify-self:auto; }
+    .stage.narrow-hud .hud-status-group { grid-column:1 / -1; }
   </style>
 </head>
 <body>
@@ -1175,8 +1180,8 @@
             <div class="pill target-pill" id="hudTarget" hidden></div>
           </div>
         </div>
-        <div class="hud-time" title="실제 경기 진행 시간 (일시정지 시간 제외)"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg><b id="hudElapsed">00:00</b></div>
         <div class="hud-actions">
+          <div class="hud-time" title="실제 경기 진행 시간 (일시정지 시간 제외)"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg><b id="hudElapsed">00:00</b></div>
           <button type="button" id="btnRecord" class="icon-btn hud-control" data-state="idle" title="경기 녹화" aria-label="경기 녹화" aria-pressed="false" onclick="toggleRecording()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="record-dot" cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button>
           <button type="button" id="btnPause" class="icon-btn hud-control" title="일시정지" aria-label="일시정지" aria-pressed="false" onclick="togglePause()" disabled><svg class="ico-pause" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg><svg class="ico-resume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg></button>
           <button type="button" id="btnStop" class="icon-btn hud-control" title="경기 종료" aria-label="경기 종료" onclick="stopMatch()" disabled><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/></svg></button>
