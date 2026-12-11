@@ -803,6 +803,109 @@
       .sidebar .compact-details { padding: 6px 9px; }
       .sidebar .support-footer { padding-top: 6px; }
     }
+
+    /* Readability renewal */
+    :root { --muted:#b5c2d6; --ui-secondary:#bdc9db; --mode-champion:#f6c453; --mode-team:#79baff; --mode-rank:#c99cff; --coffee-icon:#ffc66d; }
+    html[data-theme="light"] { --muted:#475569; --ui-secondary:#475569; --mode-champion:#96600c; --mode-team:#1d65c0; --mode-rank:#7543bf; --coffee-icon:#a65a0a; }
+    body { letter-spacing:0; line-height:1.55; }
+    .sidebar .brand h1, html[data-theme="light"] .sidebar .brand h1 { letter-spacing:-.02em; }
+    .sidebar .sec-label { font-size:.875rem; font-weight:650; letter-spacing:0; }
+    .sidebar .seg { gap:5px; }
+    .sidebar .seg button { padding:10px 4px; gap:5px; color:var(--text); font-size:.9rem; font-weight:650; line-height:1.35; }
+    .sidebar .seg button .mode-icon { width:20px; height:20px; flex:none; stroke-width:1.9; color:var(--mode-color); }
+    #modeChampion { --mode-color:var(--mode-champion); }
+    #modeTeam { --mode-color:var(--mode-team); }
+    #modeRank { --mode-color:var(--mode-rank); }
+    .sidebar .seg button.active { border-color:var(--mode-color); }
+    .sidebar .seg button small { font-size:.75rem; font-weight:450; line-height:1.4; color:var(--ui-secondary); }
+    .sidebar .opt-box { font-size:.82rem; line-height:1.6; }
+    .sidebar textarea { font-size:.95rem; line-height:1.6; }
+    .sidebar textarea::placeholder { color:var(--muted); opacity:.85; }
+    .sidebar textarea:focus::placeholder { opacity:0; }
+    .names-meta,.sidebar .text-action { font-size:.78rem; }
+    .participant-chips .name-chip { font-size:.8rem; }
+    .map-picker-label strong { font-size:.95rem; font-weight:650; }
+    .map-picker-label small { font-size:.8rem; color:var(--ui-secondary); }
+    .sidebar .compact-details { font-size:.82rem; }
+    .compact-details summary { font-size:.85rem; }
+    .sidebar .support-btn { gap:10px; color:#ffe4ae; font-size:.93rem; font-weight:650; border-color:#b28b46; }
+    .sidebar .support-btn svg { width:21px; height:21px; color:var(--coffee-icon); }
+    .sidebar .support-btn:hover:not(:disabled) svg { filter:drop-shadow(0 0 5px var(--coffee-icon)); }
+    .sidebar .support-note,.support-footer .feedback-row { font-size:.78rem; color:var(--ui-secondary); }
+    html[data-theme="light"] .sidebar .support-btn { color:#78501b; }
+    .result-support { color:#ffe4ae; font-size:.9rem; }
+    .map-dialog { width:min(600px,calc(100% - 28px)); padding:20px; }
+    .map-dialog-head { margin-bottom:16px; }
+    .map-dialog-head h2 { font-size:1.3rem; letter-spacing:-.015em; }
+    .map-dialog-head p { font-size:.875rem; color:var(--ui-secondary); }
+    .map-dialog .map-close { width:40px; height:40px; flex:none; }
+    .map-dialog .maps { gap:12px; }
+    .map-dialog .map-card { padding:13px; gap:8px; border-color:var(--line-2); }
+    .map-dialog .map-card.active { border-color:var(--map-color); }
+    .map-dialog .map-card[data-map="neon"] { --preview-bg:#142637; }
+    .map-dialog .map-card[data-map="lava"] { --preview-bg:#302218; }
+    .map-dialog .map-card[data-map="ice"] { --preview-bg:#142e39; }
+    .map-dialog .map-card[data-map="space"] { --preview-bg:#251c3d; }
+    .map-dialog .map-card[data-map="rift"] { --preview-bg:#301c38; }
+    .map-dialog .map-card[data-map="collapse"] { --preview-bg:#302b19; }
+    .map-dialog .map-card[data-map="random"] { --preview-bg:#292540; grid-template-columns:54px minmax(0,1fr); }
+    .map-dialog .map-preview { height:84px; background:var(--preview-bg,#080e20); }
+    .map-dialog .map-choice-text { font-size:1rem; line-height:1.4; }
+    .map-dialog .map-check { font-size:.95rem; }
+    .map-dialog .map-mechanic { display:flex; align-items:center; gap:7px; padding-top:8px; font-size:.875rem; font-weight:650; line-height:1.4; }
+    .map-mechanic .mechanic-icon { width:17px; height:17px; flex:0 0 17px; color:var(--map-color); }
+    .map-dialog .map-detail { font-size:.85rem; line-height:1.65; color:var(--ui-secondary); }
+    .map-dialog .map-card[data-map="random"] .map-preview { height:50px; }
+    /* Keep combat HUD dark and readable in both themes. */
+    .stage,html[data-theme="light"] .stage { --muted:#b5c2d6; color:#f1f5fb; }
+    .hud .pill { background:rgba(5,9,20,.88); border-color:rgba(148,163,184,.34); font-weight:500; line-height:1.3; text-shadow:0 1px 2px #0009; }
+    #hudStatusPill b { color:#93c5fd; }
+    #hudZone { color:#86efac; }
+    .hud .pill.phase.p2 b { color:#fde68a; }
+    .hud .pill.phase.p3 b { color:#fda4af; }
+    .toast { font-weight:650; line-height:1.45; color:#ffe49a; max-width:calc(100% - 28px); white-space:normal; overflow-wrap:anywhere; text-align:center; text-shadow:0 1px 2px #0009; }
+    .combat-announcement { display:none; position:absolute; top:64px; left:50%; transform:translate(-50%,0); width:max-content; max-width:calc(100% - 24px); text-align:center; pointer-events:none; z-index:8; border:1px solid var(--event-color,#fb7185); border-radius:12px; background:rgba(7,12,24,.91); padding:7px 12px; box-shadow:0 4px 18px #0006; color:var(--event-color,#fb7185); }
+    .combat-announcement[hidden] { display:none !important; }
+    .combat-announcement strong { display:block; font-size:clamp(15px,4vw,22px); font-weight:800; line-height:1.22; letter-spacing:.035em; text-shadow:0 1px 2px #000; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .combat-announcement small { display:block; color:#f1f5f9; font-size:12px; font-weight:550; line-height:1.35; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .combat-announcement small:empty { display:none; }
+    .stage.mobile-combat .combat-announcement:not([hidden]) { display:block; }
+    .stage.mobile-combat .hud { top:12px; left:8px; right:8px; gap:4px; }
+    .stage.mobile-combat .hud-group { gap:4px; }
+    .stage.mobile-combat .pill { padding:5px 7px; font-size:.75rem; }
+    .stage.mobile-combat .pill.map-pill { display:none; }
+    .stage.mobile-combat .toast,.stage.mobile-combat.duel .toast { top:auto; bottom:max(12px,env(safe-area-inset-bottom)); width:max-content; max-width:calc(100% - 24px); padding:8px 12px; border-radius:12px; font-size:.83rem; transform:translate(-50%,6px); }
+    .stage.mobile-combat .toast.show { transform:translate(-50%,0); }
+    .stage.mobile-combat .kill-feed { top:auto; bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px); right:10px; max-width:calc(100% - 20px); gap:4px; }
+    .stage.mobile-combat .kill-item { font-size:.74rem; padding:4px 7px; max-width:100%; }
+    .stage.mobile-combat .kill-item:nth-child(n+3) { display:none; }
+    .stage.mobile-combat .kill-item .by,.stage.mobile-combat .kill-item .victim { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:30vw; }
+    .stage.mobile-combat .team-gauge { top:49px; }
+    .stage.mobile-combat .duel-hud { top:52px; width:min(440px,86%); }
+    .stage.mobile-combat .duel-title { font-size:.68rem; margin-bottom:2px; }
+    .stage.mobile-combat .duel-bar { height:8px; }
+    .stage.mobile-combat .duel-side .nm { font-size:.8rem; margin-bottom:2px; }
+    .stage.mobile-combat.duel .combat-announcement { top:110px; }
+    .stage.mobile-combat.short-combat .combat-announcement { top:44px; padding:4px 8px; }
+    .stage.mobile-combat.short-combat.duel .combat-announcement { top:98px; }
+    .stage.mobile-combat.short-combat .combat-announcement strong { font-size:15px; }
+    .stage.mobile-combat.short-combat .combat-announcement small { font-size:11px; }
+    @media (max-width:860px) {
+      .stage:not(.is-fs) { height:65vh; height:65svh; min-height:460px; }
+      .map-dialog { width:100%; max-width:600px; padding:18px 12px max(18px,env(safe-area-inset-bottom)); }
+      .map-dialog .map-card { padding:10px; gap:7px; }
+      .map-dialog .maps { gap:8px; }
+      .map-dialog .map-preview { height:66px; }
+      .map-dialog .map-choice-text { font-size:.95rem; }
+      .map-dialog .map-detail { font-size:.82rem; }
+    }
+    @media (max-width:360px) {
+      .map-dialog .maps { grid-template-columns:minmax(0,1fr); }
+      .map-dialog .map-preview { height:70px; }
+      .map-dialog .map-card { padding:12px; }
+      .stage.mobile-combat .pill { font-size:.69rem; padding:5px 6px; }
+    }
+    @media (min-width:861px) and (max-height:820px) { .sidebar .seg button { padding:8px 3px; gap:4px; } }
   </style>
 </head>
 <body>
@@ -888,7 +991,7 @@
         <p>참가자를 입력하고 당첨 방식과 아레나를 선택한 뒤 대결을 시작하세요.</p>
         <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
       </details>
-      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>아레나 팝업 선택 · 접이식 메뉴 · 간편 후원 · 구글폼 건의</p></details>
+      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>메뉴 및 아레나 가독성 개선 · 모바일 전투 알림 재배치 · 간편 후원</p></details>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>개발자 카페인 충전해주기</button>
@@ -896,7 +999,7 @@
         <div class="feedback-row"><span>© funny-bet</span><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
       </div>
       <dialog id="mapDialog" class="map-dialog" aria-labelledby="mapDialogTitle">
-        <div class="map-dialog-head"><div><h2 id="mapDialogTitle">아레나 선택</h2><p>전장을 선택하면 바로 적용됩니다.</p></div><button type="button" class="icon-btn map-close" aria-label="아레나 선택 닫기" onclick="closeMapPicker()">×</button></div>
+        <div class="map-dialog-head"><div><h2 id="mapDialogTitle">아레나 선택</h2><p>전장마다 다른 위험과 역전의 기회가 있습니다.</p></div><button type="button" class="icon-btn map-close" aria-label="아레나 선택 닫기" onclick="closeMapPicker()">×</button></div>
         <div class="maps" id="mapTiles"></div>
       </dialog>
     </aside>
@@ -925,6 +1028,7 @@
           <div class="duel-side r"><div class="nm" id="duelNameB"></div><div class="duel-bar"><i id="duelBarB"></i></div></div>
         </div>
       </div>
+      <div id="combatAnnouncement" class="combat-announcement" hidden aria-hidden="true"><strong id="combatAnnouncementTitle"></strong><small id="combatAnnouncementSub"></small></div>
       <div id="toastBanner" class="toast"></div>
       <div id="killFeed" class="kill-feed"></div>
       <button type="button" id="btnReopen" class="reopen-btn" onclick="reopenResult()">🏆 결과 다시 보기</button>
@@ -1182,14 +1286,23 @@
     }
 
     // ================= 레이아웃 =================
+    function isMobileCombat() {
+      return viewW <= 860 && (typeof window.matchMedia !== 'function' || window.matchMedia('(max-width: 860px)').matches);
+    }
+
     function resizeArena() {
       viewW = stageArea.clientWidth || 640;
       viewH = stageArea.clientHeight || 560;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
-      // 하단 순위 스트립 없이 실제 캔버스 크기에 맞춰 중앙 배치.
-      worldScale = (Math.min(viewW, viewH) * 0.45) / WORLD_R;
+      // Reserve visual overlay space without changing physics coordinates.
+      const mobile = isMobileCombat();
+      stageArea.classList.toggle('mobile-combat', mobile);
+      stageArea.classList.toggle('short-combat', mobile && viewH < 420);
+      const displayRadius = Math.min(viewW, viewH) * 0.45;
+      const reservedRadius = mobile && viewH >= 420 ? Math.min(displayRadius, Math.max(viewH * 0.29, (viewH - 218) / 2)) : displayRadius;
+      worldScale = reservedRadius / WORLD_R;
       floorCache = null;
       initAmbient();
     }
@@ -1528,6 +1641,21 @@
       return wrap;
     }
 
+    function mapMechanicIcon(key) {
+      const paths = {
+        neon: '<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',
+        lava: '<path d="M12 22c-4 0-7-3-7-7 0-4 4-6 5-10 3 2 3 5 5 6 1-2 1-4 1-5 3 3 4 6 4 9 0 4-3 7-8 7Z"/><path d="M12 22c-2-1-3-2-3-4 0-2 2-3 3-5 2 2 3 3 3 5s-1 3-3 4Z"/>',
+        ice: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8 4l4 4 4-4M8 20l4-4 4 4"/>',
+        space: '<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-35 12 12)"/>',
+        rift: '<path d="M20 7H5m0 0 4-4M5 7l4 4M4 17h15m0 0-4-4m4 4-4 4"/>',
+        collapse: '<path d="M12 3 2 21h20zM12 9v5m0 3h.01"/>'
+      };
+      const icon = el('span', 'mechanic-icon');
+      icon.setAttribute('aria-hidden','true');
+      icon.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths[key] + '</svg>';
+      return icon;
+    }
+
     function renderMapTiles() {
       const picker = $('btnMapPicker');
       if (picker) picker.dataset.map = mapChoice;
@@ -1560,7 +1688,10 @@
           b.appendChild(content);
         } else {
           b.appendChild(line);
-          b.appendChild(el('span', 'map-mechanic', details.headline));
+          const mechanic = el('span', 'map-mechanic');
+          mechanic.appendChild(mapMechanicIcon(k));
+          mechanic.appendChild(el('span', '', details.headline));
+          b.appendChild(mechanic);
           b.appendChild(el('span', 'map-detail', details.detail));
         }
         b.addEventListener('click', () => { selectMap(k); closeMapPicker(); });
@@ -1632,7 +1763,8 @@
       const v = document.createElement('span'); v.className = 'victim'; v.textContent = victim.name;
       [d1, by, arrow, d2, v].forEach((n) => item.appendChild(n));
       box.prepend(item);
-      while (box.children.length > 4) box.removeChild(box.lastChild);
+      const limit = isMobileCombat() ? 2 : 4;
+      while (box.children.length > limit) box.removeChild(box.lastChild);
       setTimeout(() => { if (item.parentNode) item.parentNode.removeChild(item); }, 5200);
     }
 
@@ -3695,6 +3827,26 @@
       ctx.restore();
     }
 
+    function updateCombatAnnouncement(text, sub, color, alpha, scale) {
+      const badge = $('combatAnnouncement');
+      if (!badge || headlessMode) return;
+      if (!text) {
+        if (!badge.hidden) badge.hidden = true;
+        return;
+      }
+      if (badge.dataset.title !== text || badge.dataset.sub !== (sub || '') || badge.dataset.color !== color) {
+        setText('combatAnnouncementTitle', text);
+        setText('combatAnnouncementSub', sub || '');
+        badge.style.setProperty('--event-color', color);
+        badge.dataset.title = text;
+        badge.dataset.sub = sub || '';
+        badge.dataset.color = color;
+      }
+      badge.hidden = false;
+      badge.style.opacity = String(Math.max(0, Math.min(1, alpha)));
+      badge.style.transform = 'translate(-50%,0) scale(' + Math.min(1.06, scale) + ')';
+    }
+
     function drawAnnounce(now) {
       let text = null, sub = null, color = '#ffffff', k = 0, big = 1;
       if (running && now < countdownUntil) {
@@ -3712,7 +3864,10 @@
         if (e >= 1) announce = null;
         else { text = announce.text; sub = announce.sub; color = announce.color; k = e < 0.15 ? e / 0.15 : e > 0.75 ? (1 - e) / 0.25 : 1; big = e < 0.15 ? 1.4 - e / 0.15 * 0.4 : 1; }
       }
-      if (!text) return;
+      const countdown = running && now < countdownUntil;
+      const mobileEvent = isMobileCombat() && !countdown;
+      updateCombatAnnouncement(mobileEvent ? text : null, sub, color, k, big);
+      if (!text || mobileEvent) return;
       const base = Math.min(viewW, viewH) * 0.11;
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, k));
