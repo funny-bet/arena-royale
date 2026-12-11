@@ -2227,7 +2227,9 @@
       if (hint) {
         hint.textContent = '';
         if (teamPickMode === 'manual') {
-          hint.appendChild(document.createTextNode('이름을 누르면 팀이 바뀝니다. 적은 팀은 '));
+          hint.appendChild(document.createTextNode('이름을 누르면 팀이 바뀝니다.'));
+          hint.appendChild(document.createElement('br'));
+          hint.appendChild(document.createTextNode('적은 팀은 '));
           hint.appendChild(el('b', null, '체력·공격력 보정'));
           hint.appendChild(document.createTextNode('을 받습니다.'));
         } else {
