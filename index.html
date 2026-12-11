@@ -946,6 +946,64 @@
     .r-card.rankmode .r-name { line-height:1.35; }
     .map-dialog .map-detail, .sidebar .opt-box .hint, .sidebar .compact-details p { word-break:keep-all; overflow-wrap:anywhere; }
     @media (max-width:360px) { .rank-picks { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+    /* Match toolbar: information, elapsed time, controls. */
+    .hud { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:start; gap:10px; }
+    .hud .hud-info { align-items:center; justify-content:flex-start; gap:6px; min-width:0; }
+    .hud .hud-info .pill { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+    .hud .hud-time { justify-self:center; display:flex; align-items:center; gap:7px; min-height:40px; padding:7px 13px; border:1px solid #465570; border-radius:11px; background:rgba(9,16,30,.92); color:#cbd5e1; font-size:.75rem; white-space:nowrap; }
+    .hud-time svg { width:17px; height:17px; color:#93c5fd; flex:none; }
+    #hudElapsed { font-size:1.05rem; font-weight:700; color:#f1f5fb; font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+    .hud .hud-actions { display:flex; justify-content:flex-end; align-items:center; gap:8px; pointer-events:none; }
+    .hud-actions .hud-control { display:grid; place-items:center; width:40px; height:40px; padding:0; flex:0 0 40px; border-radius:11px; border:1px solid #465570; background:rgba(19,29,48,.94); color:#cbd5e1; pointer-events:auto; }
+    .hud-actions .hud-control[hidden] { display:none; }
+    .hud-control svg { width:20px; height:20px; display:block; }
+    .hud-control:hover:not(:disabled) { color:#fff; border-color:#94a3b8; background:#26364f; }
+    .hud-control:disabled { opacity:.4; cursor:default; }
+    #btnPause:not(:disabled) { color:#f6c453; }
+    #btnStop:not(:disabled) { color:#fda4af; }
+    #btnFullscreen { color:#93c5fd; }
+    #btnPause .ico-resume,.stage.paused #btnPause .ico-pause { display:none; }
+    .stage.paused #btnPause .ico-resume { display:block; color:#86efac; }
+    .pause-overlay { position:absolute; inset:0; display:grid; place-items:center; background:rgba(3,8,18,.48); z-index:5; pointer-events:none; }
+    .pause-overlay[hidden] { display:none; }
+    .pause-panel { background:#111a2c; border:1px solid #64748b; border-radius:16px; text-align:center; padding:18px 24px; box-shadow:0 8px 30px #0008; }
+    .pause-panel strong { display:block; color:#f1f5fb; font-size:1.15rem; }
+    .pause-panel small { display:block; color:#bdc9db; font-size:.8rem; margin-top:5px; }
+    .pause-panel button { margin-top:12px; pointer-events:auto; min-height:40px; padding:8px 20px; }
+    .stage.paused .kill-item,.stage.paused.hot::after { animation-play-state:paused; }
+    .stage .team-gauge { top:calc(var(--hud-bottom,54px) + 8px); }
+    .stage .duel-hud { top:calc(var(--hud-bottom,54px) + 8px); }
+    .stage:not(.mobile-combat) .toast { top:calc(var(--hud-bottom,54px) + 15px); }
+    .stage:not(.mobile-combat).duel .toast { top:calc(var(--hud-bottom,54px) + 69px); }
+    .stage:not(.mobile-combat) .kill-feed { top:calc(var(--hud-bottom,54px) + 8px); }
+    .stage.mobile-combat .combat-announcement,.stage.mobile-combat.short-combat .combat-announcement { top:calc(var(--hud-bottom,92px) + 9px); }
+    .stage.mobile-combat.duel .combat-announcement,.stage.mobile-combat.short-combat.duel .combat-announcement { top:calc(var(--hud-bottom,92px) + 55px); }
+    .stage.mobile-combat .team-gauge,.stage.mobile-combat .duel-hud { top:calc(var(--hud-bottom,92px) + 6px); }
+    .stage.mobile-combat:has(.team-gauge.show) .combat-announcement { top:calc(var(--hud-bottom,92px) + 22px); }
+    .stage.narrow-hud .hud { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:6px; }
+    .stage.narrow-hud .hud-time { grid-column:2; grid-row:1; }
+    .stage.narrow-hud .hud-actions { grid-column:3; grid-row:1; gap:5px; }
+    .stage.narrow-hud .hud-info { grid-column:1 / -1; grid-row:2; gap:4px; }
+    .stage.mobile-combat .hud .pill.map-pill { display:inline-flex; }
+    .stage.narrow-hud .hud-control { width:36px; height:36px; flex-basis:36px; }
+    .stage.narrow-hud .hud-time { min-height:36px; padding:5px 8px; gap:4px; }
+    .stage.narrow-hud #hudElapsed { font-size:.95rem; }
+    .stage.narrow-hud .hud-time svg { width:14px; height:14px; }
+    .stage.narrow-hud .hud-time .time-label { display:none; }
+    .stage.narrow-hud .hud .pill { font-size:.73rem; padding:4px 7px; }
+    .stage.narrow-hud .hud .target-pill { max-width:100%; }
+    @media (max-width:380px) {
+      .stage.narrow-hud .hud-control { width:34px; height:34px; flex-basis:34px; }
+      .stage.narrow-hud .hud-control svg { width:18px; height:18px; }
+      .stage.narrow-hud .hud-time { min-height:34px; }
+    }
+    .map-dialog .map-mechanic { display:grid; grid-template-columns:17px minmax(0,1fr); align-items:start; gap:7px; }
+    .map-dialog .mechanic-icon { display:grid; place-items:center; width:17px; height:1.4em; align-self:start; margin:0; color:var(--map-color); }
+    .map-dialog .mechanic-icon svg { display:block; width:17px; height:17px; }
+    .map-dialog .map-mechanic > span:last-child { min-width:0; overflow-wrap:anywhere; word-break:keep-all; }
+    .map-dialog .random-map-title { display:flex; align-items:center; gap:7px; min-width:0; }
+    .map-dialog .random-map-title .mechanic-icon { flex:0 0 17px; align-self:center; }
   </style>
 </head>
 <body>
@@ -1024,10 +1082,10 @@
       </div>
       <details class="arena-tip compact-details">
         <summary>게임 방법 및 역전 규칙</summary>
-        <p>참가자를 입력하고 당첨 방식과 아레나를 선택한 뒤 대결을 시작하세요.</p>
+        <p>이름을 입력하고 대결을 시작하세요. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p>
         <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
       </details>
-      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>PC 아레나 3열 · 당첨 등수 개별 선택 · 메뉴 가독성 개선</p></details>
+      <details class="update-info compact-details"><summary>최근 업데이트</summary><p>샘플 대결 · 일시정지 및 종료 · 경기 시간 표시</p></details>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg>개발자 카페인 충전해주기</button>
@@ -1042,19 +1100,22 @@
 
     <main class="stage" id="stageArea">
       <canvas id="arenaCanvas"></canvas>
-      <div class="preview-guide" id="previewGuide" aria-hidden="true"><strong>미리보기</strong>이름을 입력하면 참가자가 나타납니다.</div>
-      <div class="hud">
-        <div class="hud-group">
+      <div class="hud" id="matchHud">
+        <div class="hud-group hud-info">
+          <div class="pill map-pill"><b id="hudMapName">네온 콜로세움</b></div>
           <div class="pill phase" id="hudPhasePill"><b id="hudPhase">대기 중</b></div>
-          <div class="pill" id="hudStatusPill">참가 <b>0</b>명</div>
+          <div class="pill" id="hudStatusPill">샘플 <b>4</b>명</div>
+          <div class="pill zone-pill">안전구역 <b id="hudZone">100%</b></div>
           <div class="pill target-pill" id="hudTarget" hidden></div>
         </div>
-        <div class="hud-group">
-          <div class="pill map-pill"><b id="hudMapName">네온 콜로세움</b></div>
-          <div class="pill">안전구역 <b id="hudZone">100%</b></div>
-          <button type="button" id="btnFullscreen" class="pill fs-btn" title="전체화면" aria-label="전체화면으로 보기" onclick="toggleFullscreen()" hidden><svg class="ico-expand" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ico-shrink" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hud-time" title="실제 경기 진행 시간 (일시정지 시간 제외)"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg><span class="time-label">경과 시간</span><b id="hudElapsed">00:00</b></div>
+        <div class="hud-actions">
+          <button type="button" id="btnPause" class="icon-btn hud-control" title="일시정지" aria-label="일시정지" aria-pressed="false" onclick="togglePause()" disabled><svg class="ico-pause" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg><svg class="ico-resume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg></button>
+          <button type="button" id="btnStop" class="icon-btn hud-control" title="경기 종료" aria-label="경기 종료" onclick="stopMatch()" disabled><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+          <button type="button" id="btnFullscreen" class="icon-btn fs-btn hud-control" title="전체화면" aria-label="전체화면으로 보기" onclick="toggleFullscreen()" hidden><svg class="ico-expand" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ico-shrink" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
+      <div class="pause-overlay" id="pauseOverlay" hidden><div class="pause-panel"><strong>일시정지</strong><small>경기와 경과 시간이 멈췄습니다.</small><button type="button" class="btn btn-start" onclick="togglePause()">▶ 계속하기</button></div></div>
       <div id="teamGauge" class="team-gauge"><i class="a" id="teamGaugeA"></i><i class="b" id="teamGaugeB"></i></div>
       <div id="duelHud" class="duel-hud">
         <div class="duel-title">FINAL SHOWDOWN</div>
@@ -1194,6 +1255,8 @@
     let hz = null;
 
     let running = false;
+    let paused = false;
+    const SAMPLE_NAMES = ['민수','지우','아영','찬민'];
     let currentPhase = 0;
     let suddenDeath = false;
     let matchStartSim = 0, countdownUntil = 0, lastItemSpawnSim = 0;
@@ -1336,12 +1399,15 @@
       // Reserve visual overlay space without changing physics coordinates.
       const mobile = isMobileCombat();
       stageArea.classList.toggle('mobile-combat', mobile);
+      stageArea.classList.toggle('narrow-hud',viewW<760);
+      updateHudSpacing();
       stageArea.classList.toggle('short-combat', mobile && viewH < 420);
       const displayRadius = Math.min(viewW, viewH) * 0.45;
       const reservedRadius = mobile && viewH >= 420 ? Math.min(displayRadius, Math.max(viewH * 0.29, (viewH - 218) / 2)) : displayRadius;
       worldScale = reservedRadius / WORLD_R;
       floorCache = null;
       initAmbient();
+      if (paused && !headlessMode) renderArena(simTime);
     }
     if (window.addEventListener) window.addEventListener('resize', resizeArena);
 
@@ -1386,6 +1452,14 @@
         if (name) for (let i = 0; i < cnt; i++) list.push(name);
       });
       return list;
+    }
+
+    function isSampleInput() {
+      return !String($('participantsInput')?.value || '').trim();
+    }
+
+    function effectiveNames() {
+      return isSampleInput() ? SAMPLE_NAMES.slice() : parsePlayers().slice(0,40);
     }
 
     function namesKey(names) { return names.join('\u0001'); }
@@ -1486,15 +1560,17 @@
     function layoutPreviewFighters() {
       const names = parsePlayers();
       const capped = names.slice(0, 40);
-      const teamMap = gameMode === 'team' ? ensureTeamPreview(capped) : null;
+      const effective = effectiveNames();
+      const teamMap = gameMode === 'team' ? ensureTeamPreview(effective) : null;
       fighters = capped.map((n, i) => createFighterObj(n, i, i, capped.length, teamMap ? teamMap.get(i) : null, 1));
-      renderTeamPreview(capped, teamMap);
+      demoFighters = null;
+      renderTeamPreview(effective, teamMap);
       renderParticipantChips(fighters);
       updateNamesMeta(names.length);
-      updateRankLabel(capped.length);
+      updateRankLabel(effective.length);
       syncHud();
       refreshStartControls();
-      updatePreviewGuide();
+
     }
 
     function renderParticipantChips(list) {
@@ -1510,28 +1586,22 @@
       if (list.length > 12) box.appendChild(el('span', 'name-chip', '+' + (list.length - 12) + '명'));
     }
 
-    function updatePreviewGuide() {
-      const guide = $('previewGuide');
-      if (!guide) return;
-      const focused = document.activeElement === $('participantsInput');
-      guide.hidden = running || Boolean(pendingResult) || fighters.length > 0;
-      guide.textContent = focused ? '참가자 이름을 입력해 주세요.' : '미리보기 · 이름을 입력해 주세요.';
-    }
-
     function refreshStartControls() {
-      const count = parsePlayers().length;
+      const count = effectiveNames().length;
       const locked = running || Boolean(pendingResult);
       const validRanks = gameMode !== 'rank' || (selectedRanks.length === winCount && normalizeRanks(selectedRanks,Math.min(40,count),winCount).length === winCount);
       ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || count < 2 || !validRanks; });
       const shuffle = $('btnShuffle');
-      if (shuffle) shuffle.disabled = locked || count < 2;
+      if (shuffle) shuffle.disabled = locked || parsePlayers().length < 2;
+      for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) b.textContent=isSampleInput()?'⚡ 샘플 대결 시작':'⚡ 대결 시작'; }
+      syncMatchControls();
       const support = $('btnSupport');
       if (support) support.disabled = locked;
       updatePreviousNamesButton();
     }
 
     function updateNamesMeta(count) {
-      setText('countMeta', `${Math.min(count, 40)}명 · 쉼표/줄바꿈 · 이름*2 = 2장`);
+      setText('countMeta', isSampleInput() ? '빈칸이면 샘플 4명 · 쉼표/줄바꿈' : `${Math.min(count, 40)}명 · 쉼표/줄바꿈 · 이름*2 = 2장`);
       setText('noticeMsg', count > 40 ? `40명까지만 참가합니다 (${count - 40}명 제외)` : '');
     }
 
@@ -1568,7 +1638,7 @@
       document.querySelectorAll('.map-card, .rank-ctl, .team-ctl').forEach((el) => { el.disabled = locked; });
       if (locked) closeMapPicker();
       refreshStartControls();
-      updatePreviewGuide();
+
     }
 
     function onNamesInput() {
@@ -1630,7 +1700,7 @@
     }
 
     function updateRankLabel(total) {
-      const n = typeof total === 'number' ? Math.min(40,total) : Math.min(40,parsePlayers().length);
+      const n = typeof total === 'number' ? Math.min(40,total) : effectiveNames().length;
       const ci = $('winCountInput');
       const max = n >= 2 ? n : 40;
       winCount = Math.max(1,Math.min(max,Math.floor(Number(winCount))||1));
@@ -1669,7 +1739,7 @@
 
     function toggleWinningRank(rank) {
       if (running || pendingResult) return;
-      const n = Math.min(40,parsePlayers().length);
+      const n = effectiveNames().length;
       if (!Number.isInteger(rank)||rank<1||rank>n) return;
       if (selectedRanks.includes(rank)) selectedRanks=selectedRanks.filter(r=>r!==rank);
       else if (selectedRanks.length<winCount) selectedRanks=normalizeRanks([...selectedRanks,rank],n,winCount);
@@ -1739,7 +1809,8 @@
         ice: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8 4l4 4 4-4M8 20l4-4 4 4"/>',
         space: '<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-35 12 12)"/>',
         rift: '<path d="M20 7H5m0 0 4-4M5 7l4 4M4 17h15m0 0-4-4m4 4-4 4"/>',
-        collapse: '<path d="M12 3 2 21h20zM12 9v5m0 3h.01"/>'
+        collapse: '<path d="M12 3 2 21h20zM12 9v5m0 3h.01"/>',
+        random: '<path d="M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4"/>'
       };
       const icon = el('span', 'mechanic-icon');
       icon.setAttribute('aria-hidden','true');
@@ -1765,7 +1836,8 @@
         b.setAttribute('aria-pressed', String(k === mapChoice));
         b.appendChild(mapPreview(k));
         const line = el('span', 'map-choice-text');
-        line.appendChild(el('strong', null, k === 'random' ? '랜덤 아레나' : MAP_CONFIGS[k].name));
+        if(k==='random') { const title=el('span','random-map-title'); title.appendChild(mapMechanicIcon(k)); title.appendChild(el('strong',null,'랜덤 아레나')); line.appendChild(title); }
+        else line.appendChild(el('strong',null,MAP_CONFIGS[k].name));
         if (k === mapChoice) {
           const check = el('span', 'map-check', '✓');
           check.setAttribute('aria-hidden', 'true');
@@ -1862,7 +1934,7 @@
     function syncHud() {
       const pill = $('hudStatusPill');
       if (!pill || headlessMode) return;
-      const total = fighters.length;
+      const total = !running && !pendingResult && !lastResult ? effectiveNames().length : fighters.length;
       const alive = fighters.filter((f) => f.alive).length;
       const target = $('hudTarget');
       if (target) { target.hidden = gameMode !== 'rank' || total < 2 || !selectedRanks.length; target.textContent = '목표 '+rankLabelText(selectedRanks); target.title=target.textContent; }
@@ -1873,7 +1945,7 @@
         if (color) s.style.color = color;
         pill.appendChild(s);
       };
-      if (!running && !pendingResult) { add('참가 '); add(String(total), true); add('명'); return; }
+      if (!running && !pendingResult) { add(!lastResult && isSampleInput()?'샘플 ':'참가 '); add(String(total), true); add('명'); return; }
       if (gameMode === 'team') {
         const a = fighters.filter((f) => f.alive && f.team === 'A').length;
         const b = fighters.filter((f) => f.alive && f.team === 'B').length;
@@ -2404,6 +2476,7 @@
       eliminatedOrder = [];
       lastResult = null;
       pendingResult = null; finishAtSim = 0; slowMoScale = 1; hitstopUntilSim = 0;
+      paused=false; acc=0; lastReal=0; drawAnnounce._last=null;
       zoneRatio = 1; zoneR = WORLD_R;
       crown = { id: null, since: 0, lastToast: -1e9 };
       currentPhase = 0; suddenDeath = false;
@@ -2448,7 +2521,7 @@
 
     function namesForShare() {
       // Keep the share link bounded, preserving expanded ticket counts and order.
-      return ($('participantsInput')?.value || '').slice(0, 2000).split(/[\n,，]+/).map((x) => x.trim()).filter(Boolean).join(',');
+      return isSampleInput() ? SAMPLE_NAMES.join(',') : ($('participantsInput')?.value || '').slice(0, 2000).split(/[\n,，]+/).map((x) => x.trim()).filter(Boolean).join(',');
     }
 
     function buildShareUrl() {
@@ -2460,7 +2533,7 @@
       q.set('map', mapChoice);
       if (gameMode === 'rank') { q.set('rs',selectedRanks.join('.')); q.set('c',String(winCount)); }
       if (gameMode === 'team' && teamPickMode === 'manual') {
-        const names = parsePlayers().slice(0, 40);
+        const names = effectiveNames();
         const map = ensureTeamPreview(names);
         q.set('tm', 'manual');
         q.set('ta', names.map((_, i) => i).filter((i) => map.get(i) === 'A').join('.'));
@@ -2485,7 +2558,7 @@
     }
 
     function copyShareLink() {
-      const shareUrl = parsePlayers().length >= 2 ? buildShareUrl() : SITE_URL;
+      const shareUrl = effectiveNames().length >= 2 && (gameMode!=='rank'||selectedRanks.length===winCount) ? buildShareUrl() : SITE_URL;
       copyText(shareUrl, '링크를 복사했습니다. 단톡방에 붙여 넣어 보세요');
       track('copy_link', { game_mode: gameMode, map_name: mapChoice });
     }
@@ -2584,19 +2657,20 @@
 
     function startMatch() {
       if (running || pendingResult) return;
-      const names = parsePlayers().slice(0, 40);
-      if (names.length < 2) { setText('noticeMsg', '2명 이상 입력해야 시작할 수 있습니다.'); return; }
+      const names = effectiveNames();
+      if (names.length < 2) { setText('noticeMsg', '2명 이상 입력하거나 빈칸으로 샘플 대결을 시작하세요.'); return; }
       if (gameMode === 'rank' && normalizeRanks(selectedRanks,names.length,winCount).length !== winCount) { setText('noticeMsg','당첨 인원 수만큼 서로 다른 등수를 선택해 주세요.'); return; }
       if (gameMode === 'team') {
         const [ca, cb] = teamCounts(ensureTeamPreview(names));
         if (ca === 0 || cb === 0) { setText('noticeMsg', '두 팀 모두 1명 이상 있어야 합니다.'); return; }
       }
       headlessMode = false;
-      saveSettings();
+      // A sample round must not overwrite the user's previous real participant list.
+      if (!isSampleInput()) saveSettings();
       if (mapChoice === 'random') {
         applyMap(MAP_ORDER[secureRandomInt(MAP_ORDER.length)]);
         setText('hudMapName', MAP_CONFIGS[currentMapKey].name);
-        setTimeout(() => showToast(`🎲 이번 맵: ${MAP_CONFIGS[currentMapKey].name}`), 300);
+        showToast(`🎲 이번 맵: ${MAP_CONFIGS[currentMapKey].name}`);
       }
       beginMatchInternal(names, { fromUI: true });
       track('game_start', { game_mode: gameMode, map_name: currentMapKey, map_choice: mapChoice, player_count: names.length });
@@ -2604,6 +2678,9 @@
 
     function resetMatch() {
       running = false;
+      paused=false; acc=0; lastReal=0;
+      clearTimeout(showToast._t); $('toastBanner')?.classList.remove('show');
+      setText('hudMapName',mapChoice==='random'?'랜덤 아레나':MAP_CONFIGS[mapChoice].name);
       pendingResult = null;
       lastResult = null;
       eliminatedOrder = [];
@@ -2670,6 +2747,7 @@
 
     function finishMatch(res) {
       running = false;
+      paused=false;
       slowMoScale = 1;
       lastResult = res;
       fieldItems = []; projectiles = [];
@@ -3983,7 +4061,7 @@
       const base = Math.min(viewW, viewH) * 0.11;
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, k));
-      ctx.translate(viewW / 2, viewH * 0.42);
+      ctx.translate(viewW / 2, countdown ? viewH / 2 : viewH * 0.42);
       ctx.scale(big, big);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -4017,7 +4095,7 @@
       if (pendingResult && pendingResult.rankingFighters[0] && gameMode !== 'team') {
         const w = pendingResult.rankingFighters[0];
         tz = 1.35; tx = w.x; ty = w.y;
-      } else if (running && alive.length === 2 && gameMode !== 'team') {
+      } else if (running && now >= countdownUntil && alive.length === 2 && gameMode !== 'team') {
         tz = 1.12; tx = (alive[0].x + alive[1].x) / 2; ty = (alive[0].y + alive[1].y) / 2;
       }
       cam.z += (tz - cam.z) * 0.05; cam.x += (tx - cam.x) * 0.05; cam.y += (ty - cam.y) * 0.05;
@@ -4043,8 +4121,8 @@
       const list = fighters.filter((f) => f.alive).sort((a, b) => a.y - b.y);
       list.forEach((f) => drawFighter(f, now));
       // Example pieces are render-only: never part of fighters, rankings or matches.
-      if (!running && !pendingResult && !fighters.length && document.activeElement !== $('participantsInput')) {
-        if (!demoFighters) demoFighters = ['민수', '지우', '아영', '찬민'].map((name, i) => createFighterObj(name, i, i, 4, null, 1));
+      if (!running && !pendingResult && !fighters.length && isSampleInput() && document.activeElement !== $('participantsInput')) {
+        if (!demoFighters) { const tm=gameMode==='team'?ensureTeamPreview(SAMPLE_NAMES):null; demoFighters=SAMPLE_NAMES.map((name,i)=>createFighterObj(name,i,i,4,tm?tm.get(i):null,1)); }
         ctx.save();
         demoFighters.forEach((f) => { ctx.save(); ctx.globalAlpha = 0.38; drawFighter(f, now); ctx.restore(); });
         ctx.restore();
@@ -4078,6 +4156,7 @@
     function updateLiveUi() {
       if (headlessMode) return;
       const live = running || Boolean(pendingResult);
+      if (pendingResult && !$('btnPause')?.disabled) syncMatchControls();
       // 팀 체력 게이지
       const gauge = $('teamGauge');
       if (gauge) {
@@ -4128,16 +4207,76 @@
     }
 
     // ================= 루프 =================
+    function elapsedLabel(ms) {
+      const seconds=Math.max(0,Math.floor(ms/1000));
+      return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    }
+
+    function updateElapsed() {
+      if (headlessMode) return;
+      const duration = pendingResult ? pendingResult.duration*1000 : running ? Math.max(0,simTime-matchStartSim) : lastResult ? lastResult.duration*1000 : 0;
+      const value=elapsedLabel(duration), timer=$('hudElapsed');
+      if (timer && timer.textContent!==value) timer.textContent=value;
+    }
+
+    function updateHudSpacing() {
+      const hud=$('matchHud');
+      if (hud && stageArea.style && typeof hud.offsetHeight==='number') stageArea.style.setProperty('--hud-bottom',(hud.offsetTop+hud.offsetHeight)+'px');
+    }
+
+    function syncMatchControls() {
+      if (headlessMode) return;
+      const live=running && !pendingResult;
+      const p=$('btnPause'), stop=$('btnStop'), overlay=$('pauseOverlay');
+      if (p) {
+        p.disabled=!live;
+        p.title=paused?'계속하기':'일시정지';
+        p.setAttribute('aria-label',p.title);
+        p.setAttribute('aria-pressed',String(paused));
+      }
+      if (stop) stop.disabled=!live;
+      if (overlay) overlay.hidden=!paused;
+      stageArea.classList.toggle('paused',paused);
+      updateElapsed();
+    }
+
+    function setPaused(value) {
+      if (!running || pendingResult) return false;
+      paused=Boolean(value);
+      // Reset wall-clock reference so time spent paused never enters simulation.
+      lastReal=0;
+      syncMatchControls();
+      return true;
+    }
+
+    function togglePause() { setPaused(!paused); }
+
+    function stopMatch() {
+      if (!running || pendingResult) return;
+      const wasPaused=paused;
+      setPaused(true);
+      if (!window.confirm('현재 대결을 종료할까요? 이번 경기 결과는 기록되지 않습니다.')) {
+        setPaused(wasPaused);
+        return;
+      }
+      track('game_stop',{game_mode:gameMode,map_name:currentMapKey,player_count:fighters.length});
+      resetMatch();
+    }
+
     function loop(now) {
       const cur = typeof now === 'number' ? now : performance.now();
-      acc += Math.min(Math.max(0, cur - (lastReal || cur)), 250);
-      lastReal = cur;
-      while (acc >= STEP) {
-        simTime += STEP;
-        updateSimulation(simTime);
-        acc -= STEP;
+      const delta=Math.min(Math.max(0,cur-(lastReal||cur)),250);
+      lastReal=cur;
+      if (!paused) {
+        acc+=delta;
+        while (acc>=STEP) {
+          simTime+=STEP;
+          updateSimulation(simTime);
+          acc-=STEP;
+        }
+        if (!headlessMode) renderArena(simTime);
       }
-      if (!headlessMode) renderArena(simTime);
+      updateElapsed();
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loop);
     }
 
@@ -4176,13 +4315,12 @@
         const r = e.currentTarget.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeMapPicker();
       });
-      $('participantsInput')?.addEventListener('focus', updatePreviewGuide);
-      $('participantsInput')?.addEventListener('blur', updatePreviewGuide);
       $('resultModal')?.addEventListener('click', (e) => { if (e.target === $('resultModal')) closeResult(); });
     }
 
     resetHazards();
     resizeArena();
+    if (typeof ResizeObserver==='function' && $('matchHud')) new ResizeObserver(updateHudSpacing).observe($('matchHud'));
     renderMapTiles();
     restoreSettings();
     applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
