@@ -1208,6 +1208,9 @@
     .winner-grid{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:7px;max-height:180px;overflow-y:auto;}
     .winner-cell{display:flex;align-items:center;gap:7px;min-width:0;border:1px solid #8c713a;background:#2a251b;border-radius:9px;padding:9px;text-align:left;}
     .winner-cell .avatar{width:24px;height:24px;flex:none;margin:0;}
+    .winner-grid.team-winners{display:flex;flex-wrap:wrap;justify-content:center;align-content:start;}
+    .winner-grid.team-winners .winner-cell{flex:0 1 126px;max-width:100%;min-width:0;justify-content:center;padding:7px 9px;}
+    .winner-grid.team-winners .winner-label{min-width:0;}
     .winner-label{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;}
     .winner-label small{font-size:var(--ui-small);color:#f6c453;}
     .winner-label strong{font-size:var(--ui-font);line-height:1.4;}
@@ -1221,6 +1224,11 @@
     .result-rank .avatar{width:21px;height:21px;margin:0;filter:none;}
     .result-rank .player-name{font-weight:650;min-width:0;overflow-wrap:anywhere;}
     .result-rank .rank-note{font-size:var(--ui-small);color:#bdc9db;white-space:nowrap;}
+    .result-ranks.team-ranks .result-rank{grid-template-columns:31px 21px minmax(0,clamp(42px,22%,90px)) max-content;gap:6px;justify-content:start;}
+    .result-ranks.team-ranks .rank-note{margin-inline-start:6px;color:var(--team-note,#bdc9db);}
+    .result-ranks.team-ranks .result-rank.is-winner{border-color:var(--team-border);background:var(--team-bg);}
+    .result-ranks.team-ranks .result-rank.is-winner .place{color:var(--team-note);}
+    .result-ranks.team-ranks .player-name{overflow-wrap:anywhere;}
     .result-detail{border:1px solid #344158;background:#172133;border-radius:9px;min-width:0;container-type:inline-size;container-name:match-details;}
 
     .result-stats-scroll{overflow:auto;max-height:220px;scrollbar-width:thin;}
@@ -1596,7 +1604,7 @@
         <div id="rosterSummaryCards"><div class="participant-chips" id="participantChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="fold-body" id="foldBodyRoster" hidden>
         <div class="names-help-wrap" id="rosterHelpWrap"><div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">명단 입력</label><button type="button" class="names-help" id="btnRosterHelp" aria-label="명단 입력 방법" aria-controls="rosterHelpText" aria-describedby="rosterHelpText" aria-expanded="false">ⓘ</button></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div><p class="names-help-text" id="rosterHelpText" hidden>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다.</p></div>
-        <textarea id="participantsInput" rows="2" maxlength="2000" autocomplete="off" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" oninput="onNamesInput()"></textarea>
+        <textarea id="participantsInput" rows="2" maxlength="2000" autocomplete="off" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" onbeforeinput="onNamesBeforeInput(event)" oninput="onNamesInput(event)" oncompositionend="onNamesInput()"></textarea>
         <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">샘플 4명</span></div>
         <div id="rosterOpenCards"><div class="participant-chips" id="participantOpenChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="btn-row compact-actions roster-actions">
@@ -1853,17 +1861,20 @@
       A: { name: '블루', color: '#3b82f6', shades: ['#3b82f6', '#60a5fa', '#2563eb', '#38bdf8', '#1d4ed8', '#7dd3fc'] },
       B: { name: '오렌지', color: '#f97316', shades: ['#f97316', '#fb923c', '#ea580c', '#fdba74', '#f59e0b', '#c2410c'] }
     };
-    const TEAM_EXP_SCALE = 1;
+    function teamHandicap(major,minor) {
+      const ratio=Math.max(1,major/Math.max(1,minor));
+      return {hp:Math.min(3.5,Math.pow(ratio,.7)),damage:Math.min(2.2,Math.pow(ratio,.5))};
+    }
 
     const MAP_CONFIGS = {
-      neon: { shape: 'circle', name: '네온 콜로세움', ring: '#38bdf8', accent: '#a78bfa', bgTop: '#081233', bgBottom: '#02030a', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'laser', teamExp: 0.85, teamExpDuo: 0.8, short: '네온', desc: '빨간 <b>경고선</b>이 뜨고 1.2초 뒤 <b>레이저</b>가 가로지릅니다. 맞으면 옆으로 크게 튕겨나가요.' },
-      lava: { shape: 'circle', name: '용암 분화구', ring: '#fb923c', accent: '#ef4444', bgTop: '#2a0c06', bgBottom: '#070202', danger: [239, 68, 68], friction: 0.972, maxSpeed: 6.2, hazard: 'eruption', teamExp: 0.85, teamExpDuo: 0.78, short: '용암', desc: '<b>분화 경고</b> 1.3초 뒤 땅이 터지고 용암 웅덩이가 남습니다. 중앙 코어는 튕겨냅니다.' },
-      space: { shape: 'circle', name: '우주 중력장', short: '우주', ring: '#c084fc', accent: '#818cf8', bgTop: '#130a30', bgBottom: '#020109', danger: [244, 63, 94], friction: 0.98, maxSpeed: 6.8, hazard: 'gravity', teamExp: 0.68, teamExpDuo: 0.74, desc: '<b>블랙홀</b>이 예고 후 열려 2초 동안 주변을 빨아들이고, 붕괴하면서 바깥으로 폭발합니다.' },
-      rift: { shape: 'pentagon', name: '차원 균열', short: '균열', ring: '#22d3ee', accent: '#e879f9', bgTop: '#0b1433', bgBottom: '#03040c', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'portal', teamExp: 0.8, desc: '연결된 <b>포털 한 쌍</b>. 들어가면 반대편으로 순간이동하고, 포털은 주기적으로 자리를 옮깁니다.' },
-      collapse: { shape: 'pentagon', name: '붕괴하는 경기장', short: '붕괴', ring: '#fbbf24', accent: '#f97316', bgTop: '#1d150b', bgBottom: '#050302', danger: [244, 63, 94], friction: 0.974, maxSpeed: 6.4, hazard: 'collapse', teamExp: 0.9, desc: '바닥 구역에 <b>금이 간 뒤 1.5초</b> 후 무너집니다. 무너진 구역에 있으면 큰 피해를 입어요.' },
-      ice: { shape: 'pentagon', name: '사이버 빙판', ring: '#67e8f9', accent: '#a78bfa', bgTop: '#062233', bgBottom: '#02060d', danger: [129, 140, 248], friction: 0.991, maxSpeed: 7.6, hazard: 'bumper', teamExp: 0.55, short: '빙판', desc: '잘 미끄러지는 빙판 위 <b>핀볼 범퍼</b>와 <b>돌풍</b>. 한 번 튕기면 장외까지 날아갑니다.' },
-      prison: { shape: 'square', name:'전자 감옥',short:'감옥',ring:'#2dd4bf',accent:'#60a5fa',bgTop:'#082b30',bgBottom:'#020b12',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'prison',teamExp:.85,desc:'1.4초 경고 후 전기 감옥 경계가 활성화됩니다. 닿으면 피해와 안쪽 넉백을 받습니다.' },
-      compress: { shape: 'square', name:'압축 박스',short:'압축',ring:'#fb7185',accent:'#fbbf24',bgTop:'#30111e',bgBottom:'#09040a',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'compress',teamExp:.85,desc:'2초마다 사각 안전 구역이 단계적으로 줄어듭니다. 바깥은 지속 피해를 받습니다.' }
+      neon: { shape: 'circle', name: '네온 콜로세움', ring: '#38bdf8', accent: '#a78bfa', bgTop: '#081233', bgBottom: '#02030a', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'laser', short: '네온', desc: '빨간 <b>경고선</b>이 뜨고 1.2초 뒤 <b>레이저</b>가 가로지릅니다. 맞으면 옆으로 크게 튕겨나가요.' },
+      lava: { shape: 'circle', name: '용암 분화구', ring: '#fb923c', accent: '#ef4444', bgTop: '#2a0c06', bgBottom: '#070202', danger: [239, 68, 68], friction: 0.972, maxSpeed: 6.2, hazard: 'eruption', short: '용암', desc: '<b>분화 경고</b> 1.3초 뒤 땅이 터지고 용암 웅덩이가 남습니다. 중앙 코어는 튕겨냅니다.' },
+      space: { shape: 'circle', name: '우주 중력장', short: '우주', ring: '#c084fc', accent: '#818cf8', bgTop: '#130a30', bgBottom: '#020109', danger: [244, 63, 94], friction: 0.98, maxSpeed: 6.8, hazard: 'gravity', desc: '<b>블랙홀</b>이 예고 후 열려 2초 동안 주변을 빨아들이고, 붕괴하면서 바깥으로 폭발합니다.' },
+      rift: { shape: 'pentagon', name: '차원 균열', short: '균열', ring: '#22d3ee', accent: '#e879f9', bgTop: '#0b1433', bgBottom: '#03040c', danger: [244, 63, 94], friction: 0.975, maxSpeed: 6.4, hazard: 'portal', desc: '연결된 <b>포털 한 쌍</b>. 들어가면 반대편으로 순간이동하고, 포털은 주기적으로 자리를 옮깁니다.' },
+      collapse: { shape: 'pentagon', name: '붕괴하는 경기장', short: '붕괴', ring: '#fbbf24', accent: '#f97316', bgTop: '#1d150b', bgBottom: '#050302', danger: [244, 63, 94], friction: 0.974, maxSpeed: 6.4, hazard: 'collapse', desc: '바닥 구역에 <b>금이 간 뒤 1.5초</b> 후 무너집니다. 무너진 구역에 있으면 큰 피해를 입어요.' },
+      ice: { shape: 'pentagon', name: '사이버 빙판', ring: '#67e8f9', accent: '#a78bfa', bgTop: '#062233', bgBottom: '#02060d', danger: [129, 140, 248], friction: 0.991, maxSpeed: 7.6, hazard: 'bumper', short: '빙판', desc: '잘 미끄러지는 빙판 위 <b>핀볼 범퍼</b>와 <b>돌풍</b>. 한 번 튕기면 장외까지 날아갑니다.' },
+      prison: { shape: 'square', name:'전자 감옥',short:'감옥',ring:'#2dd4bf',accent:'#60a5fa',bgTop:'#082b30',bgBottom:'#020b12',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'prison',desc:'1.4초 경고 후 전기 감옥 경계가 활성화됩니다. 닿으면 피해와 안쪽 넉백을 받습니다.' },
+      compress: { shape: 'square', name:'압축 박스',short:'압축',ring:'#fb7185',accent:'#fbbf24',bgTop:'#30111e',bgBottom:'#09040a',danger:[244,63,94],friction:.975,maxSpeed:6.4,hazard:'compress',desc:'2초마다 사각 안전 구역이 단계적으로 줄어듭니다. 바깥은 지속 피해를 받습니다.' }
     };
 
     const MAP_ORDER = ['neon','lava','ice','space','rift','collapse','prison','compress'];
@@ -2264,6 +2275,22 @@
       return list;
     }
 
+    let acceptedRosterInput='';
+    const ROSTER_LIMIT_MESSAGE='30명까지만 참가 가능합니다.';
+    function boundedRosterInput(raw) {
+      const value=String(raw||'').slice(0,2000);
+      const names=parsePlayers(value);
+      return names.length>MAX_PLAYERS?names.slice(0,MAX_PLAYERS).join(', '):value;
+    }
+    function onNamesBeforeInput(event) {
+      if(!event.cancelable||event.isComposing||!event.inputType?.startsWith('insert'))return;
+      const ta=event.target;
+      const data=event.data??event.dataTransfer?.getData('text/plain')??(event.inputType==='insertLineBreak'?'\n':null);
+      if(data===null||ta.selectionStart==null||ta.selectionEnd==null)return;
+      const proposed=ta.value.slice(0,ta.selectionStart)+data+ta.value.slice(ta.selectionEnd);
+      if(parsePlayers(proposed).length>MAX_PLAYERS){event.preventDefault();setText('noticeMsg',ROSTER_LIMIT_MESSAGE);}
+    }
+
     function isSampleInput() {
       return !String($('participantsInput')?.value || '').trim();
     }
@@ -2284,7 +2311,7 @@
 
     function fighterRadius(total) { return total <= 4 ? 23 : total <= 8 ? 21 : total <= 12 ? 18 : total <= 18 ? 16 : total <= 24 ? 14.5 : 13; }
 
-    function createFighterObj(name, origIdx, slotIdx, total, team, power, appearanceIdx=origIdx) {
+    function createFighterObj(name, origIdx, slotIdx, total, team, power, appearanceIdx=origIdx, damagePower=power) {
       const r = fighterRadius(total);
       const ang = (Math.PI * 2 * slotIdx) / Math.max(total, 1) - Math.PI / 2;
       const dist = total === 1 ? 0 : total === 2 ? 140 : total <= 12 ? 170 : 205;
@@ -2294,7 +2321,7 @@
       return {
         id: slotIdx + 1, origIdx, name, team, color,
         x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, vx: 0, vy: 0, r,
-        hp: maxHp, maxHp, hpShown: maxHp, dmgMult: power,
+        hp: maxHp, maxHp, hpShown: maxHp, dmgMult: damagePower,
         alive: true, kills: 0, dmgDealt: 0, crownMs: 0, itemsCollected: 0, lowHpMs: 0, outAt: 0, outBy: '',
         lastHitAt: -1e9, nextShotAt: 0, rageUntil: 0, shieldUntil: 0,
         shape: SHAPE_ORDER[appearanceIdx % SHAPE_ORDER.length], spin: ang,
@@ -2375,6 +2402,7 @@
 
     function layoutPreviewFighters() {
       const names = parsePlayers();
+      if(names.length<=MAX_PLAYERS)acceptedRosterInput=$('participantsInput')?.value||'';
       const capped = names.slice(0, MAX_PLAYERS);
       const effective = effectiveNames();
       const teamMap = gameMode === 'team' ? ensureTeamPreview(effective) : null;
@@ -2572,7 +2600,7 @@
 
     function updateNamesMeta(count) {
       setText('countMeta', isSampleInput() ? '샘플 4명' : `참가자 ${Math.min(count,MAX_PLAYERS)}명`);
-      setText('noticeMsg', count > MAX_PLAYERS ? `${MAX_PLAYERS}명까지만 참가합니다 (${count - MAX_PLAYERS}명 제외)` : '');
+      setText('noticeMsg', count > MAX_PLAYERS ? ROSTER_LIMIT_MESSAGE : '');
     }
 
     function renderTeamPreview(names, teamMap) {
@@ -2601,7 +2629,7 @@
       });
       setText('teamAHead', `블루 · ${ca}명`);
       setText('teamBHead', `오렌지 · ${cb}명`);
-      const warning=manual&&(ca===0||cb===0)?'두 팀 모두 1명 이상 있어야 합니다.':manual&&Math.abs(ca-cb)>=2?'인원 차이가 2명 이상이면 보정이 정확하지 않을 수 있어요.':'';
+      const warning=manual&&(ca===0||cb===0)?'두 팀 모두 1명 이상 있어야 합니다.':'';
       if(warning)setText('noticeMsg',[$('noticeMsg')?.textContent,warning].filter(Boolean).join(' · '));
       // Restore both list offsets after rebuilding the cards and moving focus.
       if(focusIdx!==undefined){const target=[...a.children,...b.children].find(el=>el.dataset.teamMember===focusIdx);target?.focus?.({preventScroll:true});}
@@ -2620,8 +2648,15 @@
 
     }
 
-    function onNamesInput() {
-      if (running || pendingResult) return;
+    function onNamesInput(event) {
+      if (running || pendingResult || event?.isComposing) return;
+      const ta=$('participantsInput');
+      if(ta&&parsePlayers(ta.value).length>MAX_PLAYERS){
+        const pos=Math.min(ta.selectionStart??acceptedRosterInput.length,acceptedRosterInput.length);
+        ta.value=acceptedRosterInput;ta.setSelectionRange?.(pos,pos);
+        setText('noticeMsg',ROSTER_LIMIT_MESSAGE);return;
+      }
+      acceptedRosterInput=ta?.value||'';
       if (lastResult) {
         resetMatch();
         return;
@@ -2914,11 +2949,13 @@
     }
 
     function selectMap(key) {
-      if (running || (key !== 'random' && !Object.prototype.hasOwnProperty.call(MAP_CONFIGS, key))) return;
+      if (running || pendingResult || (key !== 'random' && !Object.prototype.hasOwnProperty.call(MAP_CONFIGS, key))) return;
       mapChoice = key;
       if (key !== 'random') applyMap(key);
       setText('hudMapName', key === 'random' ? '🎲 랜덤 맵' : MAP_CONFIGS[key].name);
       renderMapTiles();
+      if(lastResult)resetMatch();
+      else layoutPreviewFighters();
     }
 
     function shuffleInput() {
@@ -3511,22 +3548,19 @@
 
       const order = shuffleArray(names.map((name, origIdx) => ({ name, origIdx })));
       let teamMap = null;
-      const power = { A: 1, B: 1 };
+      const power = { A: {hp:1,damage:1}, B: {hp:1,damage:1} };
       if (gameMode === 'team') {
         teamMap = opts.fromUI ? ensureTeamPreview(names) : buildTeams(names.length);
         let ca = 0, cb = 0;
         teamMap.forEach((t) => { if (t === 'A') ca++; else cb++; });
-        const cfg = MAP_CONFIGS[currentMapKey];
-        const ratio = Math.max(ca, cb) / Math.max(1, Math.min(ca, cb));
-        const exp = (ratio >= 2 && cfg.teamExpDuo ? cfg.teamExpDuo : cfg.teamExp) * TEAM_EXP_SCALE;
-        if (ca > cb && cb > 0) power.B = Math.pow(ratio, exp);
-        if (cb > ca && ca > 0) power.A = Math.pow(ratio, exp);
+        if (ca > cb && cb > 0) power.B = teamHandicap(ca,cb);
+        if (cb > ca && ca > 0) power.A = teamHandicap(cb,ca);
       }
 
       fighters = order.map((it, slot) => {
         const tm = teamMap ? teamMap.get(it.origIdx) : null;
         const appearanceIdx=opts.fromUI&&isSampleInput()?SAMPLE_NAMES.indexOf(it.name):it.origIdx;
-        const f = createFighterObj(it.name, it.origIdx, slot, order.length, tm, tm ? power[tm] : 1, appearanceIdx<0?it.origIdx:appearanceIdx);
+        const f = createFighterObj(it.name, it.origIdx, slot, order.length, tm, tm ? power[tm].hp : 1, appearanceIdx<0?it.origIdx:appearanceIdx, tm ? power[tm].damage : 1);
         f.nextShotAt = 0;
         return f;
       });
@@ -3658,7 +3692,7 @@
       }
       const ta = $('participantsInput');
       // Do not let browser form restoration substitute a previous roster on a fresh visit.
-      if(ta)ta.value=cfg?.fromUrl&&typeof cfg.names==='string'?cfg.names.slice(0,2000):'';
+      if(ta){ta.value=boundedRosterInput(cfg?.fromUrl&&typeof cfg.names==='string'?cfg.names:'');acceptedRosterInput=ta.value;}
       sampleOrder=SAMPLE_NAMES.slice();
       if (!cfg || typeof cfg !== 'object') return;
       if (cfg.map && (Object.prototype.hasOwnProperty.call(MAP_CONFIGS, cfg.map) || cfg.map === 'random')) selectMap(cfg.map);
@@ -3705,14 +3739,16 @@
       const previous = getPreviousNames();
       if (!previous) return;
       if (ta.value.trim() && !window.confirm('현재 입력한 명단을 이전 명단으로 바꿀까요?')) return;
-      ta.value = previous;
+      ta.value = boundedRosterInput(previous);
       onNamesInput();
+      if(parsePlayers(previous).length>MAX_PLAYERS)setText('noticeMsg',ROSTER_LIMIT_MESSAGE);
     }
 
     function clearParticipants() {
       if (running || pendingResult) return;
       const ta = $('participantsInput');
       if (ta) ta.value = '';
+      acceptedRosterInput='';
       sampleOrder=SAMPLE_NAMES.slice();
       teamPreview = null;
       try{localStorage.removeItem(STORE_KEY);if(location.hash||new URLSearchParams(location.search).has('n'))history.replaceState(null,'',location.pathname);}catch(_){}
@@ -3942,17 +3978,18 @@
         const title=el('div','hero-title',team?'TEAM VICTORY':'WINNERS');
         const name=el('div','hero-name',team?TEAM_INFO[w].name+' 팀 승리':rankLabelText(resultRanks(res))+' 당첨');
         if(team)title.style.color=name.style.color=w==='A'?'#93c5fd':'#fdba74';
-        hero.appendChild(title);hero.appendChild(name);hero.appendChild(el('div','hero-sub',indices.length+'명 '+(team?'승리 팀원':'당첨')));
-        const grid=el('div','winner-grid');
-        indices.forEach(i=>{const f=list[i];if(!f)return;const cell=el('div','winner-cell');if(team){cell.style.borderColor=w==='A'?'#60a5fa':'#fb923c';cell.style.background=w==='A'?'#172c46':'#38271d';}cell.appendChild(avatarEl(f,'sm'));const label=el('span','winner-label');label.appendChild(el('strong',null,f.name));label.appendChild(el('small',null,team?'승리 팀원':(i+1)+'등'));cell.appendChild(label);grid.appendChild(cell);});
+        hero.appendChild(title);hero.appendChild(name);hero.appendChild(el('div','hero-sub',team?`승리 팀원 ${indices.length}명 · 생존 ${indices.filter(i=>list[i]?.alive).length}/${indices.length}명`:indices.length+'명 당첨'));
+        const grid=el('div','winner-grid'+(team?' team-winners':''));
+        indices.forEach(i=>{const f=list[i];if(!f)return;const cell=el('div','winner-cell');if(team){cell.style.borderColor=w==='A'?'#60a5fa':'#fb923c';cell.style.background=w==='A'?'#172c46':'#38271d';}cell.appendChild(avatarEl(f,'sm'));const label=el('span','winner-label');label.appendChild(el('strong',null,f.name));if(!team)label.appendChild(el('small',null,(i+1)+'등'));cell.appendChild(label);grid.appendChild(cell);});
         hero.appendChild(grid);
       }
       hero.appendChild(resultHead(res));return hero;
     }
     function unifiedResultRanks(res,indices){
-      const list=res.rankingFighters,winSet=new Set(indices),group=el('div','result-ranks');
+      const list=res.rankingFighters,winSet=new Set(indices),group=el('div','result-ranks'+(res.mode==='team'?' team-ranks':''));
       group.setAttribute('role','list');group.setAttribute('aria-label','최종 순위');group.tabIndex=0;
       list.forEach((f,i)=>{const win=winSet.has(i),row=el('div','result-rank'+(win?' is-winner':''));
+        if(res.mode==='team'){const blue=f.team==='A';row.style.setProperty('--team-note',blue?'#93c5fd':'#fdba74');row.style.setProperty('--team-border',blue?'#385a80':'#805637');row.style.setProperty('--team-bg',blue?'#192b41':'#38271d');}
         row.setAttribute('role','listitem');row.appendChild(el('span','place',(i+1)+'등'));row.appendChild(avatarEl(f,'sm'));row.appendChild(el('span','player-name',f.name));
         const note=res.mode==='team'?((TEAM_INFO[f.team]?.name||'')+(win?' · 승리':' · 패배')):win?(res.mode==='champion'?'챔피언':'당첨'):i===list.length-1&&!f.alive?'첫 탈락':'';
         row.appendChild(el('span','rank-note',note));group.appendChild(row);
