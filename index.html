@@ -1004,6 +1004,38 @@
     .map-dialog .map-mechanic > span:last-child { min-width:0; overflow-wrap:anywhere; word-break:keep-all; }
     .map-dialog .random-map-title { display:flex; align-items:center; gap:7px; min-width:0; }
     .map-dialog .random-map-title .mechanic-icon { flex:0 0 17px; align-self:center; }
+
+    /* Compact overlay toolbar: never reserve space from the playing field. */
+    .hud .hud-info { align-items:center; gap:6px; min-height:40px; min-width:0; }
+    .hud .hud-info > .map-pill,.hud .hud-status-group .pill { min-height:40px; display:inline-flex; align-items:center; gap:3px; }
+    .hud .hud-status-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
+    .hud .hud-status-group .pill[hidden] { display:none; }
+    .hud .hud-time { grid-column:2; grid-row:1; align-self:start; justify-self:center; display:inline-flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:7px 12px; white-space:nowrap; }
+    .hud .hud-time svg { display:block; flex:0 0 18px; width:18px; height:18px; }
+    .hud #hudElapsed { display:block; white-space:nowrap; line-height:1; }
+    .hud .hud-actions { grid-column:3; grid-row:1; }
+    #btnStop:not(:disabled) { color:#f87171; }
+    #btnStop svg rect { fill:currentColor; stroke:currentColor; }
+    .pause-panel { width:max-content; max-width:calc(100% - 20px); padding:18px clamp(10px,4vw,24px); }
+    .pause-panel strong,.pause-panel small,.pause-panel button { white-space:nowrap; word-break:keep-all; }
+    .pause-panel small { font-size:clamp(11px,3.3vw,13px); }
+    .stage.compact-hud .hud { grid-template-columns:minmax(0,1fr) auto auto; gap:8px; }
+    .stage.compact-hud .hud .hud-time { justify-self:end; }
+    .stage.compact-hud .hud .time-label { display:none; }
+    .stage.compact-hud .hud .hud-info { grid-column:1; grid-row:1; }
+    .stage.compact-hud .hud .hud-status-group .pill { min-height:30px; }
+    .stage.narrow-hud .hud { grid-template-columns:minmax(0,1fr) auto auto; gap:5px; }
+    .stage.narrow-hud .hud .hud-info { display:contents; }
+    .stage.narrow-hud .hud .hud-info > .map-pill { grid-column:1; grid-row:1; align-self:center; justify-self:start; display:inline-flex; min-height:34px; max-width:100%; overflow:hidden; }
+    .stage.narrow-hud #hudMapName { overflow:hidden; text-overflow:ellipsis; }
+    .stage.narrow-hud .hud-status-group { grid-column:1 / -1; grid-row:2; gap:4px; }
+    .stage.narrow-hud .hud .hud-status-group .pill { min-height:26px; }
+    .stage.narrow-hud .hud .hud-time { min-height:36px; padding:5px 8px; gap:5px; }
+    .stage.narrow-hud .hud .hud-time svg { flex-basis:14px; width:14px; height:14px; }
+    .stage.narrow-hud .hud .hud-actions { gap:5px; }
+    @media(max-width:380px) {
+      .stage.narrow-hud .hud .hud-time { min-height:34px; padding:5px 6px; gap:4px; }
+    }
   </style>
 </head>
 <body>
@@ -1103,10 +1135,12 @@
       <div class="hud" id="matchHud">
         <div class="hud-group hud-info">
           <div class="pill map-pill"><b id="hudMapName">네온 콜로세움</b></div>
-          <div class="pill phase" id="hudPhasePill"><b id="hudPhase">대기 중</b></div>
-          <div class="pill" id="hudStatusPill">샘플 <b>4</b>명</div>
-          <div class="pill zone-pill">안전구역 <b id="hudZone">100%</b></div>
-          <div class="pill target-pill" id="hudTarget" hidden></div>
+          <div class="hud-status-group">
+            <div class="pill phase" id="hudPhasePill"><b id="hudPhase">대기 중</b></div>
+            <div class="pill" id="hudStatusPill">샘플 <b>4</b>명</div>
+            <div class="pill zone-pill">안전구역 <b id="hudZone">100%</b></div>
+            <div class="pill target-pill" id="hudTarget" hidden></div>
+          </div>
         </div>
         <div class="hud-time" title="실제 경기 진행 시간 (일시정지 시간 제외)"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg><span class="time-label">경과 시간</span><b id="hudElapsed">00:00</b></div>
         <div class="hud-actions">
@@ -1396,15 +1430,14 @@
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
-      // Reserve visual overlay space without changing physics coordinates.
+      // Keep full canvas area available independently of toolbar layout.
       const mobile = isMobileCombat();
       stageArea.classList.toggle('mobile-combat', mobile);
-      stageArea.classList.toggle('narrow-hud',viewW<760);
+      stageArea.classList.toggle('compact-hud',viewW<1100);
+      stageArea.classList.toggle('narrow-hud',viewW<600);
       updateHudSpacing();
       stageArea.classList.toggle('short-combat', mobile && viewH < 420);
-      const displayRadius = Math.min(viewW, viewH) * 0.45;
-      const reservedRadius = mobile && viewH >= 420 ? Math.min(displayRadius, Math.max(viewH * 0.29, (viewH - 218) / 2)) : displayRadius;
-      worldScale = reservedRadius / WORLD_R;
+      worldScale = Math.min(viewW, viewH) * 0.45 / WORLD_R;
       floorCache = null;
       initAmbient();
       if (paused && !headlessMode) renderArena(simTime);
