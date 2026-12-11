@@ -1463,7 +1463,7 @@
     /* Sidebar settings: compact mode-specific content, expanding spacing only on tall desktop displays. */
     .sidebar .settings-section{min-width:0;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:10px;}
     .sidebar .sidebar-main{gap:12px;overflow-anchor:none;}
-    .sidebar .fold-card[hidden],.sidebar .fold-body[hidden],.sidebar .fold-summary[hidden],.sidebar #rosterSummaryCards[hidden],.sidebar #rosterOpenCards[hidden],.sidebar #foldNextRoster[hidden],.sidebar #teamSummaryCards[hidden]{display:none!important;}
+    .sidebar .fold-card[hidden],.sidebar .fold-body[hidden],.sidebar .fold-summary[hidden],.sidebar #rosterSummaryCards[hidden],.sidebar #rosterOpenCards[hidden],.sidebar #teamSummaryCards[hidden]{display:none!important;}
     .sidebar .fold-card{container-type:inline-size;container-name:setting-card;}
     .sidebar .fold-head{display:grid;grid-template-columns:max-content minmax(0,1fr) 24px;grid-template-areas:'title summary chevron';align-items:center;gap:0 6px;width:100%;background:none;border:0;color:var(--text);text-align:left;font:inherit;font-weight:750;min-height:36px;}
     .sidebar .fold-head[aria-expanded="true"]{grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:'title chevron';}
@@ -1613,7 +1613,6 @@
           <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5"/></svg>초기화</button>
           <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>링크 복사</button>
         </div>
-          <button type="button" class="fold-next" id="foldNextRoster" onclick="completeSettingCard('Roster')">명단 설정 완료<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
       </div>
       <div class="settings-section fold-card" id="foldCardExtra" hidden>
@@ -1646,7 +1645,7 @@
         <div id="rankSelectionSummary" aria-live="polite"></div>
         <div id="rankHint" class="hint">참가자를 입력한 뒤 당첨될 등수를 선택하세요.</div>
       </div>
-          <button type="button" class="fold-next" id="foldNextExtra" onclick="completeSettingCard('Extra')">팀 편성 완료<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="fold-next" id="foldNextExtra" onclick="completeSettingCard()">팀 편성 완료<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
       </div>
 
@@ -2511,9 +2510,8 @@
       const rosterOpen=openSettingCards.has('Roster'),rosterSummary=$('rosterSummaryCards'),teamSummary=$('teamSummaryCards');
       const teamMode=gameMode==='team';
       if(rosterSummary)rosterSummary.hidden=rosterOpen||teamMode;
-      const rosterOpenCards=$('rosterOpenCards'),rosterNext=$('foldNextRoster');
+      const rosterOpenCards=$('rosterOpenCards');
       if(rosterOpenCards)rosterOpenCards.hidden=teamMode;
-      if(rosterNext)rosterNext.hidden=teamMode;
       if(teamSummary)teamSummary.hidden=gameMode!=='team'||openSettingCards.has('Extra');
       if(wasRosterOpen!==rosterOpen){const grid=$(rosterOpen?'participantOpenChips':'participantChips');if(grid)grid.scrollTop=rosterScroll;}
       if(!openSettingCards.has('Roster'))setRosterHelp(false);
@@ -2535,22 +2533,16 @@
       else if(target.top<bounds.top)main.scrollTop+=target.top-bounds.top-8;
     }
 
-    function completeSettingCard(key) {
+    function completeSettingCard() {
       if(running||pendingResult)return;
       const names=effectiveNames();
       if(names.length<2){setOpenSettingCards(['Roster']);setText('noticeMsg','2명 이상 입력하거나 빈칸으로 샘플 대결을 시작하세요.');return;}
-      if(key==='Roster') {
-        const next=gameMode==='champion'?'Map':'Extra';
-        setOpenSettingCards(['Roster',next]);
-        revealSettingHead(next);
-      }else if(key==='Extra'){
-        if(gameMode==='team'){
-          const [a,b]=teamCounts(ensureTeamPreview(names));
-          if(!a||!b){setOpenSettingCards(['Roster','Extra']);setText('noticeMsg','두 팀 모두 1명 이상 있어야 합니다.');return;}
-        }else if(gameMode==='rank'&&normalizeRanks(selectedRanks,names.length,winCount).length!==winCount)return;
-        setOpenSettingCards(['Extra','Map']);
-        revealSettingHead('Map');
-      }
+      if(gameMode==='team'){
+        const [a,b]=teamCounts(ensureTeamPreview(names));
+        if(!a||!b){setOpenSettingCards(['Roster','Extra']);setText('noticeMsg','두 팀 모두 1명 이상 있어야 합니다.');return;}
+      }else if(gameMode==='rank'&&normalizeRanks(selectedRanks,names.length,winCount).length!==winCount)return;
+      setOpenSettingCards(['Extra','Map']);
+      revealSettingHead('Map');
     }
 
     function syncSettingCards() {
@@ -2582,7 +2574,6 @@
       const summaryRing=mapChoice==='random'&&!(locked||lastResult)?'#94a3b8':MAP_CONFIGS[mapChoice==='random'?currentMapKey:mapChoice].ring;
       mapSummary.style.setProperty('--map-summary-dark',summaryRing);
       mapSummary.style.setProperty('--map-summary-light',mix(summaryRing,'b',.48));
-      const next=$('foldNextRoster');if(next)next.disabled=locked||n<2;
       const end=$('foldNextExtra');
       if(end){end.firstChild.textContent=gameMode==='rank'?'순위 선택 완료':'팀 편성 완료';end.disabled=locked||!validExtra||n<2;}
       FOLD_KEYS.forEach(k=>{const head=$('foldHead'+k);if(head)head.disabled=false;});
