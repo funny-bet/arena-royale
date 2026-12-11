@@ -1381,8 +1381,8 @@
     .stage .record-save-actions a{background:#263449;color:#f1f5fb;border-color:#465570;}
     .result-detail-toggle{width:100%;}
     @media(prefers-reduced-motion:reduce){.result-unified .result-support svg{animation:none;}}
-    /* Keep support in the regular settings scroll flow on desktop and touch. */
-    .sidebar-main > .support-footer{position:static;margin:0;flex:0 0 auto;padding-top:var(--ui-gap);}
+    /* Reserve a footer outside the scrollable settings on desktop and touch. */
+    .sidebar > .support-footer{position:static;margin:0;flex:0 0 auto;padding-top:6px;gap:3px;}
     .sidebar #btnSupport:disabled,html[data-theme="light"] .sidebar #btnSupport:disabled{opacity:1;filter:none;}
     /* Sync a subtle text highlight with the existing two-second cup motion. */
     .sidebar #btnSupport,.result-unified .result-support{--coffee-text-glow:#fff0c9;--coffee-shadow:#ffc66d33;}
@@ -1407,7 +1407,9 @@
     .sidebar .roster-actions{margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
     .sidebar .roster-actions .btn{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;}
     .sidebar .roster-actions svg{width:14px;height:14px;flex:none;color:var(--accent);}
-    .sidebar textarea{max-height:100px;}
+    .sidebar #participantsInput{box-sizing:border-box;line-height:1.5;padding:6px 9px;height:calc(3em + 14px);min-height:calc(3em + 14px);max-height:calc(3em + 14px);resize:none;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;}
+    .sidebar #participantsInput::-webkit-scrollbar{display:block;width:5px;}
+    .sidebar #participantsInput::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px;}
     .sidebar .participant-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-height:56px;overflow:auto;}
     .sidebar .participant-chips:empty,.sidebar[data-mode="team"] .participant-chips{display:none;}
     .sidebar .participant-chips .name-chip{min-height:24px;padding:3px 5px;min-width:0;}
@@ -1426,10 +1428,17 @@
     .sidebar #optTeam .hint{font-size:var(--ui-small);}
     .sidebar .map-mechanic-summary{display:flex;flex-direction:column;gap:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-top:7px;color:var(--muted);font-size:var(--ui-small);line-height:1.45;overflow-wrap:anywhere;}
     .sidebar .map-mechanic-summary strong{color:var(--accent);font-weight:700;}
-    .sidebar .support-footer .feedback-row{justify-content:flex-end;}
-    @media(min-width:861px) and (min-height:900px){.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .sidebar-main{gap:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .settings-section{padding-bottom:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .seg button{padding-top:14px;padding-bottom:14px;}}
+    .sidebar .support-footer .feedback-row{justify-content:center;}
+    .sidebar .support-footer .feedback-row a{padding:4px 8px;}
+    .sidebar #btnSupport{min-height:34px;padding:5px 4px;}
+    .sidebar .guide-link{align-self:center;color:var(--muted);background:none;border:0;font-size:var(--ui-small);padding:3px 6px;line-height:1.4;cursor:pointer;}
+    .sidebar .guide-link:hover{color:var(--accent);text-decoration:underline;}
+    .sidebar .guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+    @media(min-width:861px) and (max-height:1000px){.sidebar .sidebar-main{gap:7px;}.sidebar .settings-section{padding-bottom:7px;}.sidebar .seg button{padding-top:8px;padding-bottom:8px;}.sidebar .compact-details{padding:6px 9px;}}
+    @media(max-height:500px){.sidebar > .support-footer{gap:0;padding-top:3px;}.sidebar #btnSupport{min-height:30px;padding:3px 4px;}.sidebar .support-footer .feedback-row a{padding:2px 6px;}}
+    @media(min-width:861px) and (min-height:1001px){.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .sidebar-main{gap:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .settings-section{padding-bottom:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .seg button{padding-top:14px;padding-bottom:14px;}}
     @media(min-width:861px) and (max-height:850px){.sidebar:is([data-mode="team"],[data-mode="rank"]) .sidebar-main{gap:6px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .settings-section{padding-bottom:6px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .map-mechanic-summary{padding:5px 7px;}.sidebar .team-col .names{max-height:78px;}.sidebar .rank-picks{max-height:90px;}}
-    @media(min-width:861px) and (max-height:760px){.sidebar .sidebar-main{gap:6px;}.sidebar .settings-section{padding-bottom:5px;}.sidebar textarea{max-height:76px;}.sidebar .map-mechanic-summary{padding:5px 7px;}.sidebar .team-col .names{max-height:68px;}}
+    @media(min-width:861px) and (max-height:760px){.sidebar .sidebar-main{gap:6px;}.sidebar .settings-section{padding-bottom:5px;}.sidebar .map-mechanic-summary{padding:5px 7px;}.sidebar .team-col .names{max-height:68px;}}
     .shp-octagon{clip-path:polygon(95.27% 31.25%,95.27% 68.75%,68.75% 95.27%,31.25% 95.27%,4.73% 68.75%,4.73% 31.25%,31.25% 4.73%,68.75% 4.73%);}
     .shp-cross{clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%);}
     .shp-star6{clip-path:polygon(50.00% 1.00%,63.54% 26.54%,92.44% 25.50%,77.09% 50.00%,92.44% 74.50%,63.54% 73.46%,50.00% 99.00%,36.46% 73.46%,7.56% 74.50%,22.91% 50.00%,7.56% 25.50%,36.46% 26.54%);}
@@ -1516,17 +1525,13 @@
 
         <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
       </div>
-      <details class="arena-tip compact-details">
-        <summary>게임 방법 및 역전 규칙</summary>
-        <p>이름을 입력하고 대결을 시작하세요. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p>
-        <p>체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b> (개인전 기준). 아이템과 맵 기믹으로 승부가 뒤집힐 수 있어요.</p>
-      </details>
+      <button type="button" class="guide-link" onclick="openGameGuide()">게임 방법 및 역전 규칙 ↗</button>
       <details class="update-info compact-details"><summary>최근 업데이트</summary><p>사이드바 개선 · 최대 30명 · 캐릭터 도형 12종 · 오각형 아레나 추가</p></details>
+      </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>개발자 카페인 충전해주기</span></button>
         <p class="support-note">즐겨주시는 것만으로도 감사합니다.</p>
         <div class="feedback-row"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
-      </div>
       </div>
       <dialog id="mapDialog" class="map-dialog" aria-labelledby="mapDialogTitle">
         <div class="map-dialog-head"><div><h2 id="mapDialogTitle">아레나 선택</h2><p>전장마다 다른 위험과 역전의 기회가 있습니다.</p></div><button type="button" class="icon-btn map-close" aria-label="아레나 선택 닫기" onclick="closeMapPicker()">×</button></div>
@@ -1655,7 +1660,7 @@
         <article class="about-map" data-about-map="compress"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>압축 박스</h4><p>사각형 · 안전구역 압축</p></div></article>
       </div>
 
-      <h3>사용 방법</h3>
+      <h3 id="gameGuideTitle" tabindex="-1">사용 방법</h3>
       <ol class="about-grid about-steps">
         <li class="about-card"><h4>참가자 입력</h4><p>2~30명의 이름을 쉼표 또는 줄바꿈으로 입력합니다. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p></li>
         <li class="about-card"><h4>게임 설정</h4><p>당첨 방식과 아레나를 선택합니다. 순위 지정은 당첨 인원을 먼저 정한 후 등수를 선택하세요.</p></li>
@@ -1664,6 +1669,7 @@
 
       <h3>자주 묻는 질문</h3>
       <div class="about-faq">
+        <details id="comebackGuide"><summary>역전 규칙은 어떻게 적용되나요?</summary><p>개인전 기준 체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b>가 적용됩니다. 아이템과 맵 기믹으로 승부가 뒤집힐 수 있습니다.</p></details>
         <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
         <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
         <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
@@ -2110,11 +2116,11 @@
 
     function fighterRadius(total) { return total <= 4 ? 23 : total <= 8 ? 21 : total <= 12 ? 18 : total <= 18 ? 16 : total <= 24 ? 14.5 : 13; }
 
-    function createFighterObj(name, origIdx, slotIdx, total, team, power) {
+    function createFighterObj(name, origIdx, slotIdx, total, team, power, appearanceIdx=origIdx) {
       const r = fighterRadius(total);
       const ang = (Math.PI * 2 * slotIdx) / Math.max(total, 1) - Math.PI / 2;
       const dist = total === 1 ? 0 : total === 2 ? 140 : total <= 12 ? 170 : 205;
-      const colorIndex=origIdx+Math.floor(origIdx/SHAPE_ORDER.length);
+      const colorIndex=appearanceIdx+Math.floor(appearanceIdx/SHAPE_ORDER.length);
       const color=team?TEAM_INFO[team].shades[colorIndex%TEAM_INFO[team].shades.length]:COLOR_ORDER[colorIndex%COLOR_ORDER.length];
       const maxHp = Math.round(100 * power);
       return {
@@ -2123,7 +2129,7 @@
         hp: maxHp, maxHp, hpShown: maxHp, dmgMult: power,
         alive: true, kills: 0, dmgDealt: 0, crownMs: 0, outAt: 0, outBy: '',
         lastHitAt: -1e9, nextShotAt: 0, rageUntil: 0, shieldUntil: 0,
-        shape: SHAPE_ORDER[origIdx % SHAPE_ORDER.length], spin: ang,
+        shape: SHAPE_ORDER[appearanceIdx % SHAPE_ORDER.length], spin: ang,
         bumperAt: -1e9, coreAt: -1e9, portalAt: -1e9, minHp: maxHp,
         flash: 0, squash: 0, sqAng: 0, bob: slotIdx * 0.9,
         z: 0, zv: 0, hop: 0, crownHit: 0,
@@ -2257,7 +2263,7 @@
       const manual = teamPickMode === 'manual';
       names.forEach((n, i) => {
         const s = document.createElement(manual ? 'button' : 'span');
-        const f=fighters[i]||createFighterObj(n,i,i,names.length,teamMap.get(i),1);
+        const f=fighters[i]||createFighterObj(n,i,i,names.length,teamMap.get(i),1,isSampleInput()?SAMPLE_NAMES.indexOf(n):i);
         s.className='team-member';s.title=n;
         s.appendChild(avatarEl(f));s.appendChild(el('span','member-name',n));
         if (manual) {
@@ -2290,7 +2296,6 @@
 
     function onNamesInput() {
       if (running || pendingResult) return;
-      autoGrowNames();
       if (lastResult) {
         resetMatch();
         return;
@@ -2414,13 +2419,6 @@
       updateRankLabel();
     }
 
-    function autoGrowNames() {
-      const ta = $('participantsInput');
-      if (!ta || !ta.style || typeof ta.scrollHeight !== 'number') return;
-      ta.style.height = 'auto';
-      const max=typeof window.getComputedStyle==='function'?parseFloat(window.getComputedStyle(ta).maxHeight)||100:100;
-      ta.style.height = `${Math.min(max, Math.max(64, ta.scrollHeight + 2))}px`;
-    }
 
     const MAP_KEYWORDS = { neon: '레이저', lava: '화산 분화', ice: '범퍼·돌풍', space: '블랙홀', rift: '포털', collapse: '바닥 붕괴', prison:'전기 감옥',compress:'구역 압축', random: '매 판 무작위' };
     const MAP_CARD_DETAILS = {
@@ -2470,6 +2468,16 @@
         art.style.setProperty('--arena-art-glow',rgba(map.ring,.25));
         art.replaceChildren(mapPreview(key));
       });
+    }
+
+    function openGameGuide() {
+      const layout=$('gameLayout'),title=$('gameGuideTitle'),rules=$('comebackGuide');
+      if(!title)return;
+      if(layout?.classList.contains('settings-open'))setMobileSettings(false);
+      if(rules)rules.open=true;
+      const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      title.focus({preventScroll:true});
+      title.scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
     }
 
     function returnToArena() {
@@ -3186,7 +3194,8 @@
 
       fighters = order.map((it, slot) => {
         const tm = teamMap ? teamMap.get(it.origIdx) : null;
-        const f = createFighterObj(it.name, it.origIdx, slot, order.length, tm, tm ? power[tm] : 1);
+        const appearanceIdx=opts.fromUI&&isSampleInput()?SAMPLE_NAMES.indexOf(it.name):it.origIdx;
+        const f = createFighterObj(it.name, it.origIdx, slot, order.length, tm, tm ? power[tm] : 1, appearanceIdx<0?it.origIdx:appearanceIdx);
         f.nextShotAt = 0;
         return f;
       });
@@ -3374,7 +3383,6 @@
       sampleOrder=SAMPLE_NAMES.slice();
       teamPreview = null;
       try{localStorage.removeItem(STORE_KEY);if(location.hash||new URLSearchParams(location.search).has('n'))history.replaceState(null,'',location.pathname);}catch(_){}
-      autoGrowNames();
       resetMatch();
     }
 
@@ -4977,7 +4985,7 @@
       list.forEach((f) => drawFighter(f, now));
       // Example pieces are render-only: never part of fighters, rankings or matches.
       if (!running && !pendingResult && !fighters.length && isSampleInput() && document.activeElement !== $('participantsInput')) {
-        if (!demoFighters) { const tm=gameMode==='team'?ensureTeamPreview(sampleOrder):null; demoFighters=sampleOrder.map((name,i)=>createFighterObj(name,i,i,sampleOrder.length,tm?tm.get(i):null,1)); }
+        if (!demoFighters) { const tm=gameMode==='team'?ensureTeamPreview(sampleOrder):null; demoFighters=sampleOrder.map((name,i)=>createFighterObj(name,i,i,sampleOrder.length,tm?tm.get(i):null,1,SAMPLE_NAMES.indexOf(name))); }
         ctx.save();
         demoFighters.forEach((f) => { ctx.save(); ctx.globalAlpha = 0.38; drawFighter(f, now); ctx.restore(); });
         ctx.restore();
@@ -5531,7 +5539,6 @@
     restoreSettings();
     applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     updateSoundButton();
-    autoGrowNames();
     layoutPreviewFighters();
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loop);
   </script>
