@@ -1350,6 +1350,26 @@
     @media(orientation:landscape) and (max-height:500px){.app-wrap.touch-layout .mobile-dock{display:none;}}
     /* Support link uses the same cup alignment in the result card. */
     .result-unified .result-support svg{transform:translateY(-2px);}
+    /* One vertical scroll surface for touch results: gestures on any row scroll the whole result. */
+    .app-wrap.touch-layout .result .r-card.result-unified,
+    .stage.mobile-toolbar .result .r-card.result-unified {
+      flex:0 0 auto;max-height:none;overflow:visible;touch-action:pan-y;
+    }
+    .app-wrap.touch-layout .result :is(.result-ranks,.result-stats-scroll,.winner-grid),
+    .stage.mobile-toolbar .result :is(.result-ranks,.result-stats-scroll,.winner-grid) {
+      max-height:none;height:auto;overflow:visible;overscroll-behavior:auto;touch-action:pan-y;
+    }
+    .app-wrap.touch-layout .result .result-stats th,
+    .stage.mobile-toolbar .result .result-stats th {position:static;}
+    .app-wrap.touch-layout .result,.stage.mobile-toolbar .result {
+      overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+    }
+    @media(pointer:coarse){
+      .result .r-card.result-unified{flex:0 0 auto;max-height:none;overflow:visible;touch-action:pan-y;}
+      .result :is(.result-ranks,.result-stats-scroll,.winner-grid){max-height:none;height:auto;overflow:visible;overscroll-behavior:auto;touch-action:pan-y;}
+      .result .result-stats th{position:static;}
+      .result{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
+    }
   </style>
 </head>
 <body>
