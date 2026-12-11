@@ -1439,7 +1439,7 @@
     .sidebar .support-footer .feedback-row{justify-content:center;}
     .sidebar .support-footer .feedback-row a{padding:4px 8px;}
     .sidebar #btnSupport{min-height:34px;padding:5px 4px;}
-    .sidebar .guide-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 5px;}
+    .sidebar > .guide-links{flex:0 0 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 5px;}
     .sidebar .guide-links .guide-separator{color:var(--line-2);font-size:var(--ui-small);}
     .sidebar .guide-link{align-self:center;color:var(--muted);background:none;border:0;font-size:var(--ui-small);padding:3px 6px;line-height:1.4;cursor:pointer;}
     .sidebar .guide-link:hover{color:var(--accent);text-decoration:underline;}
@@ -1535,11 +1535,11 @@
 
         <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
       </div>
+      </div>
       <div class="guide-links">
         <button type="button" class="guide-link" onclick="openGameGuide()">게임 방법 및 역전 규칙 ↗</button>
         <span class="guide-separator" aria-hidden="true">|</span>
         <button type="button" class="guide-link" onclick="openUpdateGuide()">최근 업데이트 ↗</button>
-      </div>
       </div>
       <div class="support-footer">
         <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>개발자 카페인 충전해주기</span></button>
