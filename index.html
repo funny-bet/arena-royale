@@ -601,7 +601,7 @@
       .map-desc { display: none; }
     }
     @media (min-width: 861px) and (max-height: 700px) {
-      .opt-box .hint, #optChampion { display: none !important; }
+      .opt-box .hint { display: none !important; }
     }
 
     /* ---------- UI renewal: typography, compact controls, support ---------- */
@@ -690,7 +690,6 @@
     .sidebar .support-footer { margin-top: 0; flex: none; }
     .sidebar .support-note { margin: 0; }
     .seg button { padding: 7px 3px; gap: 2px; }
-    #optChampion { padding: 6px 9px; margin-top: 5px; }
     .names-heading .sec-label { margin-bottom: 5px; }
     .participant-chips { max-height: 48px; }
     .map-picker { width: 100%; text-align: left; gap: 11px; min-height: 54px; padding: 9px 12px; color: var(--text); }
@@ -1594,9 +1593,6 @@
           <button type="button" id="modeRank" aria-pressed="false" onclick="setGameMode('rank',true)"><svg class="mode-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>순위 지정<small>원하는 등수</small></button>
         </div>
 
-        <div id="optChampion" class="opt-box">
-          <div class="hint">최후까지 살아남은 1인이 승리합니다.</div>
-        </div>
         </div>
       </div>
 
