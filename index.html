@@ -268,6 +268,14 @@
     canvas { display: block; width: 100%; height: 100%; }
     .hud { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 6; }
     .hud-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fs-btn { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 7px 10px; color: #cbd5e1; font: inherit; }
+    .fs-btn[hidden] { display: none; }
+    .fs-btn:hover { color: #fff; border-color: rgba(148, 163, 184, 0.45); }
+    .fs-btn .ico-shrink { display: none; }
+    .stage.is-fs .fs-btn .ico-expand { display: none; }
+    .stage.is-fs .fs-btn .ico-shrink { display: block; }
+    .stage:fullscreen { width: 100vw; height: 100vh; min-height: 0; }
+    .stage:-webkit-full-screen { width: 100vw; height: 100vh; min-height: 0; }
     .pill {
       background: rgba(5, 9, 20, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.18);
@@ -419,6 +427,15 @@
       border-radius: 999px; padding: 10px 18px; font-size: 0.86rem; font-weight: 900; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
     .reopen-btn.show { display: block; }
+    /* 전체화면에서는 왼쪽 패널이 가려지므로 경기장 안에 시작 버튼을 표시 */
+    .stage-start {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; display: none;
+      border: none; border-radius: 16px; padding: 16px 30px; font-family: inherit; font-size: 1.25rem; font-weight: 900;
+      color: #04111f; background: linear-gradient(135deg, #38bdf8, #818cf8); cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    .stage-start:hover { filter: brightness(1.08); }
+    .stage.is-fs:not(.locked) .stage-start { display: block; }
     @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(0.92); } to { opacity: 1; transform: none; } }
     .r-tag { display: inline-block; font-size: 0.74rem; font-weight: 900; letter-spacing: 0.12em; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
     .r-tag.gold { color: #fde68a; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.45); }
@@ -699,6 +716,7 @@
         <div class="hud-group">
           <div class="pill map-pill"><b id="hudMapName">네온 콜로세움</b></div>
           <div class="pill">안전구역 <b id="hudZone">100%</b></div>
+          <button type="button" id="btnFullscreen" class="pill fs-btn" title="전체화면" aria-label="전체화면으로 보기" onclick="toggleFullscreen()" hidden><svg class="ico-expand" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ico-shrink" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
       <div id="teamGauge" class="team-gauge"><i class="a" id="teamGaugeA"></i><i class="b" id="teamGaugeB"></i></div>
@@ -714,6 +732,7 @@
       <div id="killFeed" class="kill-feed"></div>
       <div id="rankStrip" class="rank-strip"></div>
       <button type="button" id="btnReopen" class="reopen-btn" onclick="reopenResult()">🏆 결과 다시 보기</button>
+      <button type="button" id="btnStageStart" class="stage-start" onclick="startMatch()">⚡ 대결 시작</button>
       <div class="result" id="resultModal"><div class="r-card" id="resultCard" role="dialog" aria-modal="true" aria-label="경기 결과"></div></div>
     </main>
   </div>
@@ -964,12 +983,43 @@
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
       // 사이드바를 24px 넓힌 만큼 보정해 데스크톱에서 경기장 원 크기를 이전과 동일하게 유지
-      const sideExtra = typeof window.matchMedia === 'function' && !window.matchMedia('(max-width: 860px)').matches ? 24 : 0;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const sideExtra = !isFs && typeof window.matchMedia === 'function' && !window.matchMedia('(max-width: 860px)').matches ? 24 : 0;
       worldScale = (Math.min(viewW + sideExtra, viewH) * 0.44) / WORLD_R;
       floorCache = null;
       initAmbient();
     }
     if (window.addEventListener) window.addEventListener('resize', resizeArena);
+
+    // ================= 전체화면 (경기장 영역만) =================
+    // 아이폰 사파리처럼 요소 전체화면을 지원하지 않는 브라우저에서는 버튼을 숨김
+    const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function toggleFullscreen() {
+      try {
+        if (isFullscreen()) {
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else {
+          const req = stageArea.requestFullscreen || stageArea.webkitRequestFullscreen;
+          const r = req && req.call(stageArea);
+          if (r && typeof r.catch === 'function') r.catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function onFullscreenChange() {
+      const on = isFullscreen();
+      stageArea.classList.toggle('is-fs', on);
+      const b = $('btnFullscreen');
+      if (b) { b.title = on ? '전체화면 종료' : '전체화면'; b.setAttribute('aria-label', on ? '전체화면 종료' : '전체화면으로 보기'); }
+      resizeArena();
+      requestAnimationFrame(resizeArena);
+    }
+    if (fsSupported && document.addEventListener) {
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+      const fb = $('btnFullscreen');
+      if (fb) fb.hidden = false;
+    }
 
     function parsePlayers(rawInput) {
       const raw = typeof rawInput === 'string' ? rawInput : ($('participantsInput')?.value || '');
@@ -1129,6 +1179,7 @@
       ['modeChampion', 'modeTeam', 'modeRank', 'participantsInput', 'btnStart', 'btnShuffle', 'btnReset', 'btnRebalanceTeam'].forEach((id) => {
         const el = $(id); if (el) el.disabled = locked;
       });
+      stageArea.classList.toggle('locked', locked);
       document.querySelectorAll('.map-card, .rank-ctl, .team-ctl').forEach((el) => { el.disabled = locked; });
     }
 
