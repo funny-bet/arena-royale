@@ -26,7 +26,7 @@ async function checkLayout(browser, url, label, options) {
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => !!window.ArenaTest);
-    assert.equal(await page.locator('.seg button.active').count(), 0, label + ': no initial mode');
+    assert.equal(await page.locator('#foldBodyMode .seg button.active').count(), 0, label + ': no initial mode');
     assert.equal(await page.locator('#foldHeadMode').getAttribute('aria-expanded'), 'true');
     assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#foldHeadMap').getAttribute('aria-expanded'), 'false');
