@@ -1,0 +1,678 @@
+{
+  "reference": "e89d8c87afef7f46942feed4e1a2f9d48a021cfd",
+  "threshold": 0.0001,
+  "results": [
+    {
+      "name": "wide-desktop-dark-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-dark-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "wide-desktop-light-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-dark-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "desktop-light-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-dark-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "short-desktop-light-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-champion-4-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-team-17-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-rank-12-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-dark-team-30-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-initial.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-roster.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-team-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-rank-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-map-settings.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-champion-4-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-champion-4-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-champion-4-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-team-17-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-team-17-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-team-17-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-rank-12-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-rank-12-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-rank-12-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-team-30-closed.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-team-30-details.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    },
+    {
+      "name": "mobile-light-team-30-footer.png",
+      "pixels": 0,
+      "ratio": 0,
+      "pass": true
+    }
+  ]
+}
