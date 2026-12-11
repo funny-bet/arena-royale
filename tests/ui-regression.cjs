@@ -12,6 +12,7 @@ const server = createServer((req, res) => {
   } else { res.writeHead(404); res.end(); }
 });
 const layouts = [
+  ['wide-desktop', { viewport: { width: 1600, height: 900 }, reducedMotion: 'no-preference' }],
   ['desktop', { viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' }],
   ['short-desktop', { viewport: { width: 1280, height: 650 }, reducedMotion: 'no-preference' }],
   ['mobile', { ...devices['iPhone 13'], reducedMotion: 'no-preference' }]
@@ -31,6 +32,17 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#foldHeadMap').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#btnStart').isDisabled(), true);
+    const hud = await page.evaluate(() => {
+      const stage = document.getElementById('stageArea'), timer = document.querySelector('.hud-time');
+      const a = stage.getBoundingClientRect(), b = timer.getBoundingClientRect();
+      return { wide: !stage.classList.contains('compact-hud') && !stage.classList.contains('mobile-toolbar'), position: getComputedStyle(timer).position, centerError: Math.abs(a.left+a.width/2-b.left-b.width/2) };
+    });
+    if (hud.wide) assert.ok(hud.position === 'absolute' && hud.centerError <= 2, 'wide timer centered');
+    else assert.notEqual(hud.position, 'absolute', 'compact timer in controls');
+    assert.equal(await page.evaluate(() => [[390,760,80],[320,480,100],[844,340,80],[390,650,130]].every(([w,h,b])=>[true,false].every(duel=>{const g=mobileArenaGeometry(w,h,b,duel);return Math.abs(g.radius-Math.min(w,h)*.45)<.001&&g.center-g.radius>=-.001&&g.center+g.radius<=h+.001;}))),true,'arena size preserved');
+    mkdirSync(join(__dirname,'..','test-results'),{recursive:true});
+    const capture = name => page.screenshot({path:join(__dirname,'..','test-results',label+'-'+name+'.png'),animations:'disabled'});
+    await capture('initial');
 
     await page.locator('#modeChampion').click();
     assert.equal(await page.locator('#foldHeadMode').getAttribute('aria-expanded'), 'false');
@@ -66,6 +78,7 @@ async function checkLayout(browser, url, label, options) {
     await page.locator('#foldHeadExtra').click();
     assert.equal(await columns('#teamANames'), 4);
     assert.equal(await columns('#teamBNames'), 4);
+    await capture('team-settings');
 
     // Use the real simulation, not a mock result or hard-coded winner.
     for (const mode of ['champion', 'team', 'rank']) {
@@ -123,9 +136,15 @@ async function checkLayout(browser, url, label, options) {
         return r.top >= m.top - 2 && r.bottom <= m.bottom + 2;
       });
       assert.ok(reachable, 'footer reachable');
+      await capture(mode+'-result');
       await card.locator('.r-close').evaluate(e => e.click());
-      await page.evaluate(() => selectMap('ice'));
-      assert.equal(await page.evaluate(() => fighters.filter(f => f.alive).length), 4, 'all roster restored on map change');
+      await page.evaluate(mode => {
+        if(mode==='champion')setGameMode('team');
+        else if(mode==='team')reshuffleTeamsPreview();
+        else selectMap('ice');
+      },mode);
+      assert.equal(await page.evaluate(() => lastResult===null&&fighters.filter(f=>f.alive).length===4),true,'changed setup resets completed match');
+      assert.equal(await page.locator('#btnReopen').isVisible(),false,'stale result hidden');
     }
     assert.deepEqual(errors, []);
     console.log('PASS ' + label);
