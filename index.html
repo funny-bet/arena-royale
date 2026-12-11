@@ -1356,6 +1356,14 @@
     .sidebar-main::-webkit-scrollbar,.result::-webkit-scrollbar,.record-dialog::-webkit-scrollbar,.privacy-dialog::-webkit-scrollbar{display:block;width:5px;}
     .sidebar-main::-webkit-scrollbar-thumb,.result::-webkit-scrollbar-thumb,.record-dialog::-webkit-scrollbar-thumb,.privacy-dialog::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;}
     @media(prefers-reduced-motion:reduce){.result .r-card,.toast,.result-detail-toggle{animation:none;transition:none;}}
+    /* Only show the settings-sheet close control on the touch layout. */
+    #btnCloseMobileSettings{display:none;}
+    .app-wrap.touch-layout.settings-open #btnCloseMobileSettings{display:grid;}
+    .privacy-dialog{position:fixed;inset:0;margin:auto;}
+    .result-unified .result-support svg{transform:translateY(-2px);transform-origin:50% 65%;animation:coffee-wiggle 2s ease-in-out infinite;}
+    .stage .record-save-actions a{background:#263449;color:#f1f5fb;border-color:#465570;}
+    .result-detail-toggle{width:100%;}
+    @media(prefers-reduced-motion:reduce){.result-unified .result-support svg{animation:none;}}
   </style>
 </head>
 <body>
@@ -1821,7 +1829,7 @@
       const more=$('btnMobileMore');if(!more)return;
       const live=running&&!pendingResult,layout=$('gameLayout');
       more.dataset.record=recordState;
-      const rec=$('mobileRecordAction');rec.hidden=!recordingSupported();rec.disabled=$('btnRecord').disabled;
+      const rec=$('mobileRecordAction');rec.hidden=!recordingSupported()&&!lastRecording;rec.disabled=$('btnRecord').disabled&&!lastRecording;
       setText('mobileRecordLabel',recordState==='recording'?'녹화 종료 및 저장':recordState==='armed'?'녹화 예약 취소':recordState==='saving'?'영상 저장 중':'경기 녹화');
       $('mobileStopAction').hidden=!live;
       const settings=$('mobileSettingsAction');settings.hidden=!layout?.classList.contains('touch-layout')||isFullscreen();
@@ -1834,7 +1842,7 @@
     function mobileAction(action){
       closeMobileMenu();
       if(action==='settings'){setMobileSettings(true);return;}
-      if(action==='record'){toggleRecording();return;}
+      if(action==='record'){if(!recordingSupported()&&lastRecording)openRecordingSaveDialog();else toggleRecording();return;}
       if(action==='stop'){stopMatch();return;}
       if(action==='sound'){toggleSound();syncMobileControls();return;}
       if(action==='theme'){toggleTheme();syncMobileControls();return;}
@@ -3029,11 +3037,13 @@
     const STORE_KEY = 'arenaRoyale.last';
     let matchShareUrl=SITE_URL;
     function openPrivacy(){
-      setText('analyticsPreference',window['ga-disable-G-1NFV73M985']?'방문 통계 수집 켜기':'방문 통계 수집 끄기');
+      $('analyticsPreference').disabled=false;
+      let off=Boolean(window['ga-disable-G-1NFV73M985']);try{off=localStorage.getItem('arenaRoyale.analytics')==='off';}catch(_){}
+      setText('analyticsPreference',off?'방문 통계 수집 켜기':'방문 통계 수집 끄기');
       const d=$('privacyDialog');if(d&&!d.open)d.showModal();
     }
     function toggleAnalyticsPreference(){
-      const off=!window['ga-disable-G-1NFV73M985'];
+      let off=!window['ga-disable-G-1NFV73M985'];try{off=localStorage.getItem('arenaRoyale.analytics')!=='off';}catch(_){}
       try{localStorage.setItem('arenaRoyale.analytics',off?'off':'on');}
       catch(_){showToast('브라우저 저장 설정을 변경할 수 없습니다.');return;}
       if(off)window['ga-disable-G-1NFV73M985']=true;
@@ -3160,7 +3170,7 @@
       const ta = $('participantsInput');
       if (ta) ta.value = '';
       teamPreview = null;
-      try{localStorage.removeItem(STORE_KEY);}catch(_){}
+      try{localStorage.removeItem(STORE_KEY);if(location.hash||new URLSearchParams(location.search).has('n'))history.replaceState(null,'',location.pathname);}catch(_){}
       autoGrowNames();
       resetMatch();
     }
@@ -3409,6 +3419,7 @@
       card.appendChild(support);
       modal.classList.add('show');
       modal.scrollTop=0;
+      closeBtn.focus({preventScroll:true});
     }
 
     function closeResult() {
@@ -3419,6 +3430,7 @@
       if (lastResult && !running && btn) {
         btn.style.bottom = '24px';
         btn.classList.add('show');
+        btn.focus({preventScroll:true});
       }
     }
 
@@ -4948,13 +4960,9 @@
           c.fillStyle='#ffe49a'; c.font='600 '+size+'px Pretendard, sans-serif'; c.fillText(toast.textContent,w/2,h-size*1.2,w-16);
         }
       } else {
-        c.fillStyle='rgba(5,9,20,.85)'; c.fillRect(w*.08,h*.32,w*.84,h*.36);
-        c.textAlign='center'; c.fillStyle='#f6c453'; c.font='800 '+Math.max(18,size*1.6)+'px Pretendard, sans-serif';
-        c.fillText(finalResult.mode==='team'?'승리 팀':finalResult.mode==='rank'?'당첨 결과':'챔피언',w/2,h*.43,w*.76);
-        c.fillStyle='#f1f5fb'; c.font='650 '+Math.max(14,size*1.25)+'px Pretendard, sans-serif';
+        // Draw one complete ranking panel rather than overlapping the old winner card.
         const winners=finalResult.winners||[];
         const label=winners.slice(0,6).join(', ')+(winners.length>6?' 외 '+(winners.length-6)+'명':'');
-        c.fillText(label,w/2,h*.56,w*.76);
         const ranks=finalResult.ranking||[],cols=Math.ceil(ranks.length/10),rows=Math.ceil(ranks.length/Math.max(1,cols));
         c.fillStyle='rgba(5,9,20,.96)';c.fillRect(w*.04,h*.12,w*.92,h*.80);
         c.textAlign='center';c.fillStyle='#f6c453';c.font='800 '+Math.max(12,size*1.2)+'px Pretendard, sans-serif';c.fillText(finalResult.mode==='team'?'승리 팀':finalResult.mode==='rank'?'당첨 결과':'챔피언',w/2,h*.18,w*.86);
@@ -5072,6 +5080,7 @@
       setText('recordFileName',lastRecording.name+' · '+(lastRecording.blob.size/1048576).toFixed(1)+' MB');
       const link=$('btnDownloadVideo');link.href=recordDownloadUrl;link.download=lastRecording.name;
       const preview=$('recordPreview');preview.src=recordDownloadUrl;preview.hidden=false;
+      preview.onerror=()=>setText('recordFileHint','이 브라우저에서 미리보기를 지원하지 않을 수 있습니다. 다운로드 또는 영상 공유로 저장해 보세요.');
       $('btnShareVideo').hidden=!canShareRecording();
       const supported=typeof window.showSaveFilePicker==='function';
       $('btnSaveVideoAs').hidden=!supported;
@@ -5110,8 +5119,9 @@
       if(r.saved) return;
       r.saved=true;clearTimeout(r.finalTimer);recordState='saving';updateRecordButton();
       for(const t of r.stream.getTracks()) t.stop();
-      const type=r.chunks.find(c=>c.type)?.type||r.recorder.mimeType||'video/webm';
-      const ext=type.includes('mp4')?'mp4':'webm';
+      const rawType=r.chunks.find(c=>c.type)?.type||r.recorder.mimeType||'video/webm';
+      const ext=/mp4/i.test(rawType)?'mp4':'webm';
+      const type=ext==='mp4'?'video/mp4':'video/webm';
       const blob=new Blob(r.chunks,{type});
       r.chunks=[];
       const stamp=new Date().toISOString().replace(/[:.]/g,'-');
@@ -5237,6 +5247,7 @@
       document.addEventListener('keydown', (e) => {
         if(e.key==='Escape'&&!$('mobileActions')?.hidden){closeMobileMenu();return;}
         if(e.key==='Escape'&&$('gameLayout')?.classList.contains('settings-open')&&!$('mapDialog')?.open){setMobileSettings(false);return;}
+        if(e.key==='Tab'&&$('resultModal')?.classList.contains('show')&&!document.querySelector('dialog[open]')){const focusables=[...$('resultCard').querySelectorAll('button:not(:disabled),[tabindex="0"]')].filter(n=>n.getClientRects().length);const first=focusables[0],last=focusables.at(-1);if(first&&last){if(e.shiftKey&&(document.activeElement===first||!$('resultCard').contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!$('resultCard').contains(document.activeElement))){e.preventDefault();first.focus();}}}
         if (e.key === 'Escape' && !$('privacyDialog')?.open && !$('mapDialog')?.open && !$('recordDialog')?.open && !$('recordSaveDialog')?.open) closeResult();
         // Best-effort shortcut deterrent only; client-side code remains inspectable.
         const key = String(e.key || '').toLowerCase();
@@ -5244,7 +5255,8 @@
           || (e.metaKey && e.altKey && ['i','j','c','u'].includes(key)) || (e.ctrlKey && key === 'u');
         if (inspect) { e.preventDefault(); e.stopPropagation(); }
       }, { capture: true });
-      // Keep native context menus available for copying and saving on touch devices.
+      // Desktop deterrent only; touch users need native save and copy actions.
+      document.addEventListener('contextmenu',e=>{if(!mobileRecordingDevice()&&!e.target.closest?.('input,textarea,a,video,dialog'))e.preventDefault();},{capture:true,passive:false});
       $('mapDialog')?.addEventListener('close', () => {
         const picker = $('btnMapPicker');
         picker?.setAttribute('aria-expanded','false');
