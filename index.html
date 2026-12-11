@@ -1493,7 +1493,7 @@
     .sidebar .participant-chips .avatar{width:18px;height:18px;flex:0 0 18px;display:grid;grid-template:1fr/1fr;place-items:center;align-self:center;margin:0;padding:0;}
     .sidebar .participant-chips .avatar i{width:12px;height:12px;align-self:center;justify-self:center;}
     .sidebar :is(.participant-chips,.team-member) .avatar i{transform:translateY(var(--mini-shape-y,0px)) scale(var(--mini-shape-scale,1));transform-origin:center;}
-    .sidebar :is(.participant-chips,.team-member) .avatar .shp-triangle{--mini-shape-scale:1.38;--mini-shape-y:-1.3px;}
+    .sidebar :is(.participant-chips,.team-member) .avatar .shp-triangle{--mini-shape-scale:1.38;--mini-shape-y:-1.7px;}
     .sidebar :is(.participant-chips,.team-member) .avatar .shp-star4{--mini-shape-scale:1.52;}
     .sidebar :is(.participant-chips,.team-member) .avatar .shp-star5{--mini-shape-scale:1.48;--mini-shape-y:-.3px;}
     .sidebar :is(.participant-chips,.team-member) .avatar .shp-star6{--mini-shape-scale:1.36;}
@@ -2428,10 +2428,11 @@
       btn.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')setRosterHelp(false);});
       btn.addEventListener('pointerdown',e=>{pointerType=e.pointerType;});
       btn.addEventListener('click',e=>{
-        if(e.detail!==0&&pointerType==='mouse')return;
-        setRosterHelp(panel.hidden,'tap');
+        const kind=pointerType;pointerType='';
+        if(e.detail!==0&&kind==='mouse')return;
+        setRosterHelp(panel.hidden,e.detail===0?'hover':'tap');
       });
-      btn.addEventListener('focus',()=>{if(btn.matches(':focus-visible'))setRosterHelp(true,'hover');});
+      btn.addEventListener('focus',()=>{if(pointerType!=='touch'&&pointerType!=='pen'&&btn.matches(':focus-visible'))setRosterHelp(true,'hover');});
       btn.addEventListener('blur',()=>{if(wrap.dataset.helpMode!=='tap')setRosterHelp(false);});
       document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!wrap.contains(e.target))setRosterHelp(false);});
     }
