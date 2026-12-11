@@ -29,8 +29,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/ui-regression.cjs
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: ui-regression-screenshots
           path: test-results/
           if-no-files-found: ignore
+          retention-days: 30
