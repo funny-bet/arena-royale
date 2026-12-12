@@ -1233,9 +1233,7 @@
     .app-wrap.touch-layout .sidebar .brand-actions #btnTheme,.app-wrap.touch-layout .sidebar .brand-actions #btnSound,.app-wrap.touch-layout .sidebar .brand-actions #btnHideSidebar{display:none;}
     .mobile-sheet-head{display:none;}
     .app-wrap.touch-layout .sidebar .brand{display:none;}
-    .app-wrap.touch-layout #btnCloseMobileSettings{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:0 0 8px;color:var(--text);font:inherit;font-weight:700;}
-    .sheet-grip{display:grid;place-items:center;width:100%;height:18px;touch-action:none;cursor:grab;}
-    .sheet-grip::before{content:"";width:34px;height:4px;border-radius:999px;background:var(--muted);opacity:.65;}
+    .app-wrap.touch-layout #btnCloseMobileSettings{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 0;color:var(--text);font:inherit;font-weight:700;}
     .sheet-head-label{display:flex;align-items:center;gap:8px;min-height:26px;}
     .sheet-head-label svg:first-child{color:var(--mode-rank);}
     .sheet-head-label svg:last-child{color:var(--mode-team);}
@@ -1473,7 +1471,7 @@
   <div class="app-wrap" id="gameLayout">
     <div id="settingsBackdrop" class="settings-backdrop" onclick="setMobileSettings(false)" hidden></div>
     <aside class="sidebar" id="gameSidebar" data-mode="none" aria-label="게임 설정">
-      <button type="button" class="mobile-sheet-head" id="btnCloseMobileSettings" aria-label="게임 설정 접기" aria-controls="gameSidebar" onclick="setMobileSettings(false)"><span class="sheet-grip" id="settingsDragHandle" aria-hidden="true"></span><span class="sheet-head-label"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>게임 설정<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button type="button" class="mobile-sheet-head" id="btnCloseMobileSettings" aria-label="게임 설정 접기" aria-controls="gameSidebar" onclick="setMobileSettings(false)"><span class="sheet-head-label"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>게임 설정<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
         <div class="brand-actions">
@@ -5877,14 +5875,6 @@
       }, { capture: true });
       // Desktop deterrent only; touch users need native save and copy actions.
       document.addEventListener('contextmenu',e=>{if(!mobileRecordingDevice()&&!e.target.closest?.('input,textarea,a,video,dialog'))e.preventDefault();},{capture:true,passive:false});
-      const grip=$('settingsDragHandle');
-      if(grip){
-        let drag=null;
-        grip.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};grip.setPointerCapture?.(e.pointerId);});
-        grip.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const dy=e.clientY-drag.y,dx=Math.abs(e.clientX-drag.x);drag=null;if(dy>45&&dy>dx){e.preventDefault();setMobileSettings(false);}});
-        grip.addEventListener('pointercancel',()=>{drag=null;});
-        grip.addEventListener('lostpointercapture',()=>{drag=null;});
-      }
       $('mapDialog')?.addEventListener('close', () => {
         const picker = $('btnMapPicker');
         picker?.setAttribute('aria-expanded','false');
