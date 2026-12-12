@@ -823,14 +823,16 @@
     .hud { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:start; gap:10px; }
     .hud .hud-info { justify-content:flex-start; }
     .hud .hud-info .pill { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
-    .hud .hud-time { border:1px solid #465570; border-radius:11px; background:rgba(9,16,30,.92); color:#cbd5e1; font-size:.75rem; }
+    .hud .hud-time { border:0; background:transparent; color:#cbd5e1; font-size:.75rem; text-shadow:0 1px 3px #000c; }
     .hud-time svg { width:17px; height:17px; color:#93c5fd; flex:none; }
     #hudElapsed { font-size:1.05rem; font-weight:700; color:#f1f5fb; font-variant-numeric:tabular-nums; letter-spacing:.04em; }
     .hud .hud-actions { display:flex; justify-content:flex-end; align-items:center; gap:8px; pointer-events:none; }
-    .hud-actions .hud-control { display:grid; place-items:center; width:40px; height:40px; padding:0; flex:0 0 40px; border-radius:11px; border:1px solid #465570; background:rgba(19,29,48,.94); color:#cbd5e1; pointer-events:auto; }
+    .hud-actions .hud-control { display:grid; place-items:center; width:var(--hud-btn,44px); height:auto; padding:0; flex:0 0 var(--hud-btn,44px); margin-left:-1px; border:0; border-left:1px solid rgba(148,163,184,.34); border-radius:0; background:transparent; color:#cbd5e1; pointer-events:auto; }
+    /* One pill for all match controls: same height, radius and colours as the arena-name pill. */
+    .hud .hud-controls { display:flex; align-items:stretch; flex:none; height:var(--hud-control,40px); box-sizing:border-box; border:1px solid rgba(148,163,184,.34); border-radius:999px; background:rgba(5,9,20,.88); backdrop-filter:blur(8px); overflow:hidden; pointer-events:auto; }
     .hud-actions .hud-control[hidden] { display:none; }
     .hud-control svg { width:20px; height:20px; display:block; }
-    .hud-control:hover:not(:disabled) { color:#fff; border-color:#94a3b8; background:#26364f; }
+    .hud-control:hover:not(:disabled) { color:#fff; background:rgba(148,163,184,.16); }
     .hud-control:disabled { opacity:.4; cursor:default; }
     #btnPause:not(:disabled) { color:#f6c453; }
 
@@ -853,18 +855,11 @@
     .stage.narrow-hud .hud-actions { grid-column:3; grid-row:1; gap:5px; }
     .stage.narrow-hud .hud-info { grid-column:1 / -1; grid-row:2; gap:4px; }
     .stage.mobile-combat .hud .pill.map-pill { display:inline-flex; }
-    .stage.narrow-hud .hud-control { width:36px; height:36px; flex-basis:36px; }
-    .stage.narrow-hud .hud-time { min-height:36px; padding:5px 8px; gap:4px; }
     .stage.narrow-hud #hudElapsed { font-size:.95rem; }
     .stage.narrow-hud .hud-time svg { width:14px; height:14px; }
 
     .stage.narrow-hud .hud .pill { font-size:.73rem; padding:4px 7px; }
     .stage.narrow-hud .hud .target-pill { max-width:100%; }
-    @media (max-width: 380px) {
-      .stage.narrow-hud .hud-control { width:34px; height:34px; flex-basis:34px; }
-      .stage.narrow-hud .hud-control svg { width:18px; height:18px; }
-      .stage.narrow-hud .hud-time { min-height:34px; }
-    }
     .map-dialog .map-mechanic { display:grid; grid-template-columns:17px minmax(0,1fr); align-items:start; gap:7px; }
     .map-dialog .mechanic-icon { display:grid; place-items:center; width:17px; height:1.4em; align-self:start; margin:0; color:var(--map-color); }
     .map-dialog .mechanic-icon svg { display:block; width:17px; height:17px; }
@@ -877,7 +872,7 @@
     .hud .hud-info > .map-pill,.hud .hud-status-group .pill { min-height:40px; display:inline-flex; align-items:center; gap:3px; }
     .hud .hud-status-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
     .hud .hud-status-group .pill[hidden] { display:none; }
-    .hud .hud-time { grid-column:2; grid-row:1; align-self:start; justify-self:center; display:inline-flex; flex-direction:row; align-items:center; justify-content:center; white-space:nowrap; }
+    .hud .hud-time { display:inline-flex; flex-direction:row; align-items:center; justify-content:center; white-space:nowrap; }
 
     .hud #hudElapsed { display:block; white-space:nowrap; line-height:1; }
     #btnStop:not(:disabled) { color:#f87171; }
@@ -886,12 +881,11 @@
     .stage.compact-hud .hud { grid-template-columns:minmax(0,1fr) auto auto; gap:8px; }
 
     .stage.compact-hud .hud .hud-info { grid-column:1; grid-row:1; }
-    .stage.compact-hud .hud .hud-status-group .pill { min-height:30px; }
     .stage.narrow-hud .hud { grid-template-columns:minmax(0,1fr) auto auto; gap:5px; }
     .stage.narrow-hud .hud .hud-info { display:contents; }
     .stage.narrow-hud .hud .hud-info > .map-pill { grid-column:1; grid-row:1; align-self:center; justify-self:start; display:inline-flex; min-height:34px; max-width:100%; overflow:hidden; }
     .stage.narrow-hud #hudMapName { overflow:hidden; text-overflow:ellipsis; }
-    .stage.narrow-hud .hud-status-group { grid-row:2; gap:4px; }
+    .stage.narrow-hud .hud-status-group { grid-row:2; }
 
     .stage.narrow-hud .hud .hud-time { gap:5px; height:36px; min-height:36px; padding:0 7px; }
 
@@ -903,8 +897,8 @@
     .hud .hud-time svg { display:block; flex:0 0 18px; width:18px; height:18px; }
     #btnRecord { color:#cbd5e1; }
     #btnRecord:not(:disabled) .record-dot { fill:#f87171; stroke:none; }
-    #btnRecord[data-state="armed"] { border-color:#fbbf24; color:#fbbf24; }
-    #btnRecord[data-state="recording"] { border-color:#f87171; color:#f87171; background:#38202c; }
+    #btnRecord[data-state="armed"] { color:#fbbf24; }
+    #btnRecord[data-state="recording"] { color:#f87171; background:#38202c; }
     #btnRecord[data-state="recording"] .record-dot { animation:record-pulse 1.1s ease-in-out infinite; }
     @keyframes record-pulse { 50% { opacity:.42; } }
     @media (prefers-reduced-motion: reduce) { #btnRecord .record-dot { animation:none!important; } }
@@ -928,12 +922,11 @@
     @media (prefers-reduced-motion: reduce) {.stage-start{animation:none;transition:none;}.stage .stage-start:hover{transform:translate(-50%,-50%);}}
     #btnStart .start-label,#btnStageStart .start-label { display:block; line-height:1.3; white-space:nowrap; margin:0; padding:0; }
     #modeChampion .mode-icon,#modeTeam .mode-icon { fill:currentColor; }
-    /* Center the timer in wide arenas; keep it in the control group on compact/touch layouts. */
+    /* The timer always sits immediately before the control pill. */
 
     .stage .hud .hud-time { flex:0 0 auto; align-self:center; justify-self:auto; }
     .stage:not(.compact-hud):not(.mobile-toolbar) .hud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
     .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-info{grid-column:1;grid-row:1;max-width:100%;}
-    .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-time{grid-column:2;grid-row:1;align-self:start;justify-self:center;}
     .stage:not(.compact-hud):not(.mobile-toolbar) .hud .hud-actions{grid-column:3;grid-row:1;justify-self:end;}
     .stage.narrow-hud .hud-status-group { grid-column:1 / -1; }
     @media (min-width: 861px) {
@@ -1049,24 +1042,25 @@
     .sidebar .support-footer{gap:5px;padding-top:var(--ui-gap);}
     .sidebar .support-note,.sidebar .feedback-row{font-size:var(--ui-small);line-height:1.45;}
     .stage.compact-hud{--hud-gap:5px;}
-    .stage.narrow-hud{--hud-control:34px;--hud-icon:17px;--hud-gap:4px;}
+    .stage.narrow-hud{--hud-control:34px;--hud-icon:17px;--hud-gap:4px;--hud-btn:40px;}
     .stage .hud,.stage.compact-hud .hud,.stage.narrow-hud .hud{top:var(--hud-gap);left:var(--hud-gap);right:var(--hud-gap);gap:var(--hud-gap);grid-template-columns:minmax(0,1fr) auto;}
     .stage .hud .hud-info{gap:var(--hud-gap);min-height:var(--hud-control);min-width:0;}
-    .stage .hud .hud-status-group{gap:var(--hud-gap);}
+    .stage .hud .hud-status-group{gap:0;flex-wrap:nowrap;align-self:start;justify-self:start;max-width:100%;height:var(--hud-control);box-sizing:border-box;padding:0 4px;border:1px solid rgba(148,163,184,.34);border-radius:999px;background:rgba(5,9,20,.88);backdrop-filter:blur(8px);}
+    .stage .hud .hud-status-group .pill{min-height:0;height:100%;padding:0 8px;border-color:transparent;background:transparent;backdrop-filter:none;}
+    .stage .hud .hud-status-group .pill:not([hidden]) ~ .pill:not([hidden])::before{content:"";flex:none;width:1px;height:12px;margin:0 5px 0 -5px;background:rgba(148,163,184,.34);}
     .stage .hud .pill{font-size:var(--ui-small);padding:5px 7px;min-height:var(--hud-control);line-height:1.3;}
     .stage .hud .hud-map-group{min-width:0;max-width:100%;gap:var(--hud-gap);}
     .stage .hud .hud-map-group .map-pill{min-height:var(--hud-control);max-width:100%;min-width:0;}
     .stage .hud .hud-actions{gap:var(--hud-gap);min-width:0;align-items:center;grid-column:2;grid-row:1;}
-    .stage .hud .hud-actions .hud-control,.stage .hud #btnShowSidebar{width:var(--hud-control);height:var(--hud-control);flex:0 0 var(--hud-control);}
+    .stage .hud #btnShowSidebar{width:var(--hud-control);height:var(--hud-control);flex:0 0 var(--hud-control);}
     .stage .hud .hud-control svg,.stage .hud #btnShowSidebar svg{width:var(--hud-icon);height:var(--hud-icon);}
     .stage .hud .hud-time{height:var(--hud-control);min-height:var(--hud-control);padding:0 8px;gap:5px;}
     .stage .hud .hud-time svg{width:var(--hud-icon);height:var(--hud-icon);flex:0 0 var(--hud-icon);}
     .stage .hud #hudElapsed{font-size:calc(var(--ui-small) + 2px);letter-spacing:0;}
-    .stage.narrow-hud .hud .hud-status-group .pill{min-height:26px;}
     .stage.tiny-hud .hud{grid-template-columns:minmax(0,1fr);gap:4px;}
     .stage.tiny-hud .hud .hud-actions{grid-column:1;grid-row:1;justify-content:flex-end;}
     .stage.tiny-hud .hud .hud-map-group{grid-column:1;grid-row:2;justify-self:start;}
-    .stage.tiny-hud .hud .hud-status-group{grid-column:1;grid-row:3;flex-wrap:wrap;}
+    .stage.tiny-hud .hud .hud-status-group{grid-column:1;grid-row:3;}
     .stage .stage-start{font-size:clamp(14px,1.45vw,19px);padding:clamp(10px,1.2vw,14px) clamp(16px,2vw,24px);}
     .stage .reopen-btn,.stage .toast{font-size:var(--ui-small);}
     .stage .reopen-btn{padding:8px 13px;max-width:calc(100% - 16px);}
@@ -1087,7 +1081,7 @@
       .stage .stage-start{font-size:16px;}
     }
     /* Unified A+B results */
-    .result{padding:clamp(8px,2vw,14px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;}
+    .result{--rk-pad:9px;--rk-place:36px;--rk-gap:8px;padding:clamp(8px,2vw,14px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;}
     .result .r-card.result-unified{width:100%;max-width:440px;padding:var(--ui-dialog-pad) var(--ui-dialog-pad) 0;border-radius:18px;background:#111827;border-color:#38455b;display:flex;flex-direction:column;gap:12px;text-align:left;min-width:0;color:#f1f5fb;}
     .result .r-card.result-unified.wide{max-width:480px;}
     .result-unified .r-close{top:10px;right:10px;width:var(--ui-control);height:var(--ui-control);}
@@ -1122,7 +1116,7 @@
     .result-list-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;border-top:1px solid #344158;font-size:var(--ui-font);font-weight:700;}
     .result-list-head small{font-size:var(--ui-small);font-weight:500;color:#bdc9db;}
     .result-ranks{display:grid;gap:5px;max-height:clamp(128px,30vh,264px);overflow-y:auto;overscroll-behavior-y:auto;scrollbar-width:thin;}
-    .result-rank{display:grid;grid-template-columns:36px 22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:36px;padding:7px 9px;border:1px solid #2c394e;background:#172133;border-radius:9px;font-size:var(--ui-font);}
+    .result-rank{display:grid;grid-template-columns:var(--rk-place) 22px minmax(0,1fr) auto;align-items:center;gap:var(--rk-gap);min-height:36px;padding:7px var(--rk-pad);border:1px solid #2c394e;background:#172133;border-radius:9px;font-size:var(--ui-font);}
     .result-rank.is-winner{border-color:#8c713a;background:#2a251b;}
     .result-rank .place{color:#bdc9db;font-weight:700;}
     .result-rank.is-winner .place,.result-rank.is-winner .rank-note{color:#f6c453;}
@@ -1148,6 +1142,17 @@
     .result-stats :is(th,td):nth-child(3){width:27%;}
     .result-stats :is(th,td):nth-child(4){width:27%;}
     .result-stats th{white-space:normal;word-break:keep-all;}
+    /* Stacked results (mobile/narrow): ranks start on the "참가자" line; notes end on the "가한 피해" line;
+       names and damage are centred under their headers. */
+    .stage:is(.narrow-hud,.mobile-toolbar) .result{--rk-end:34px;--tbl-inset:14px;}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-ranks:not(.team-ranks) .result-rank{padding-left:calc(var(--rk-pad) + var(--rk-place) + var(--rk-gap));}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-ranks:not(.team-ranks) .rank-note{margin-right:calc(var(--rk-end) - 1px - var(--rk-pad));}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-stats-scroll{padding-inline:var(--tbl-inset);}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-stats{table-layout:auto;}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-stats :is(th,td):is(:first-child,:last-child){width:1%;white-space:nowrap;text-align:center;}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-stats :is(th,td):first-child{padding-left:calc(var(--rk-pad) + var(--rk-place) + var(--rk-gap) - var(--tbl-inset));}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-stats :is(th,td):last-child{padding-right:calc(var(--rk-end) - 1px - var(--tbl-inset));}
+    .stage:is(.narrow-hud,.mobile-toolbar) .result .result-stats :is(th,td):is(:nth-child(2),:nth-child(3)){width:49%;}
     .result-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px clamp(14px,4%,22px) 14px;font-size:var(--ui-small);border-top:1px solid #344158;}
     .result-award{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:70px;padding:10px 6px;line-height:1.4;text-align:center;background:#111b2d;border:1px solid #344158;border-radius:8px;--award-color:#94a3b8;}
     .result-award[data-kind="kills"]{--award-color:#fbbf24;}
@@ -1166,7 +1171,7 @@
     .result-unified .r-actions .btn{min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
     .result-unified .result-support{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;flex-shrink:0;margin:0;padding:12px 6px;min-height:50px;border:0;border-top:1px solid #344158;background:transparent;color:#ffe4ae;font-size:var(--ui-font);font-weight:500;line-height:1.4;text-align:center;}
     @media (max-height: 680px) {.result .r-card.result-unified{gap:8px;}.hero-emblem{width:80px;height:80px;}.hero-name{font-size:24px;}.result-ranks{max-height:150px;}.result-unified .result-support{min-height:40px;padding:10px 6px;}}
-    @media (max-width: 420px) {.result-rank{grid-template-columns:31px 20px minmax(0,1fr) auto;gap:5px;padding:7px 6px;}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
+    @media (max-width: 420px) {.result{--rk-pad:6px;--rk-place:31px;--rk-gap:5px;}.result-rank{grid-template-columns:var(--rk-place) 20px minmax(0,1fr) auto;}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
     /* Minimal support link: no card background, only a gentle cup motion. */
     .sidebar #btnSupport,html[data-theme="light"] .sidebar #btnSupport {background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;line-height:1.4;}
     .sidebar #btnSupport svg,.result-unified .result-support svg{display:block;flex:none;transform-origin:50% 65%;animation:coffee-wiggle var(--coffee-cycle,2s) ease-in-out infinite;}
@@ -1186,19 +1191,18 @@
     .mobile-only,.mobile-dock,.mobile-actions,.settings-backdrop{display:none;}
     .stage .hud #btnMobileMore{display:none;}
     .stage.mobile-toolbar .hud #btnMobileMore{display:grid;position:relative;}
-    .stage.mobile-toolbar .hud #btnRecord,.stage.mobile-toolbar .hud #btnStop,.stage.mobile-toolbar .hud #btnFullscreen{display:none;}
-    .stage.mobile-toolbar .hud #btnPause:disabled{display:none;}
-    .stage.mobile-toolbar{--hud-control:40px;--hud-icon:18px;--hud-gap:4px;}
-    .stage.mobile-toolbar .hud{grid-template-columns:minmax(0,1fr) auto;top:max(5px,env(safe-area-inset-top));left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));gap:5px;}
+    .stage.mobile-toolbar .hud #btnRecord,.stage.mobile-toolbar .hud #btnFullscreen{display:none;}
+    .stage.mobile-toolbar .hud :is(#btnPause,#btnStop):disabled{display:none;}
+    .stage.mobile-toolbar{--hud-control:40px;--hud-icon:18px;--hud-gap:4px;--hud-btn:44px;}
+    .stage.mobile-toolbar .hud{grid-template-columns:minmax(0,1fr) auto;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));gap:8px;}
     .stage.mobile-toolbar .hud .hud-info{display:contents;}
     .stage.mobile-toolbar .hud .hud-map-group{grid-column:1;grid-row:1;min-width:0;align-self:center;}
     .stage.mobile-toolbar .hud .hud-map-group .map-pill{display:inline-flex;height:var(--hud-control);min-height:var(--hud-control);max-width:100%;padding:0 9px;box-sizing:border-box;}
     .stage.mobile-toolbar #hudMapName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .stage.mobile-toolbar .hud .hud-actions{grid-column:2;grid-row:1;gap:5px;}
-    .stage.mobile-toolbar .hud .hud-time{height:var(--hud-control);min-height:var(--hud-control);padding:0 7px;gap:4px;}
-    .stage.mobile-toolbar .hud .hud-actions .hud-control{width:var(--hud-control);height:var(--hud-control);flex-basis:var(--hud-control);border-radius:9px;}
+    .stage.mobile-toolbar .hud .hud-actions{grid-column:2;grid-row:1;gap:4px;}
+    .stage.mobile-toolbar .hud .hud-time{height:var(--hud-control);min-height:var(--hud-control);padding:0 4px;gap:4px;}
     .stage.mobile-toolbar .hud .hud-actions .hud-control svg{width:var(--hud-icon);height:var(--hud-icon);}
-    .stage.mobile-toolbar.tiny-hud{--hud-control:36px;--hud-icon:16px;}
+    .stage.mobile-toolbar.tiny-hud{--hud-control:36px;--hud-icon:16px;--hud-btn:40px;}
     .stage.mobile-toolbar.tiny-hud .hud{grid-template-columns:minmax(0,1fr) auto;}
     .stage.mobile-toolbar.tiny-hud .hud .hud-map-group{grid-column:1;grid-row:1;}
     .stage.mobile-toolbar.tiny-hud .hud .hud-actions{grid-column:2;grid-row:1;}
@@ -1206,8 +1210,7 @@
     .stage.mobile-toolbar.tiny-hud .hud .hud-map-group .map-pill{font-size:11px;padding:0 6px;}
     .stage.mobile-toolbar.tiny-hud .hud .hud-time{padding:0 5px;gap:3px;}
     .stage.mobile-toolbar .hud .hud-time svg{width:16px;height:16px;flex-basis:16px;}
-    .stage.mobile-toolbar .hud .hud-status-group{grid-column:1 / -1;grid-row:2;gap:4px;}
-    .stage.mobile-toolbar .hud .hud-status-group .pill{min-height:25px;padding:4px 6px;font-size:11px;}
+    .stage.mobile-toolbar .hud .hud-status-group{grid-column:1 / -1;grid-row:2;}
     .stage.mobile-toolbar .hud #btnMobileMore[data-record="recording"]::after,.stage.mobile-toolbar .hud #btnMobileMore[data-record="armed"]::after{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#f87171;box-shadow:0 0 6px #f87171;}
     .stage.mobile-toolbar .hud #btnMobileMore[data-record="armed"]::after{background:#fbbf24;box-shadow:none;}
     .stage.mobile-toolbar .mobile-actions:not([hidden]){display:grid;position:absolute;right:0;top:calc(var(--hud-control) + 5px);z-index:12;pointer-events:auto;width:min(226px,100%);padding:6px;border:1px solid #465570;border-radius:12px;background:#111a2c;box-shadow:0 12px 32px #0009;max-height:calc(100dvh - 110px);overflow-y:auto;}
@@ -1216,10 +1219,9 @@
     .mobile-actions button:disabled{opacity:.45;}
     .mobile-actions button[hidden],.mobile-actions[hidden]{display:none!important;}
     .mobile-actions svg,.mobile-dock svg{display:block;width:20px;height:20px;flex:none;color:#93c5fd;}
-    #mobileRecordAction svg,#mobileStopAction svg{color:#f87171;}
+    #mobileRecordAction svg{color:#f87171;}
     #mobileThemeAction svg{color:#fde68a;}
     #mobileSettingsAction svg{color:#c99cff;}
-    #mobileStopAction{border-top:1px solid #344158;border-radius:0;color:#fda4af;}
     .mobile-mute-cross{display:none;}
     #mobileSoundAction.muted .mobile-mute-cross{display:block;}
     #mobileSoundAction.muted svg{color:#fda4af;}
@@ -1233,9 +1235,7 @@
     .app-wrap.touch-layout .sidebar .brand-actions #btnTheme,.app-wrap.touch-layout .sidebar .brand-actions #btnSound,.app-wrap.touch-layout .sidebar .brand-actions #btnHideSidebar{display:none;}
     .mobile-sheet-head{display:none;}
     .app-wrap.touch-layout .sidebar .brand{display:none;}
-    .app-wrap.touch-layout #btnCloseMobileSettings{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:0 0 8px;color:var(--text);font:inherit;font-weight:700;}
-    .sheet-grip{display:grid;place-items:center;width:100%;height:18px;touch-action:none;cursor:grab;}
-    .sheet-grip::before{content:"";width:34px;height:4px;border-radius:999px;background:var(--muted);opacity:.65;}
+    .app-wrap.touch-layout #btnCloseMobileSettings{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 0;color:var(--text);font:inherit;font-weight:700;}
     .sheet-head-label{display:flex;align-items:center;gap:8px;min-height:26px;}
     .sheet-head-label svg:first-child{color:var(--mode-rank);}
     .sheet-head-label svg:last-child{color:var(--mode-team);}
@@ -1473,7 +1473,7 @@
   <div class="app-wrap" id="gameLayout">
     <div id="settingsBackdrop" class="settings-backdrop" onclick="setMobileSettings(false)" hidden></div>
     <aside class="sidebar" id="gameSidebar" data-mode="none" aria-label="게임 설정">
-      <button type="button" class="mobile-sheet-head" id="btnCloseMobileSettings" aria-label="게임 설정 접기" aria-controls="gameSidebar" onclick="setMobileSettings(false)"><span class="sheet-grip" id="settingsDragHandle" aria-hidden="true"></span><span class="sheet-head-label"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>게임 설정<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button type="button" class="mobile-sheet-head" id="btnCloseMobileSettings" aria-label="게임 설정 접기" aria-controls="gameSidebar" onclick="setMobileSettings(false)"><span class="sheet-head-label"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>게임 설정<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
         <div class="brand-actions">
@@ -1592,11 +1592,13 @@
         </div>
         <div class="hud-actions">
           <div class="hud-time" title="실제 경기 진행 시간 (일시정지 시간 제외)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg><b id="hudElapsed">00:00</b></div>
+          <div class="hud-controls">
           <button type="button" id="btnRecord" class="icon-btn hud-control" data-state="idle" title="경기 녹화" aria-label="경기 녹화" aria-pressed="false" onclick="toggleRecording()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="record-dot" cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button>
           <button type="button" id="btnPause" class="icon-btn hud-control" title="일시정지" aria-label="일시정지" aria-pressed="false" onclick="togglePause()" disabled><svg class="ico-pause" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg><svg class="ico-resume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg></button>
           <button type="button" id="btnStop" class="icon-btn hud-control" title="경기 종료" aria-label="경기 종료" onclick="stopMatch()" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/></svg></button>
           <button type="button" id="btnFullscreen" class="icon-btn fs-btn hud-control" title="전체화면" aria-label="전체화면으로 보기" onclick="toggleFullscreen()" hidden><svg class="ico-expand" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ico-shrink" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button type="button" id="btnMobileMore" class="icon-btn hud-control mobile-only" aria-label="더보기" aria-controls="mobileActions" aria-expanded="false" onclick="toggleMobileMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg></button>
+          </div>
         </div>
         <div class="mobile-actions" id="mobileActions" hidden aria-label="추가 조작">
           <button type="button" id="mobileSettingsAction" onclick="mobileAction('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>게임 설정</span></button>
@@ -1605,7 +1607,6 @@
           <button type="button" id="mobileSoundAction" onclick="mobileAction('sound')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="mobile-mute-cross" d="M4 4l16 16M20 4 4 20" stroke-width="2.5"/></svg><span id="mobileSoundLabel">효과음 끄기</span></button>
           <button type="button" id="mobileThemeAction" onclick="mobileAction('theme')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="mobileThemeLabel">라이트 모드</span></button>
           <button type="button" id="mobileResetAction" onclick="mobileAction('reset')" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg><span>명단 초기화</span></button>
-          <button type="button" id="mobileStopAction" onclick="mobileAction('stop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg><span>경기 종료</span></button>
         </div>
       </div>
       <dialog id="recordDialog" class="record-dialog" aria-labelledby="recordTitle">
@@ -2036,7 +2037,6 @@
       more.dataset.record=recordState;
       const rec=$('mobileRecordAction');rec.hidden=!recordingSupported()&&!lastRecording;rec.disabled=$('btnRecord').disabled&&!lastRecording;
       setText('mobileRecordLabel',recordState==='recording'?'녹화 종료 및 저장':recordState==='armed'?'녹화 예약 취소':recordState==='saving'?'영상 저장 중':'경기 녹화');
-      $('mobileStopAction').hidden=!live;
       $('mobileResetAction').hidden=Boolean(running||pendingResult);
       const settings=$('mobileSettingsAction');settings.hidden=!layout?.classList.contains('touch-layout')||isFullscreen();
       const focus=$('mobileFocusAction');focus.hidden=!fsSupported&&!layout?.classList.contains('touch-layout');
@@ -2049,7 +2049,6 @@
       closeMobileMenu();
       if(action==='settings'){setMobileSettings(true);return;}
       if(action==='record'){if(!recordingSupported()&&lastRecording)openRecordingSaveDialog();else toggleRecording();return;}
-      if(action==='stop'){stopMatch();return;}
       if(action==='reset'){if(!running&&!pendingResult&&window.confirm('현재 명단과 이전에 저장한 명단을 초기화할까요?'))clearParticipants();return;}
       if(action==='sound'){toggleSound();syncMobileControls();return;}
       if(action==='theme'){toggleTheme();syncMobileControls();return;}
@@ -2122,12 +2121,6 @@
       stageArea.classList.toggle('narrow-hud',viewW<660);
       stageArea.classList.toggle('tiny-hud',viewW<340);
       stageArea.classList.toggle('short-combat', mobile && viewH < 420);
-      const hud=$('matchHud'),timer=$('hudElapsed')?.parentElement,actions=hud?.querySelector('.hud-actions');
-      if(hud&&timer&&actions){
-        const wide=viewW>=1100&&!stageArea.classList.contains('mobile-toolbar');
-        if(wide&&timer.parentElement!==hud)hud.insertBefore(timer,actions);
-        else if(!wide&&timer.parentElement!==actions)actions.prepend(timer);
-      }
       updateHudSpacing();
       floorCache = null;
       initAmbient();
@@ -5877,14 +5870,6 @@
       }, { capture: true });
       // Desktop deterrent only; touch users need native save and copy actions.
       document.addEventListener('contextmenu',e=>{if(!mobileRecordingDevice()&&!e.target.closest?.('input,textarea,a,video,dialog'))e.preventDefault();},{capture:true,passive:false});
-      const grip=$('settingsDragHandle');
-      if(grip){
-        let drag=null;
-        grip.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};grip.setPointerCapture?.(e.pointerId);});
-        grip.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const dy=e.clientY-drag.y,dx=Math.abs(e.clientX-drag.x);drag=null;if(dy>45&&dy>dx){e.preventDefault();setMobileSettings(false);}});
-        grip.addEventListener('pointercancel',()=>{drag=null;});
-        grip.addEventListener('lostpointercapture',()=>{drag=null;});
-      }
       $('mapDialog')?.addEventListener('close', () => {
         const picker = $('btnMapPicker');
         picker?.setAttribute('aria-expanded','false');
