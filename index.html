@@ -1177,8 +1177,6 @@
     .sidebar #btnSupport svg,.result-unified .result-support svg{display:block;flex:none;transform-origin:50% 65%;animation:coffee-wiggle var(--coffee-cycle,2s) ease-in-out infinite;}
     .sidebar #btnSupport:hover:not(:disabled){filter:none;color:#fff0c9;}
     html[data-theme="light"] .sidebar #btnSupport:hover:not(:disabled){color:#9a5612;}
-    .sidebar #btnSupport:disabled svg{animation:none;}
-    .sidebar #btnSupport:disabled{cursor:default;}
     @keyframes coffee-wiggle {
       0%,60%,100%{transform:rotate(0deg);}
       67%{transform:rotate(-9deg);}
@@ -1277,7 +1275,6 @@
     html[data-theme="light"] .sidebar #btnSupport{color:#78501b; --coffee-text-glow:#a05d16; --coffee-shadow:#b7792022;}
     html[data-theme="light"] .sidebar #btnSupport svg{color:#a65a0a;}
     html[data-theme="light"] .sidebar :is(button,textarea):disabled{opacity:.72;cursor:not-allowed;}
-    html[data-theme="light"] .sidebar #btnSupport:disabled{opacity:.82;}
     html[data-theme="light"] .sidebar #modeChampion .mode-icon{color:#96600c;}
     html[data-theme="light"] .sidebar #modeTeam .mode-icon{color:#1d65c0;}
     html[data-theme="light"] .sidebar #modeRank .mode-icon{color:#7543bf;}
@@ -1345,7 +1342,6 @@
     /* Reserve a footer outside the scrollable settings on desktop and touch. */
     .sidebar .sidebar-main > .sidebar-footer-group{display:flex;flex-direction:column;flex:0 0 auto;gap:6px;margin-top:auto;padding-top:12px;min-width:0;}
     .sidebar .sidebar-footer-group > .support-footer{position:static;margin:0;flex:0 0 auto;padding-top:6px;gap:3px;}
-    .sidebar #btnSupport:disabled,html[data-theme="light"] .sidebar #btnSupport:disabled{opacity:1;filter:none;}
     /* Sync a subtle text highlight with the existing two-second cup motion. */
     .sidebar #btnSupport,.result-unified .result-support{--coffee-cycle:2s;--coffee-text-glow:#fff0c9;--coffee-shadow:#ffc66d33;}
     .sidebar #btnSupport:not(:disabled) span,.result-unified .result-support span{display:inline-block;transform-origin:center;animation:coffee-text-shimmer var(--coffee-cycle) ease-in-out infinite;}
@@ -2499,8 +2495,6 @@
       if (shuffle) shuffle.disabled = locked || count < 2;
       for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) { const label=b.querySelector('.start-label'); if(label) label.textContent=!gameMode?'게임 모드를 선택하세요':isSampleInput()?'샘플 대결 시작':'대결 시작'; } }
       syncMatchControls();
-      const support = $('btnSupport');
-      if (support) support.disabled = locked;
       updatePreviousNamesButton();
       syncSettingCards();
     }
@@ -3659,7 +3653,6 @@
 
     const SUPPORT_URL = 'https://link2.my/@arenaroyale';
     function openSupport(source) {
-      if (running || pendingResult) return;
       track('support_click', { source });
       window.open(SUPPORT_URL, '_blank', 'noopener,noreferrer');
     }
