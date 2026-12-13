@@ -1169,6 +1169,9 @@
     @media (max-width: 380px) {.result-awards{gap:6px;}.result-award{padding:9px 4px;gap:5px;}.result-award-label{gap:4px;}}
     .result-unified .r-actions,.result-unified.wide .r-actions{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
     .result-unified .r-actions .btn{min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
+    .result-unified .r-actions .result-remap{grid-column:1 / -1;min-height:38px;background:transparent;border:1px dashed #475569;color:#cbd5e1;font-weight:600;}
+    .result-unified .r-actions .result-remap:hover{border-color:#94a3b8;color:#f1f5fb;}
+    html[data-theme="light"] .result-unified .r-actions .result-remap{border-color:#94a3b8;color:#334155;}
     .result-unified .result-support{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;flex-shrink:0;margin:0;padding:12px 6px;min-height:50px;border:0;border-top:1px solid #344158;background:transparent;color:#ffe4ae;font-size:var(--ui-font);font-weight:500;line-height:1.4;text-align:center;}
     @media (max-height: 680px) {.result .r-card.result-unified{gap:8px;}.hero-emblem{width:80px;height:80px;}.hero-name{font-size:24px;}.result-ranks{max-height:150px;}.result-unified .result-support{min-height:40px;padding:10px 6px;}}
     @media (max-width: 420px) {.result{--rk-pad:6px;--rk-place:31px;--rk-gap:5px;}.result-rank{grid-template-columns:var(--rk-place) 20px minmax(0,1fr) auto;}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
@@ -1705,7 +1708,7 @@
 
       <h3 id="faqTitle" tabindex="-1">자주 묻는 질문</h3>
       <div class="about-faq">
-        <details id="comebackGuide"><summary>역전 규칙은 어떻게 적용되나요?</summary><p>개인전 기준 체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b>가 적용됩니다. 아이템과 맵 기믹으로 승부가 뒤집힐 수 있습니다.</p></details>
+        <details id="comebackGuide"><summary>역전 규칙은 어떻게 적용되나요?</summary><p>개인전 기준 체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b>가 적용됩니다. 마지막 1:1에서는 받는 피해가 줄어 결투가 몇 초 더 이어집니다. 팀전은 인원이 적은 팀의 체력·공격력을 맵별로 보정해 두 팀의 승률을 맞춥니다. 아이템과 맵 기믹으로 승부가 뒤집힐 수 있습니다.</p></details>
         <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
         <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
         <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
@@ -1754,9 +1757,12 @@
       A: { name: '블루', color: '#3b82f6', shades: ['#3b82f6', '#60a5fa', '#2563eb', '#38bdf8', '#1d4ed8', '#7dd3fc'] },
       B: { name: '오렌지', color: '#f97316', shades: ['#f97316', '#fb923c', '#ea580c', '#fdba74', '#f59e0b', '#c2410c'] }
     };
-    function teamHandicap(major,minor) {
-      const ratio=Math.max(1,major/Math.max(1,minor));
-      return {hp:Math.min(3.5,Math.pow(ratio,.7)),damage:Math.min(2.2,Math.pow(ratio,.5))};
+    // Smaller-team boost. Map hazards change how much numbers matter, so the strength is tuned per map
+    // with the team simulation (target: larger team wins 45-55% at 2:1, 3:2, 4:3 and 5:4).
+    const TEAM_BALANCE = { neon:1.0, lava:0.65, ice:0, space:0.35, rift:1.6, collapse:1.25, prison:1.4, compress:1.1 };
+    function teamHandicap(major,minor,map=currentMapKey) {
+      const ratio=Math.max(1,major/Math.max(1,minor)), k=TEAM_BALANCE[map]??1;
+      return {hp:Math.min(4,Math.pow(ratio,.7+.3*k)),damage:Math.min(2.6,Math.pow(ratio,.5+.2*k))};
     }
 
     const MAP_CONFIGS = {
@@ -1878,6 +1884,9 @@
     let pendingResult = null, finishAtSim = 0, slowMoScale = 1, hitstopUntilSim = 0;
     let shake = 0, flash = 0, flashColor = '255,255,255';
     let zoomPulse = 0, vignettePulse = 0, rankHotToast = false, gaugeTick = 0;
+    // Match pacing: the 1:1 finale lasts a few seconds, a mid-match supply drop draws everyone in.
+    const DUEL_DAMAGE = 0.36, SUPPLY_AT = 8000, ITEM_PREVIEW_MS = 900, SUPPLY_PREVIEW_MS = 1300;
+    let duelScale = 1, supplyDone = false, comebackShown = 0, lastToastKey = '', lastPlayedMap = '';
     let cam = { x: 0, y: 0, z: 1 };
     let announce = null;
     let headlessMode = false;
@@ -2873,13 +2882,22 @@
       onNamesInput();
     }
 
-    function showToast(msg) {
+    // One banner at a time: a sticky rank alert is only replaced by a longer (more important) message.
+    function showToast(msg, ms = 1900, sticky = false) {
       const el = $('toastBanner');
       if (!el || headlessMode) return;
+      if (showToast._sticky && !sticky && ms < 2500) return;
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 1900);
+      showToast._sticky = sticky;
+      showToast._until = sticky ? 0 : performance.now() + ms;
+      if (!sticky) showToast._t = setTimeout(() => el.classList.remove('show'), ms);
+    }
+    function clearStickyToast() {
+      if (!showToast._sticky) return;
+      showToast._sticky = false;
+      $('toastBanner')?.classList.remove('show');
     }
 
     function pushKillFeed(byName, byColor, victim) {
@@ -3077,7 +3095,7 @@
             const ring = zoneR > TILE_SPLIT + 30 && rand() < 0.6 ? 1 : 0;
             const sec = secureRandomInt(TILE_SECTORS);
             if (hz.tiles.some((t) => t.ring === ring && t.sec === sec)) continue;
-            const cracks = Array.from({ length: 4 }, () => Array.from({ length: 5 }, () => [rand(), rand()]));
+            const cracks = Array.from({ length: 4 }, (_, b) => { let u = 0.5, v = 0.5, a = (b / 4) * Math.PI * 2 + rand() * 0.8; const pts = [[u, v]]; for (let k = 0; k < 4; k++) { a += (rand() - 0.5) * 0.9; u = Math.min(0.96, Math.max(0.04, u + Math.cos(a) * 0.13)); v = Math.min(0.96, Math.max(0.04, v + Math.sin(a) * 0.13)); pts.push([u, v]); } return pts; });
             hz.tiles.push({ ring, sec, state: 'warn', warnAt: now, fallAt: now + 1500, restoreAt: now + 1500 + 4000, cracks });
           }
           sfx('warn');
@@ -3087,7 +3105,17 @@
           if (t.state === 'warn' && now >= t.fallAt) {
             t.state = 'fallen';
             sfx('crumble');
-            if (!headlessMode) shake = Math.max(shake, 5);
+            if (!headlessMode) {
+              shake = Math.max(shake, 5);
+              const a0 = (Math.PI * 2 / TILE_SECTORS) * t.sec, span = Math.PI * 2 / TILE_SECTORS;
+              const rin = t.ring === 0 ? TILE_INNER : TILE_SPLIT, rout = t.ring === 0 ? TILE_SPLIT : Math.min(WORLD_R, zoneR);
+              for (let k = 0; k < 16; k++) {
+                const a = a0 + rand() * span, d = rin + rand() * (rout - rin);
+                particles.push({ kind: 'shard', x: Math.cos(a) * d, y: Math.sin(a) * d, vx: (rand() - 0.5) * 1.6, vy: (rand() - 0.5) * 1.6, life: 34 + rand() * 18, max: 52, size: 3 + rand() * 5, color: rand() < 0.5 ? '#8a6136' : '#5b3d20', rot: rand() * 6, vr: (rand() - 0.5) * 0.3 });
+              }
+              const am = a0 + span / 2, dm = (rin + rout) / 2;
+              rings.push({ x: Math.cos(am) * dm, y: Math.sin(am) * dm, r: 10, max: (rout - rin) * 0.9, life: 1, color: 'rgba(251,191,36,0.55)', w: 5 });
+            }
           }
         });
         hz.tiles = hz.tiles.filter((t) => now < t.restoreAt);
@@ -3213,15 +3241,19 @@
     function envDamage(f, amount, now, label, color) {
       if (!f.alive || now < f.shieldUntil) return;
       const mult = (gameMode !== 'team' && crown.id === f.id) ? 1.15 : 1;
-      f.hp -= amount * mult;
+      f.hp -= amount * mult * duelScale;
       if (f.hp < f.minHp) f.minHp = f.hp;
-      if (f.hp <= 0) eliminateFighter(f, label, color, null, now);
+      if (f.hp <= 0) {
+        const knocked = label === '자기장' && f.knockBy && now - f.knockAt < 1500;
+        eliminateFighter(f, knocked ? f.knockBy + '·장외' : label, color, null, now);
+      }
     }
 
     function applyDamage(attacker, target, base, kx, ky, now, label, labelColor) {
       if (!target.alive) return;
       if (attacker && attacker.team && attacker.team === target.team) return;
       target.vx += kx; target.vy += ky;
+      if (attacker ? Math.hypot(kx, ky) > 3 : label) { target.knockBy = attacker ? attacker.name : label; target.knockAt = now; }
       if (now < target.shieldUntil) {
         if (!headlessMode) { if (rand() < 0.35) floatText(target.x, target.y - target.r - 8, 'BLOCK', '#6ee7b7', 12); sparks(target.x, target.y, '#34d399', 6, 3); }
         return;
@@ -3235,6 +3267,7 @@
         if (rand() < 0.16) { crit = true; dmg *= 1.7; }
       }
       if (gameMode !== 'team' && crown.id === target.id) dmg *= 1.15;
+      dmg *= duelScale;
       target.hp -= dmg;
       if (target.hp < target.minHp) target.minHp = target.hp;
       if (attacker) attacker.dmgDealt += dmg;
@@ -3272,7 +3305,8 @@
       eliminatedOrder.push(f);
       if (killer) {
         killer.kills += 1;
-        if (!headlessMode && killer.alive && killer.hp < killer.maxHp * 0.2) {
+        if (!headlessMode && killer.alive && killer.hp < killer.maxHp * 0.15 && comebackShown < 2) {
+          comebackShown++;
           floatText(killer.x, killer.y - killer.r - 14, '역전!', '#fb7185', 18);
           rings.push({ x: killer.x, y: killer.y, r: killer.r, max: killer.r + 60, life: 1, color: '#fb7185', w: 6 });
           showToast(`🔥 빈사 상태의 ${killer.name}, ${f.name}을(를) 쓰러뜨렸다!`);
@@ -3303,7 +3337,12 @@
         zoomPulse = 0.06; vignettePulse = 1;
         pushKillFeed(byName, byColor, f);
       }
-      hitstopUntilSim = Math.max(hitstopUntilSim, now + 70);
+      const remaining = fighters.filter((x) => x.alive).length;
+      hitstopUntilSim = Math.max(hitstopUntilSim, now + (remaining >= 2 && remaining <= 4 ? 380 : remaining >= 2 && remaining <= 7 ? 260 : 70));
+      if (gameMode === 'rank' && selectedRanks.includes(remaining + 1) && !headlessMode) {
+        const left = selectedRanks.filter((r) => r <= remaining);
+        showToast(`🎯 ${remaining + 1}등 ${f.name} 당첨 확정` + (left.length ? ` · ${left.map((r) => r + '등').join('·')} 결정 중` : ''), 2600);
+      }
       sfx('out');
 
       const alive = fighters.filter((x) => x.alive);
@@ -3329,6 +3368,7 @@
     function floatText(x, y, text, color, size) {
       if (headlessMode) return;
       const lab = 1 / Math.max(worldScale, 0.45);
+      if (floatTexts.length >= 7) floatTexts.shift();
       floatTexts.push({ x, y: y - 26 * lab, text, color, size: size || 14, life: 48, max: 48 });
     }
 
@@ -3340,7 +3380,18 @@
       let spec = pool[0];
       for (const t of pool) { if (pick < t.weight) { spec = t; break; } pick -= t.weight; }
       const p = randomPointInZone(0.72, 50);
-      fieldItems.push({ ...spec, x: p.x, y: p.y, r: 14, born: now });
+      fieldItems.push({ ...spec, x: p.x, y: p.y, r: 14, born: now, readyAt: now + ITEM_PREVIEW_MS });
+    }
+
+    function spawnSupplyDrop(now) {
+      const pool = ITEM_TYPES.filter((t) => t.type !== 'swap');
+      const a0 = rand() * Math.PI * 2;
+      for (let i = 0; i < 3; i++) {
+        const spec = pool[secureRandomInt(pool.length)], a = a0 + (i * Math.PI * 2) / 3;
+        fieldItems.push({ ...spec, x: Math.cos(a) * 58, y: Math.sin(a) * 58, r: 14, born: now, readyAt: now + SUPPLY_PREVIEW_MS, supply: true });
+      }
+      doAnnounce('SUPPLY DROP', '중앙에 보급 3개', '#38bdf8');
+      sfx('warn');
     }
 
     function pickupItem(f, it, alive, now) {
@@ -3378,7 +3429,10 @@
           rings.push({ x: f.x, y: f.y, r: 10, max: 80, life: 1, color: '#c084fc', w: 6 });
           rings.push({ x: other.x, y: other.y, r: 10, max: 80, life: 1, color: '#c084fc', w: 6 });
           particles.push({ kind: 'beam', x: f.x, y: f.y, x2: other.x, y2: other.y, life: 26, max: 26, color: '#c084fc' });
-          showToast(`🔮 운명 교환! ${f.name} ⇄ ${other.name}`);
+          const pct = (v) => Math.round(Math.max(0, v) * 100) + '%';
+          showToast(`🔮 운명 교환! ${f.name} ${pct(fr)}→${pct(or)} · ${other.name} ${pct(or)}→${pct(fr)}`, 2400);
+          floatText(f.x, f.y - f.r - 12, pct(or), '#d8b4fe', 15);
+          floatText(other.x, other.y - other.r - 12, pct(fr), '#d8b4fe', 15);
         }
       }
     }
@@ -3475,11 +3529,12 @@
       currentPhase = 0; suddenDeath = false;
       resetHazards();
       shake = 0; flash = 0; cam = { x: 0, y: 0, z: 1 }; announce = null;
-      zoomPulse = 0; vignettePulse = 0; rankHotToast = false;
+      zoomPulse = 0; vignettePulse = 0; rankHotToast = false; duelScale = 1; supplyDone = false; comebackShown = 0; lastToastKey = '';
 
       countdownUntil = simTime + (headlessMode ? 0 : 2700);
       matchStartSim = countdownUntil;
-      lastItemSpawnSim = countdownUntil;
+      lastPlayedMap = currentMapKey;
+      lastItemSpawnSim = countdownUntil - 2400;
       hz.nextEruptAt = countdownUntil + 2500;
       hz.nextWellAt = countdownUntil + 3500;
       hz.nextTileAt = countdownUntil + 3000;
@@ -3673,7 +3728,8 @@
       if (!isSampleInput()) saveSettings();
       matchShareUrl=buildShareUrl();
       if (mapChoice === 'random') {
-        applyMap(MAP_ORDER[secureRandomInt(MAP_ORDER.length)]);
+        const pool = MAP_ORDER.filter((k) => k !== lastPlayedMap);
+        applyMap(pool[secureRandomInt(pool.length)]);
         setText('hudMapName', MAP_CONFIGS[currentMapKey].name);
         showToast(`🎲 이번 맵: ${MAP_CONFIGS[currentMapKey].name}`);
       }
@@ -3688,7 +3744,7 @@
       if (recordState === 'recording') stopRecording();
       running = false;
       paused=false; acc=0; lastReal=0;
-      clearTimeout(showToast._t); $('toastBanner')?.classList.remove('show');
+      clearTimeout(showToast._t); showToast._sticky = false; showToast._until = 0; $('toastBanner')?.classList.remove('show');
       setText('hudMapName',mapChoice==='random'?'랜덤 아레나':MAP_CONFIGS[mapChoice].name);
       pendingResult = null;
       lastResult = null;
@@ -3953,11 +4009,18 @@
       copy.type = 'button';
       const status=el('div','result-copy-status');status.setAttribute('role','status');
       copy.onclick=async()=>{copy.disabled=true;status.textContent='';const ok=await copyResult(res);copy.textContent=ok?'✓ 복사됨':'다시 복사';if(!ok)status.textContent='복사하지 못했습니다. 다시 시도해 주세요.';copy.disabled=false;setTimeout(()=>{copy.textContent='결과 복사';},1600);};
-      actions.appendChild(again); actions.appendChild(copy);
+      const remap = el('button', 'btn result-remap', '🎲 같은 명단 · 다른 맵으로 한 판 더');
+      remap.type = 'button';
+      remap.onclick = () => {
+        resetMatch();
+        if (mapChoice !== 'random') { const pool = MAP_ORDER.filter((k) => k !== lastPlayedMap); selectMap(pool[secureRandomInt(pool.length)]); }
+        startMatch();
+      };
+      actions.appendChild(again); actions.appendChild(copy); actions.appendChild(remap);
       card.appendChild(actions);card.appendChild(status);
       const support = el('button', 'result-support');
       support.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg>';
-      support.appendChild(el('span',null,'개발자 카페인 충전해주기'));
+      support.appendChild(el('span',null,'재밌었다면 개발자 카페인 충전해주기'));
       support.type = 'button';
       support.onclick = () => openSupport('result');
       card.appendChild(support);
@@ -4020,7 +4083,7 @@
       if (!pendingResult) {
         if (alive.length <= 2 && currentPhase < 3) setPhase(3);
         else if (t >= 55 && !suddenDeath) { suddenDeath = true; setPhase(3, 'sudden'); }
-        else if (currentPhase < 2 && (alive.length <= Math.ceil(fighters.length * 0.6) || t >= 16)) setPhase(2);
+        else if (currentPhase < 2 && (alive.length <= Math.ceil(fighters.length * 0.6) || t >= 12)) setPhase(2);
       }
 
       // 자기장
@@ -4032,7 +4095,7 @@
         if(now>=hz.compressAt){
           const prev=zoneRatio;
           zoneRatio=Math.max(target,zoneRatio-rate*2); hz.compressAt=now+2000;
-          if(zoneRatio<prev&&!headlessMode){showToast('⚠ 사각 안전 구역 압축!');sfx('warn');}
+          if(zoneRatio<prev&&!headlessMode&&hz.compressToastPhase!==currentPhase){hz.compressToastPhase=currentPhase;showToast('⚠ 사각 안전 구역 압축!');sfx('warn');}
         }
       }else if (zoneRatio > target) zoneRatio = Math.max(target, zoneRatio - rate * dt);
       zoneR = WORLD_R * zoneRatio;
@@ -4044,6 +4107,11 @@
         lastItemSpawnSim = now;
         spawnFieldItem(now);
       }
+      if (!pendingResult && !supplyDone && now - matchStartSim >= SUPPLY_AT) {
+        supplyDone = true;
+        if (alive.length >= 3 && zoneR > 140) spawnSupplyDrop(now);
+      }
+      duelScale = !pendingResult && alive.length === 2 && !(alive[0].team && alive[0].team === alive[1].team) ? DUEL_DAMAGE : 1;
 
       updateHazards(now, alive, dt);
 
@@ -4137,7 +4205,7 @@
         // 아이템
         for (let i = fieldItems.length - 1; i >= 0; i--) {
           const it = fieldItems[i];
-          if (f.alive && Math.hypot(f.x - it.x, f.y - it.y) < f.r + it.r) {
+          if (f.alive && now >= (it.readyAt || 0) && Math.hypot(f.x - it.x, f.y - it.y) < f.r + it.r) {
             fieldItems.splice(i, 1);
             pickupItem(f, it, alive, now);
           }
@@ -4693,36 +4761,41 @@
         ctx.save();
         arenaPath(ctx,Math.max(zoneR,10));ctx.clip();
         hz.tiles.forEach((t) => {
+          const a0 = (Math.PI * 2 / TILE_SECTORS) * t.sec, span = Math.PI * 2 / TILE_SECTORS;
+          const rin = t.ring === 0 ? TILE_INNER : TILE_SPLIT, rout = t.ring === 0 ? TILE_SPLIT : Math.min(WORLD_R, zoneR);
+          const am = a0 + span / 2, dm = (rin + rout) / 2, cx = Math.cos(am) * dm, cy = Math.sin(am) * dm, size = Math.max(rout - rin, dm * span);
+          const crackPath = (c, n) => { ctx.beginPath(); c.slice(0, n).forEach(([u, v], i) => { const a = a0 + u * span, d = rin + v * (rout - rin); i ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); }); };
+          ctx.save();
           if (t.state === 'warn') {
             const k = Math.min(1, (simTime - t.warnAt) / (t.fallAt - t.warnAt));
-            const blink = 0.5 + 0.5 * Math.sin(simTime / (120 - 80 * k));
-            tilePath(t);
-            ctx.fillStyle = `rgba(251,191,36,${0.12 + 0.22 * k * blink})`; ctx.fill();
-            ctx.strokeStyle = `rgba(254,243,199,${0.4 + 0.5 * blink})`; ctx.lineWidth = 2.5; ctx.stroke();
-            const a0 = (Math.PI * 2 / TILE_SECTORS) * t.sec, span = Math.PI * 2 / TILE_SECTORS;
-            const rin = t.ring === 0 ? TILE_INNER : TILE_SPLIT, rout = t.ring === 0 ? TILE_SPLIT : Math.min(WORLD_R, zoneR);
-            ctx.strokeStyle = `rgba(30,20,8,${0.5 + 0.4 * k})`; ctx.lineWidth = 2;
-            t.cracks.forEach((c) => {
-              ctx.beginPath();
-              c.slice(0, 2 + Math.floor(k * 3)).forEach(([u, v], i) => {
-                const a = a0 + u * span, d = rin + v * (rout - rin);
-                i ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d);
-              });
-              ctx.stroke();
-            });
+            const blink = 0.5 + 0.5 * Math.sin(simTime / (130 - 85 * k));
+            if (k > 0.65 && !headlessMode) ctx.translate((rand() - 0.5) * 2.4 * k, (rand() - 0.5) * 2.4 * k);
+            tilePath(t); ctx.clip();
+            const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.75);
+            glow.addColorStop(0, `rgba(251,146,60,${0.16 + 0.3 * k * blink})`);
+            glow.addColorStop(1, `rgba(120,53,15,${0.04 + 0.1 * k})`);
+            ctx.fillStyle = glow; tilePath(t); ctx.fill();
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 12; ctx.strokeStyle = `rgba(251,191,36,${0.08 + 0.22 * k * blink})`; tilePath(t); ctx.stroke();
+            const n = 2 + Math.floor(k * 3.99);
+            ctx.lineCap = 'round';
+            t.cracks.forEach((c) => { crackPath(c, n); ctx.lineWidth = 5; ctx.strokeStyle = `rgba(249,115,22,${0.18 + 0.3 * k})`; ctx.stroke(); });
+            t.cracks.forEach((c) => { crackPath(c, n); ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(255,237,213,${0.45 + 0.45 * k * blink})`; ctx.stroke(); });
+            if (!headlessMode && rand() < 0.25 * k) particles.push({ kind: 'ember', x: cx + (rand() - 0.5) * size * 0.6, y: cy + (rand() - 0.5) * size * 0.6, vx: (rand() - 0.5) * 0.4, vy: -0.6 - rand() * 0.6, life: 22, max: 22, size: 1.5 + rand() * 2, color: '#fdba74' });
           } else {
-            tilePath(t);
-            const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, WORLD_R);
-            grd.addColorStop(0, '#000000'); grd.addColorStop(1, '#0b0603');
-            ctx.fillStyle = grd; ctx.fill();
-            ctx.strokeStyle = 'rgba(249,115,22,0.75)'; ctx.lineWidth = 3; ctx.stroke();
-            if (!headlessMode && rand() < 0.3) {
-              const a = (Math.PI * 2 / TILE_SECTORS) * (t.sec + rand());
-              const rin = t.ring === 0 ? TILE_INNER : TILE_SPLIT, rout = t.ring === 0 ? TILE_SPLIT : Math.min(WORLD_R, zoneR);
-              const d = rin + rand() * (rout - rin);
-              particles.push({ kind: 'shard', x: Math.cos(a) * d, y: Math.sin(a) * d, vx: (rand() - 0.5) * 0.6, vy: 0.6, life: 30, max: 30, size: 3 + rand() * 4, color: '#78532a', rot: rand() * 6, vr: 0.1 });
-            }
+            const fade = Math.min(1, (t.restoreAt - simTime) / 500);
+            ctx.globalAlpha = Math.max(0, fade);
+            tilePath(t); ctx.clip();
+            const pit = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.8);
+            pit.addColorStop(0, '#000000'); pit.addColorStop(0.7, '#070302'); pit.addColorStop(1, '#1a0d05');
+            ctx.fillStyle = pit; tilePath(t); ctx.fill();
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 16; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; tilePath(t); ctx.stroke();
+            const ember = 0.45 + 0.2 * Math.sin(simTime / 260 + t.sec);
+            ctx.lineWidth = 7; ctx.strokeStyle = `rgba(249,115,22,${0.14 * ember})`; tilePath(t); ctx.stroke();
+            ctx.lineWidth = 2.2; ctx.strokeStyle = `rgba(251,146,60,${0.75 * ember})`; tilePath(t); ctx.stroke();
           }
+          ctx.restore();
         });
         ctx.restore();
       } else if (map.hazard === 'laser') {
@@ -4886,10 +4959,29 @@
     }
 
     function drawItem(it, now) {
-      const bob = Math.sin(now / 220 + it.born) * 3;
+      const wait = Math.max(0, (it.readyAt || 0) - now), pk = wait / (it.supply ? SUPPLY_PREVIEW_MS : ITEM_PREVIEW_MS);
+      const bob = wait > 0 ? 0 : Math.sin(now / 220 + it.born) * 3;
       const x = it.x, y = it.y + bob;
+      if (wait > 0) {
+        // Telegraph: a closing ring (and a light column for supply drops) before the item can be taken.
+        ctx.save();
+        if (it.supply) {
+          const beam = ctx.createLinearGradient(x, y - 220, x, y);
+          beam.addColorStop(0, 'rgba(56,189,248,0)'); beam.addColorStop(1, `rgba(125,211,252,${0.35 * (1 - pk * 0.5)})`);
+          ctx.fillStyle = beam; ctx.fillRect(x - 9, y - 220, 18, 220);
+        }
+        ctx.strokeStyle = it.color; ctx.globalAlpha = 0.85 - 0.4 * pk; ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 6]); ctx.lineDashOffset = -now / 40;
+        ctx.beginPath(); ctx.arc(x, y, 16 + 38 * pk, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      } else if (!it.popped) {
+        it.popped = true;
+        if (!headlessMode) { rings.push({ x, y, r: 12, max: 46, life: 1, color: it.color, w: 4 }); sparks(x, y, it.color, 10, 3.5); }
+      }
+      ctx.save(); ctx.globalAlpha = wait > 0 ? 0.35 + 0.35 * (1 - pk) : 1;
       const g = glowSprite(it.color);
-      if (g) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.7; ctx.drawImage(g, x - 34, y - 34, 68, 68); ctx.restore(); }
+      if (g) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.7; ctx.drawImage(g, x - 34, y - 34, 68, 68); ctx.restore(); }
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(Math.PI / 4 + Math.sin(now / 500 + it.born) * 0.2);
@@ -4916,6 +5008,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = it.color;
       ctx.fillText(it.label, x, y - 20);
+      ctx.restore();
     }
 
     function drawFighter(f, now) {
@@ -4985,6 +5078,9 @@
       shapePath(f.shape, r);
       ctx.fill();
       ctx.lineJoin = 'round';
+      ctx.lineWidth = (f.team ? 3.2 : 2) + 3;
+      ctx.strokeStyle = 'rgba(3,6,14,0.55)';
+      ctx.stroke();
       ctx.lineWidth = f.team ? 3.2 : 2;
       ctx.strokeStyle = f.team ? (f.team === 'A' ? '#bfdbfe' : '#fed7aa') : 'rgba(255,255,255,0.85)';
       ctx.stroke();
@@ -4997,6 +5093,14 @@
       }
       ctx.restore();
 
+      // 빈사 경고: 체력 25% 미만이면 붉은 맥박
+      if (running && f.alive && f.hp < f.maxHp * 0.25 && !headlessMode) {
+        const t = (now % 900) / 900;
+        ctx.save();
+        ctx.strokeStyle = `rgba(251,113,133,${0.7 * (1 - t)})`; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(x, y, r + 4 + t * 16, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
       // 보호막
       if (now < f.shieldUntil) {
         ctx.save();
@@ -5254,10 +5358,11 @@
       const mobileEvent = stageArea.classList.contains('mobile-combat') && !countdown;
       updateCombatAnnouncement(mobileEvent ? text : null, sub, color, k, big);
       if (!text || mobileEvent) return;
-      const base = Math.min(viewW, viewH) * 0.11;
+      const base = Math.min(viewW, viewH) * (countdown ? 0.11 : 0.075);
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, k));
-      ctx.translate(viewW / 2, countdown ? arenaCenterY : viewH * 0.42);
+      const hudBottom = parseFloat(getComputedStyle(stageArea).getPropertyValue('--hud-bottom')) || 54;
+      ctx.translate(viewW / 2, countdown ? arenaCenterY : Math.max(hudBottom + 110 + (stageArea.classList.contains('duel') ? 50 : 0), viewH * 0.22));
       ctx.scale(big, big);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -5324,6 +5429,19 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2); ctx.fill();
       });
 
+      const winner = pendingResult && gameMode !== 'team' ? pendingResult.rankingFighters[0] : null;
+      if (winner && winner.alive) {
+        // Finish: light rays behind the winner.
+        ctx.save(); ctx.translate(winner.x, winner.y); ctx.rotate(now / 2600);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < 10; k++) {
+          ctx.rotate(Math.PI / 5);
+          const ray = ctx.createLinearGradient(0, 0, 170, 0);
+          ray.addColorStop(0, 'rgba(253,224,71,0.24)'); ray.addColorStop(1, 'rgba(253,224,71,0)');
+          ctx.fillStyle = ray; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(170, -16); ctx.lineTo(170, 16); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
       const list = fighters.filter((f) => f.alive).sort((a, b) => a.y - b.y);
       list.forEach((f) => drawFighter(f, now));
       // Example pieces are render-only: never part of fighters, rankings or matches.
@@ -5342,6 +5460,13 @@
       vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(${Math.round(60 * vignettePulse)},0,${Math.round(10 * vignettePulse)},${0.55 + 0.25 * vignettePulse})`);
       ctx.fillStyle = vg; ctx.fillRect(0, 0, viewW, viewH);
       vignettePulse *= 0.94;
+      if (winner && winner.alive) {
+        // Spotlight: dim everything except the winner.
+        const wx = viewW / 2 + sx - cam.x * s + winner.x * s, wy = centerY + winner.y * s, rr = Math.max(70, winner.r * s * 4.2);
+        const spot = ctx.createRadialGradient(wx, wy, rr * 0.6, wx, wy, rr * 2.4);
+        spot.addColorStop(0, 'rgba(2,4,10,0)'); spot.addColorStop(1, 'rgba(2,4,10,0.5)');
+        ctx.fillStyle = spot; ctx.fillRect(0, 0, viewW, viewH);
+      }
       if (running && !pendingResult && currentPhase === 3) {
         const beat = (simTime % 900) / 900;
         const pulseA = beat < 0.12 ? (1 - beat / 0.12) : beat > 0.18 && beat < 0.3 ? (1 - (beat - 0.18) / 0.12) * 0.6 : 0;
@@ -5406,12 +5531,13 @@
       const aliveN = fighters.filter((f) => f.alive).length;
       const hot = live && !pendingResult && gameMode === 'rank' && aliveN >= 2 && selectedRanks.includes(aliveN) && simTime >= countdownUntil;
       stageArea.classList.toggle('hot', hot);
-      if (hot && rankHotToast !== aliveN) {
+      if (hot && rankHotToast !== aliveN && performance.now() >= (showToast._until || 0)) {
         rankHotToast = aliveN;
-        showToast('⚠️ 다음 탈락자가 '+aliveN+'등 당첨!');
+        const rest = selectedRanks.filter((r) => r < aliveN);
+        showToast('⚠️ 다음 탈락자 → ' + aliveN + '등 당첨' + (rest.length ? ' · 남은 당첨 ' + rest.map((r) => r + '등').join('·') : ''), 0, true);
         sfx('phase');
       }
-      if (!hot) rankHotToast = false;
+      if (!hot) { rankHotToast = false; clearStickyToast(); }
     }
 
     // ================= 루프 =================
