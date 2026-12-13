@@ -2904,7 +2904,7 @@
         const done = live ? selectedRanks.filter(r => r <= total && (r > alive || (r === 1 && alive === 1))) : [];
         const nameOf = r => r === 1 && alive === 1 ? (fighters.find(f => f.alive)?.name || '') : (eliminatedOrder[total - r]?.name || '');
         const left = selectedRanks.filter(r => !done.includes(r));
-        target.textContent = done.length ? '✓ ' + done.map(r => r + '등 ' + nameOf(r)).join(', ') + (left.length ? ' · 남은 ' + rankLabelText(left) : '') : '목표 ' + rankLabelText(selectedRanks);
+        target.textContent = done.length ? '✓' + done.map(r => r + '등 ' + nameOf(r)).join(', ') + (left.length ? ' · ' + rankLabelText(left) + ' ⏳' : '') : '목표 ' + rankLabelText(selectedRanks);
         target.title = target.textContent;
       }
       pill.textContent = '';
