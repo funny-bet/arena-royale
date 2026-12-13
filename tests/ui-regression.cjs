@@ -157,6 +157,49 @@ async function checkLayout(browser, url, label, options) {
   } finally { await context.close(); }
 }
 
+async function checkRules(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', err => errors.push(String(err)));
+  await page.route('**/*', route => route.request().url().startsWith(url) ? route.continue() : route.abort());
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !!window.ArenaTest);
+    // Editing the winner count then clicking a rank chip must register on the first click.
+    await page.evaluate(() => { $('participantsInput').value = 'a,b,c,d,e,f'; onNamesInput(); });
+    await page.locator('#modeRank').click();
+    await page.locator('#foldHeadExtra').click().catch(() => {});
+    await page.locator('#winCountInput').fill('2');
+    await page.locator('#rankPicks button', { hasText: '4등' }).click();
+    assert.deepEqual(await page.evaluate(() => [...selectedRanks].sort((a, b) => a - b)), [1, 4], 'rank chip first click after count edit');
+    const sim = await page.evaluate(() => {
+      const out = { killedInFinish: 0, twoPlayerScale: [] };
+      for (const map of MAP_ORDER) for (const mode of ['champion', 'team', 'rank']) {
+        if (mode === 'rank') { winCount = 2; selectedRanks = [2, 5]; }
+        ArenaTest.start({ names: ['P0','P1','P2','P3','P4','P5'], mode, map, headless: true });
+        let k = 0, keep = null;
+        while ((running || pendingResult) && k++ < 400000) {
+          simTime += STEP; updateSimulation(simTime);
+          // Replay the real 1.7s finish in headless mode: the decided result must not change.
+          if (pendingResult && !keep) { finishAtSim = simTime + 1700; keep = fighters.filter(f => f.alive); }
+        }
+        if (keep && keep.some(f => !f.alive)) out.killedInFinish++;
+      }
+      for (const map of MAP_ORDER) {
+        ArenaTest.start({ names: ['A', 'B'], mode: 'champion', map, headless: true });
+        for (let i = 0; i < 400; i++) { simTime += STEP; updateSimulation(simTime); }
+        out.twoPlayerScale.push(duelScale);
+      }
+      return out;
+    });
+    assert.equal(sim.killedInFinish, 0, 'survivors stay alive during the finish replay');
+    assert.ok(sim.twoPlayerScale.every(v => v === 1), 'two-player matches keep normal damage: ' + sim.twoPlayerScale);
+    assert.deepEqual(errors, []);
+    console.log('PASS rules');
+  } finally { await context.close(); }
+}
+
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = 'http://127.0.0.1:' + server.address().port + '/';
@@ -164,6 +207,7 @@ async function checkLayout(browser, url, label, options) {
   try {
     browser = await chromium.launch({ headless: true });
     for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
+    await checkRules(browser, url);
   } finally {
     if (browser) await browser.close();
     server.close();

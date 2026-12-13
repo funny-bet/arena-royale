@@ -748,7 +748,7 @@
     .combat-announcement strong { display:block; font-size:clamp(15px,4vw,22px); font-weight:800; line-height:1.22; letter-spacing:.035em; text-shadow:0 1px 2px #000; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .combat-announcement small { display:block; color:#f1f5f9; font-size:12px; font-weight:550; line-height:1.35; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .combat-announcement small:empty { display:none; }
-    .stage.mobile-combat .combat-announcement:not([hidden]) { display:block; }
+    .stage .combat-announcement:not([hidden]) { display:block; }
     .stage.mobile-combat .hud { top:12px; left:8px; right:8px; gap:4px; }
     .stage.mobile-combat .hud-group { gap:4px; }
     .stage.mobile-combat .pill { padding:5px 7px; font-size:.75rem; }
@@ -848,8 +848,11 @@
     .stage.paused .kill-item,.stage.paused.hot::after { animation-play-state:paused; }
     .stage .team-gauge { top:calc(var(--hud-bottom,54px) + 8px); }
     .stage .duel-hud { top:calc(var(--hud-bottom,54px) + 8px); }
-    .stage:not(.mobile-combat) .toast { top:calc(var(--hud-bottom,54px) + 15px); }
-    .stage:not(.mobile-combat).duel .toast { top:calc(var(--hud-bottom,54px) + 69px); }
+    /* Desktop: event badge under the toolbar, running commentary (toast) at the bottom of the arena. */
+    .stage:not(.mobile-combat) .toast { top:auto; bottom:22px; }
+    .stage:not(.mobile-combat) .combat-announcement { top:calc(var(--hud-bottom,54px) + 12px); }
+    .stage:not(.mobile-combat).duel .combat-announcement { top:calc(var(--hud-bottom,54px) + 62px); }
+    .stage:not(.mobile-combat):has(.team-gauge.show) .combat-announcement { top:calc(var(--hud-bottom,54px) + 28px); }
     .stage:not(.mobile-combat) .kill-feed { top:calc(var(--hud-bottom,54px) + 8px); }
     .stage.mobile-combat .team-gauge,.stage.mobile-combat .duel-hud { top:calc(var(--hud-bottom,92px) + 6px); }
     .stage.narrow-hud .hud-actions { grid-column:3; grid-row:1; gap:5px; }
@@ -1288,9 +1291,9 @@
     .stage .result-unified .r-head{color:#bdc9db;}
     .stage.mobile-combat .toast,.stage.mobile-combat.duel .toast{bottom:max(8px,env(safe-area-inset-bottom),var(--arena-toast-bottom,12px));}
     .stage.mobile-combat .combat-announcement,.stage.mobile-combat.short-combat .combat-announcement{top:calc(var(--hud-bottom,72px) + 6px);}
-    .stage.mobile-combat.duel .combat-announcement,.stage.mobile-combat.short-combat.duel .combat-announcement{top:calc(var(--hud-bottom,72px) + 51px);}
+    .stage.mobile-combat.duel .combat-announcement,.stage.mobile-combat.short-combat.duel .combat-announcement{top:calc(var(--hud-bottom,72px) + 64px);}
     .stage.mobile-combat:has(.team-gauge.show) .combat-announcement{top:calc(var(--hud-bottom,72px) + 22px);}
-    .stage.mobile-combat.short-combat.duel .combat-announcement{top:calc(var(--hud-bottom,72px) + 43px);}
+    .stage.mobile-combat.short-combat.duel .combat-announcement{top:calc(var(--hud-bottom,72px) + 56px);}
     .stage.mobile-combat .kill-feed{bottom:calc(max(12px,var(--arena-toast-bottom,12px)) + 56px);}
     .names-title{display:flex;align-items:center;gap:6px;min-width:0;}
     .names-help-wrap{position:relative;}
@@ -1759,7 +1762,7 @@
     };
     // Smaller-team boost. Map hazards change how much numbers matter, so the strength is tuned per map
     // with the team simulation (target: larger team wins 45-55% at 2:1, 3:2, 4:3 and 5:4).
-    const TEAM_BALANCE = { neon:1.0, lava:0.65, ice:0, space:0.35, rift:1.6, collapse:1.25, prison:1.4, compress:1.1 };
+    const TEAM_BALANCE = { neon:1.0, lava:0.65, ice:-0.5, space:0.35, rift:1.3, collapse:1.25, prison:1.4, compress:1.1 };
     function teamHandicap(major,minor,map=currentMapKey) {
       const ratio=Math.max(1,major/Math.max(1,minor)), k=TEAM_BALANCE[map]??1;
       return {hp:Math.min(4,Math.pow(ratio,.7+.3*k)),damage:Math.min(2.6,Math.pow(ratio,.5+.2*k))};
@@ -1858,7 +1861,7 @@
     const ctx = canvas.getContext('2d');
     const stageArea = document.getElementById('stageArea');
 
-    let viewW = 640, viewH = 560, dpr = 1, worldScale = 1, arenaCenterY = 280;
+    let viewW = 640, viewH = 560, dpr = 1, worldScale = 1, arenaCenterY = 280, labelTopPx = 0;
     let currentMapKey = 'neon';
     let mapChoice = 'neon';
     let gameMode = '';
@@ -2686,9 +2689,11 @@
       else{updateRankLabel();syncHud();}
     }
 
+    // Rebuilding the rank chips on blur would swallow the click that caused the blur.
     function onRankBlur() {
       const ci=$('winCountInput');
-      if (ci) ci.value=String(winCount);
+      if (!ci || ci.value===String(winCount)) return;
+      ci.value=String(winCount);
       updateRankLabel();
     }
 
@@ -2923,7 +2928,16 @@
       const total = !running && !pendingResult && !lastResult ? effectiveNames().length : fighters.length;
       const alive = fighters.filter((f) => f.alive).length;
       const target = $('hudTarget');
-      if (target) { target.hidden = gameMode !== 'rank' || total < 2 || !selectedRanks.length; target.textContent = '목표 '+rankLabelText(selectedRanks); target.title=target.textContent; }
+      if (target) {
+        target.hidden = gameMode !== 'rank' || total < 2 || !selectedRanks.length;
+        // Keep confirmed winners visible until the end so a missed toast does not lose the result.
+        const live = (running || pendingResult) && fighters.length;
+        const done = live ? selectedRanks.filter(r => r <= total && (r > alive || (r === 1 && alive === 1))) : [];
+        const nameOf = r => r === 1 && alive === 1 ? (fighters.find(f => f.alive)?.name || '') : (eliminatedOrder[total - r]?.name || '');
+        const left = selectedRanks.filter(r => !done.includes(r));
+        target.textContent = done.length ? '✓ ' + done.map(r => r + '등 ' + nameOf(r)).join(', ') + (left.length ? ' · 남은 ' + rankLabelText(left) : '') : '목표 ' + rankLabelText(selectedRanks);
+        target.title = target.textContent;
+      }
       pill.textContent = '';
       const add = (t, bold, color) => {
         const s = document.createElement(bold ? 'b' : 'span');
@@ -3239,7 +3253,8 @@
 
     // ================= 전투 =================
     function envDamage(f, amount, now, label, color) {
-      if (!f.alive || now < f.shieldUntil) return;
+      // The result is fixed once scheduleFinish runs; the finish replay must not change who survives.
+      if (!f.alive || pendingResult || now < f.shieldUntil) return;
       const mult = (gameMode !== 'team' && crown.id === f.id) ? 1.15 : 1;
       f.hp -= amount * mult * duelScale;
       if (f.hp < f.minHp) f.minHp = f.hp;
@@ -3254,6 +3269,7 @@
       if (attacker && attacker.team && attacker.team === target.team) return;
       target.vx += kx; target.vy += ky;
       if (attacker ? Math.hypot(kx, ky) > 3 : label) { target.knockBy = attacker ? attacker.name : label; target.knockAt = now; }
+      if (pendingResult) return;
       if (now < target.shieldUntil) {
         if (!headlessMode) { if (rand() < 0.35) floatText(target.x, target.y - target.r - 8, 'BLOCK', '#6ee7b7', 12); sparks(target.x, target.y, '#34d399', 6, 3); }
         return;
@@ -3297,7 +3313,7 @@
     }
 
     function eliminateFighter(f, byName, byColor, killer, now) {
-      if (!f.alive) return;
+      if (!f.alive || pendingResult) return;
       f.alive = false;
       f.hp = 0;
       f.outAt = now;
@@ -3470,9 +3486,9 @@
       }
     }
 
-    function doAnnounce(text, sub, color) {
+    function doAnnounce(text, sub, color, hero = false) {
       if (headlessMode) return;
-      announce = { text, sub, color, t0: simTime, dur: 1700 };
+      announce = { text, sub, color, hero, t0: simTime, dur: 1700 };
     }
 
     // ================= 경기 흐름 =================
@@ -3805,9 +3821,9 @@
       finishAtSim = now + (headlessMode ? 0 : 1700);
       if (!headlessMode) {
         const pr = pendingResult;
-        if (gameMode === 'team') doAnnounce(`${TEAM_INFO[pr.teams.winner].name} 팀 승리`, '', pr.teams.winner === 'A' ? '#93c5fd' : '#fdba74');
-        else if (gameMode === 'rank') doAnnounce(`${rankLabelText(resultRanks(pr))} 확정`, pr.winners.join(' · '), '#fde047');
-        else doAnnounce('CHAMPION', pr.ranking[0] || '', '#fde047');
+        if (gameMode === 'team') doAnnounce(`${TEAM_INFO[pr.teams.winner].name} 팀 승리`, '', pr.teams.winner === 'A' ? '#93c5fd' : '#fdba74', true);
+        else if (gameMode === 'rank') doAnnounce(`${rankLabelText(resultRanks(pr))} 확정`, pr.winners.join(' · '), '#fde047', true);
+        else doAnnounce('CHAMPION', pr.ranking[0] || '', '#fde047', true);
         sfx('win');
       }
     }
@@ -4111,7 +4127,7 @@
         supplyDone = true;
         if (alive.length >= 3 && zoneR > 140) spawnSupplyDrop(now);
       }
-      duelScale = !pendingResult && alive.length === 2 && !(alive[0].team && alive[0].team === alive[1].team) ? DUEL_DAMAGE : 1;
+      duelScale = !pendingResult && fighters.length > 2 && alive.length === 2 && !(alive[0].team && alive[0].team === alive[1].team) ? DUEL_DAMAGE : 1;
 
       updateHazards(now, alive, dt);
 
@@ -5119,7 +5135,9 @@
       // 체력바 & 이름
       f.hpShown += (f.hp - f.hpShown) * 0.08;
       const bw = Math.max(r * 2.3, 34 * lab * 0.8), bh = 5 * lab;
-      const by = y - r - 9 * lab;
+      let by = y - r - 9 * lab, ny = by - 5 * lab;
+      const m = ctx.getTransform();
+      if (running && m.b === 0 && m.d > 0 && (m.d * (ny - 14 * lab) + m.f) / dpr < labelTopPx) { by = y + r + 7 * lab; ny = by + bh + 15 * lab; }
       const ratio = Math.max(0, f.hp / f.maxHp), shown = Math.max(0, f.hpShown / f.maxHp);
       ctx.fillStyle = 'rgba(3,6,14,0.85)';
       roundRect(x - bw / 2 - 1.5 * lab, by - 1.5 * lab, bw + 3 * lab, bh + 3 * lab, 3 * lab); ctx.fill();
@@ -5133,7 +5151,6 @@
       ctx.lineJoin = 'round';
       ctx.lineWidth = 3.5 * lab;
       ctx.strokeStyle = 'rgba(3,6,14,0.9)';
-      const ny = by - 5 * lab;
       ctx.strokeText(f.name, x, ny);
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(f.name, x, ny);
@@ -5338,7 +5355,7 @@
     }
 
     function drawAnnounce(now) {
-      let text = null, sub = null, color = '#ffffff', k = 0, big = 1;
+      let text = null, sub = null, color = '#ffffff', k = 0, big = 1, hero = false;
       if (running && now < countdownUntil) {
         const left = countdownUntil - now;
         const n = Math.ceil(left / 900);
@@ -5352,17 +5369,18 @@
       } else if (announce) {
         const e = (now - announce.t0) / announce.dur;
         if (e >= 1) announce = null;
-        else { text = announce.text; sub = announce.sub; color = announce.color; k = e < 0.15 ? e / 0.15 : e > 0.75 ? (1 - e) / 0.25 : 1; big = e < 0.15 ? 1.4 - e / 0.15 * 0.4 : 1; }
+        else { text = announce.text; sub = announce.sub; color = announce.color; hero = !!announce.hero; k = e < 0.15 ? e / 0.15 : e > 0.75 ? (1 - e) / 0.25 : 1; big = e < 0.15 ? 1.4 - e / 0.15 * 0.4 : 1; }
       }
       const countdown = running && (now < countdownUntil || (countdownUntil > 0 && now - countdownUntil < 700));
-      const mobileEvent = stageArea.classList.contains('mobile-combat') && !countdown;
-      updateCombatAnnouncement(mobileEvent ? text : null, sub, color, k, big);
-      if (!text || mobileEvent) return;
+      // Mid-match events use the HTML badge so they never cover fighters; the canvas draws only the countdown and the finish title.
+      const eventBadge = !countdown && (!hero || stageArea.classList.contains('mobile-combat'));
+      updateCombatAnnouncement(eventBadge ? text : null, sub, color, k, big);
+      if (!text || eventBadge) return;
       const base = Math.min(viewW, viewH) * (countdown ? 0.11 : 0.075);
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, k));
       const hudBottom = parseFloat(getComputedStyle(stageArea).getPropertyValue('--hud-bottom')) || 54;
-      ctx.translate(viewW / 2, countdown ? arenaCenterY : Math.max(hudBottom + 110 + (stageArea.classList.contains('duel') ? 50 : 0), viewH * 0.22));
+      ctx.translate(viewW / 2, countdown ? arenaCenterY : Math.max(hudBottom + 110, viewH * 0.22));
       ctx.scale(big, big);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -5443,6 +5461,7 @@
         ctx.restore();
       }
       const list = fighters.filter((f) => f.alive).sort((a, b) => a.y - b.y);
+      labelTopPx = (parseFloat(stageArea.style.getPropertyValue('--hud-bottom')) || 0) + 4;
       list.forEach((f) => drawFighter(f, now));
       // Example pieces are render-only: never part of fighters, rankings or matches.
       if (!running && !pendingResult && !fighters.length && isSampleInput() && document.activeElement !== $('participantsInput')) {
