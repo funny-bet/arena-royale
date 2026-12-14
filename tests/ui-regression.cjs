@@ -27,11 +27,16 @@ async function checkLayout(browser, url, label, options) {
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => !!window.ArenaTest);
-    assert.equal(await page.locator('#foldBodyMode .seg button.active').count(), 0, label + ': no initial mode');
-    assert.equal(await page.locator('#foldHeadMode').getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'false');
+    // A fresh visit starts in champion mode with the roster open and the start button ready.
+    assert.equal(await page.evaluate(() => gameMode), 'champion', label + ': champion by default');
+    assert.equal(await page.locator('#modeChampion').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#foldHeadMode').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'true');
     assert.equal(await page.locator('#foldHeadMap').getAttribute('aria-expanded'), 'false');
-    assert.equal(await page.locator('#btnStart').isDisabled(), true);
+    assert.equal(await page.locator('#btnStart').isEnabled(), true);
+    assert.match(await page.locator('#startBrief').textContent(), /샘플 4명 · 최후의 1명이 챔피언/);
+    assert.equal(await page.locator('.hud .zone-pill').isVisible(), false, 'safe-zone figure hidden before the first match');
+    if (label === 'mobile') assert.equal(await page.evaluate(() => document.activeElement === $('btnCloseMobileSettings')), false, 'no focus ring on the automatic sheet');
     const hud = await page.evaluate(() => {
       const timer = document.querySelector('.hud-time'), group = document.querySelector('.hud-controls'), map = document.querySelector('.hud .map-pill');
       const t = timer.getBoundingClientRect(), g = group.getBoundingClientRect(), m = map.getBoundingClientRect(), cs = getComputedStyle(group), ms = getComputedStyle(map);
@@ -46,10 +51,6 @@ async function checkLayout(browser, url, label, options) {
     const capture = name => page.screenshot({path:join(__dirname,'..','test-results',label+'-'+name+'.png'),animations:'disabled'});
     await capture('initial');
 
-    await page.locator('#modeChampion').click();
-    assert.equal(await page.locator('#foldHeadMode').getAttribute('aria-expanded'), 'false');
-    assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.locator('#btnStart').isEnabled(), true);
     assert.equal(await page.locator('#foldNextRoster').count(), 0);
     assert.equal(await page.locator('#participantOpenChips .name-chip').count(), 4);
     assert.equal(await page.locator('#rosterOpenCards').isVisible(), true);
@@ -67,6 +68,24 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await input.inputValue(), full);
     assert.equal(await page.locator('#countMeta').textContent(), '총 30명');
     assert.equal(await page.locator('#noticeMsg').textContent(), '30명까지만 참가 가능합니다.');
+    // A pasted list past 30 keeps the first 30 entries and says how many were left out.
+    await input.fill('가,나');
+    await input.evaluate(e => {
+      e.setSelectionRange(e.value.length, e.value.length);
+      const dt = new DataTransfer(); dt.setData('text/plain', ',' + Array.from({ length: 35 }, (_, i) => 'p' + (i + 1)).join('\n'));
+      e.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertFromPaste', dataTransfer: dt, cancelable: true, bubbles: true }));
+    });
+    assert.equal(await page.locator('#countMeta').textContent(), '총 30명');
+    assert.equal(await page.evaluate(() => parsePlayers().slice(-1)[0]), 'p28');
+    assert.equal(await page.locator('#noticeMsg').textContent(), '30명까지만 참가할 수 있어 7명은 제외했어요.');
+    // Names separated only by spaces count separately; one name says how many more are needed.
+    await input.fill('철수 영희 민지');
+    assert.equal(await page.locator('#countMeta').textContent(), '총 3명');
+    await input.fill('김 철수, 이영희');
+    assert.equal(await page.locator('#countMeta').textContent(), '총 2명');
+    await input.fill('철수');
+    assert.equal(await page.locator('#btnStart').isDisabled(), true);
+    assert.equal(await page.locator('#startBrief').textContent(), '1명 더 입력하면 시작할 수 있어요');
     await input.fill('민수,지우,아영,찬민');
     assert.equal(await page.locator('#participantOpenChips .name-chip').count(), 4);
 
@@ -178,11 +197,24 @@ async function checkRules(browser, url) {
     await page.waitForFunction(() => !!window.ArenaTest);
     // Editing the winner count then clicking a rank chip must register on the first click.
     await page.evaluate(() => { $('participantsInput').value = 'a,b,c,d,e,f'; onNamesInput(); });
+    await page.locator('#foldHeadMode').click();
     await page.locator('#modeRank').click();
     await page.locator('#foldHeadExtra').click().catch(() => {});
     await page.locator('#winCountInput').fill('2');
     await page.locator('#rankPicks button', { hasText: '4등' }).click();
     assert.deepEqual(await page.evaluate(() => [...selectedRanks].sort((a, b) => a - b)), [1, 4], 'rank chip first click after count edit');
+    // With one winner a tap moves the pick; the quick button picks last place.
+    await page.locator('#winCountInput').fill('1');
+    await page.locator('#winCountInput').evaluate(e => e.blur());
+    await page.locator('#rankPicks button', { hasText: '3등' }).click();
+    assert.deepEqual(await page.evaluate(() => selectedRanks), [3], 'single pick moves');
+    await page.locator('#btnRankLast').click();
+    assert.deepEqual(await page.evaluate(() => selectedRanks), [6], 'last place preset');
+    assert.match(await page.locator('#startBrief').textContent(), /꼴찌\(첫 탈락\) 1명 당첨/);
+    // Repeated names are told apart on screen while the roster text stays plain.
+    await page.evaluate(() => { $('participantsInput').value = '민수*2, 지우'; onNamesInput(); });
+    assert.deepEqual(await page.evaluate(() => fighters.map(f => f.name)), ['민수①', '민수②', '지우']);
+    assert.equal(await page.evaluate(() => namesForShare()), '민수*2,지우');
     const sim = await page.evaluate(() => {
       const out = { killedInFinish: 0, twoPlayerScale: [] };
       for (const map of MAP_ORDER) for (const mode of ['champion', 'team', 'rank']) {
