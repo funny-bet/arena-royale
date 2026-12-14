@@ -54,6 +54,9 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await page.locator('#foldNextRoster').count(), 0);
     assert.equal(await page.locator('#participantOpenChips .name-chip').count(), 4);
     assert.equal(await page.locator('#rosterOpenCards').isVisible(), true);
+    const notice = page.locator('#noticeMsg');
+    assert.equal(await notice.textContent(), '');
+    assert.equal(await notice.evaluate(el => getComputedStyle(el, '::before').content), 'none');
     const input = page.locator('#participantsInput');
     await input.focus();
     assert.equal(await page.locator('#rosterOpenCards').isVisible(), false);
