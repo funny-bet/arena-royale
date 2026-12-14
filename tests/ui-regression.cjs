@@ -34,7 +34,7 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'true');
     assert.equal(await page.locator('#foldHeadMap').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#btnStart').isEnabled(), true);
-    assert.match(await page.locator('#startBrief').textContent(), /샘플 4명 · 최후의 1명이 챔피언/);
+    assert.match(await page.locator('#startBrief').textContent(), /^샘플 4명 · 챔피언 · .+$/);
     assert.equal(await page.locator('.hud .zone-pill').isVisible(), false, 'safe-zone figure hidden before the first match');
     if (label === 'mobile') assert.equal(await page.evaluate(() => document.activeElement === $('btnCloseMobileSettings')), false, 'no focus ring on the automatic sheet');
     const hud = await page.evaluate(() => {
@@ -121,6 +121,7 @@ async function checkLayout(browser, url, label, options) {
       assert.equal(await card.locator('.result-rank').count(), 4);
       assert.equal(await card.locator('.result-damage-note').count(), 0);
       if (mode === 'champion') {
+        assert.equal(await card.locator('.hero-info .hero-sub').count(), 0);
         const symbol = await card.locator('.hero-symbol').boundingBox();
         const info = await card.locator('.hero-info').boundingBox();
         assert.ok(symbol && info && info.x >= symbol.x + symbol.width - 1, 'champion header columns');
