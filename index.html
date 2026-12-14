@@ -2540,7 +2540,7 @@
       else if (gameMode === 'rank') {
         const ranks = selectedRanks.map((r) => r === count ? `${r}등(첫 탈락)` : r + '등');
         goal = (winCount === 1 && selectedRanks[0] === count ? '꼴찌(첫 탈락) 1명' : ranks.join(', ')) + ' 당첨';
-      } else goal = '최후의 1명이 챔피언';
+      } else goal = '챔피언';
       const mapName = mapChoice === 'random' ? '랜덤 아레나' : MAP_CONFIGS[mapChoice].name;
       box.appendChild(el('b', null, (isSampleInput() ? '샘플 ' : '') + count + '명'));
       box.appendChild(document.createTextNode(` · ${goal} · ${mapName}`));
@@ -4238,7 +4238,6 @@
         const crown=crownSvg(32);crown.classList.add('hero-crown');emblem.appendChild(crown);symbol.appendChild(emblem);
         symbol.appendChild(el('div','hero-title','CHAMPION'));
         info.appendChild(el('div','hero-name',list[0].name));
-        info.appendChild(el('div','hero-sub','최후의 생존자가 되었습니다!'));
         info.appendChild(resultHead(res));hero.appendChild(symbol);hero.appendChild(info);return hero;
       }else{
         const team=res.mode==='team',w=team?res.teams.winner:null;
