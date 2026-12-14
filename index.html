@@ -1813,7 +1813,7 @@
     let suddenDeath = false;
     let matchStartSim = 0, countdownUntil = 0, lastItemSpawnSim = 0;
     let zoneRatio = 1, zoneR = WORLD_R;
-    let crown = { id: null, since: 0, lastToast: -1e9 };
+    let crown = { id: null, since: 0 };
     let pendingResult = null, finishAtSim = 0, slowMoScale = 1, hitstopUntilSim = 0;
     let shake = 0, flash = 0, flashColor = '255,255,255';
     let zoomPulse = 0, vignettePulse = 0, rankHotToast = false, gaugeTick = 0;
@@ -4096,7 +4096,7 @@
       pendingResult = null; finishAtSim = 0; slowMoScale = 1; hitstopUntilSim = 0;
       paused=false; acc=0; lastReal=0; drawAnnounce._last=null;
       zoneRatio = 1; zoneR = WORLD_R;
-      crown = { id: null, since: 0, lastToast: -1e9 };
+      crown = { id: null, since: 0 };
       currentPhase = 0; suddenDeath = false;
       resetHazards();
       shake = 0; flash = 0; cam = { x: 0, y: 0, z: 1 }; announce = null;
@@ -4351,7 +4351,7 @@
       clearCombatVfx();
       zoneRatio = 1; zoneR = WORLD_R;
       currentPhase = 0; slowMoScale = 1; announce = null; cam = { x: 0, y: 0, z: 1 };
-      crown = { id: null, since: 0, lastToast: -1e9 };
+      crown = { id: null, since: 0 };
       resetHazards();
       setPhaseHud('대기 중', '');
       setText('hudZone', '100%');
@@ -4407,7 +4407,7 @@
         clearStickyToast();
         if (gameMode === 'team') doAnnounce(`${TEAM_INFO[pr.teams.winner].name} 팀 승리`, '', pr.teams.winner === 'A' ? '#93c5fd' : '#fdba74', true);
         else if (gameMode === 'rank') doAnnounce('당첨', pr.winners.length > 3 ? pr.winners.length + '명' : pr.winners.join(' · '), '#fde047', true);
-        else doAnnounce('CHAMPION', pr.ranking[0] || '', '#fde047', true);
+        else doAnnounce((pr.ranking[0] || '') + ' 우승', '', '#ffdb70', true);
         sfx('win');
       }
     }
@@ -6730,7 +6730,7 @@
       ctx.restore();
 
       // 빈사 경고: 체력 25% 미만이면 붉은 맥박
-      if (running && f.alive && f.hp < f.maxHp * 0.25 && !headlessMode) {
+      if (running && !pendingResult && f.alive && f.hp < f.maxHp * 0.25 && !headlessMode) {
         const t = (now % 900) / 900;
         ctx.save();
         ctx.strokeStyle = `rgba(251,113,133,${0.7 * (1 - t)})`; ctx.lineWidth = 2.5;
@@ -6761,6 +6761,11 @@
 
     // Keep status legible even when a detonation fills the space behind a fighter.
     function drawFighterLabel(f, now) {
+      if (pendingResult && gameMode === 'champion') {
+        const t = easeOut((now - finishAtSim + 1640) / 340);
+        if (t > 0) drawCrown(f.x, fighterScreenY(f,now) - f.r - 16, 17*t, now, 0);
+        return;
+      }
       const x = f.x, y = fighterScreenY(f, now), r = f.r;
       const lab = 1 / Math.max(worldScale, 0.45);
       f.hpShown += (f.hp - f.hpShown) * 0.08;
@@ -6788,7 +6793,7 @@
       ctx.fillText(f.name, x, ny);
       if (dimName) ctx.restore();
 
-      if (crown.id === f.id && running) {
+      if (crown.id === f.id && running && !pendingResult) {
         const danger = f.hp < f.maxHp * 0.4 || arenaDistance(f.x,f.y) > zoneR - arenaMargin(f.r * 2.5);
         if (danger) {
           const t = (now % 700) / 700;
@@ -7103,10 +7108,10 @@
       ctx.lineJoin = 'round';
       ctx.lineWidth = base * 0.14;
       ctx.strokeStyle = 'rgba(3,6,14,0.85)';
-      ctx.strokeText(text, 0, 0);
-      ctx.shadowColor = color; ctx.shadowBlur = 30;
+      ctx.strokeText(text, 0, 0, viewW * 0.76);
+      ctx.shadowColor = color; ctx.shadowBlur = stageArea.classList.contains('visual-lite') ? 0 : 20;
       ctx.fillStyle = color;
-      ctx.fillText(text, 0, 0);
+      ctx.fillText(text, 0, 0, viewW * 0.76);
       ctx.shadowBlur = 0;
       if (sub) {
         ctx.font = `650 ${base * 0.32}px 'Pretendard', sans-serif`;
@@ -7171,6 +7176,7 @@
         s = Math.min(s, Math.max(worldScale, Math.min((viewW - 2*edge) / (right-left), (lo-hi-2*edge) / (bottom-top))));
         centerX = Math.max(edge - left*s, Math.min(centerX, viewW - edge - right*s));
         if (!mobileArenaBounds) centerY = Math.max(7 - top*s, Math.min(centerY, viewH - 7 - bottom*s));
+        else centerY = Math.max(hi + WORLD_R*s, Math.min(centerY, lo - WORLD_R*s));
       }
       ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * centerX, dpr * centerY);
 
