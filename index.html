@@ -61,9 +61,6 @@
   <meta name="twitter:description" content="오늘 커피 살 사람은 누구? 이름을 입력하고 무료 배틀로얄 한 판으로 정해 보세요. 랜덤 당첨자 뽑기와 팀 나누기도 할 수 있어요." />
   <meta name="twitter:image" content="https://funny-bet.github.io/arena-royale/og-image.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1122' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M32 12l6 14h-12z' fill='%23facc15'/%3E%3Crect x='17' y='33' width='13' height='13' rx='3' fill='%23f472b6'/%3E%3Ccircle cx='42' cy='40' r='7' fill='%2334d399'/%3E%3C/svg%3E" />
-  <script>
-    try { if (localStorage.getItem('arenaRoyale.theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (_) {}
-  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" crossorigin="anonymous" />
   <style>
     :root {
@@ -262,8 +259,8 @@
     .map-card[data-map="lava"] .thumb { background: radial-gradient(circle at 50% 50%, #fb923c 0 18%, #3b1308 22%, #1a0805 70%); box-shadow: 0 0 0 2px #fb923c, 0 0 12px rgba(251,146,60,0.5); }
     .map-card[data-map="ice"] .thumb { background: radial-gradient(circle at 35% 30%, #a5f3fc, #155e75 60%, #082f49); box-shadow: 0 0 0 2px #67e8f9, 0 0 12px rgba(103,232,249,0.5); --thumb-ring:#67e8f9; }
     .map-card[data-map="space"] .thumb { background: radial-gradient(circle at 50% 50%, #000 0 22%, #7c3aed 30%, #1e1048 62%, #0b0620); box-shadow: 0 0 0 2px #c084fc, 0 0 12px rgba(192,132,252,0.5); }
-    .map-card[data-map="rift"] .thumb { background: conic-gradient(from 30deg, #22d3ee, #0b1433 30%, #e879f9 55%, #0b1433 80%, #22d3ee); box-shadow: 0 0 0 2px #22d3ee, 0 0 12px rgba(232,121,249,0.45); }
-    .map-card[data-map="collapse"] .thumb { background: repeating-conic-gradient(#4a3518 0 40deg, #2a1d0c 40deg 45deg); box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251,191,36,0.45); }
+    .map-card[data-map="rift"] .thumb { background: conic-gradient(from 30deg, #22d3ee, #0b1433 30%, #e879f9 55%, #0b1433 80%, #22d3ee); box-shadow: 0 0 0 2px #22d3ee, 0 0 12px rgba(232,121,249,0.45);--thumb-ring:#22d3ee; }
+    .map-card[data-map="collapse"] .thumb { background: repeating-conic-gradient(#4a3518 0 40deg, #2a1d0c 40deg 45deg); box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251,191,36,0.45);--thumb-ring:#fbbf24; }
     .map-card[data-map="random"] .thumb { background: conic-gradient(#38bdf8, #fb923c, #67e8f9, #c084fc, #22d3ee, #fbbf24, #38bdf8); box-shadow: 0 0 0 2px #f1f5fb; }
 
     /* ---------- 스테이지 ---------- */
@@ -372,11 +369,9 @@
       font-size: 1.2rem; line-height: 1; display: flex; align-items: center; justify-content: center;
     }
     .r-close:hover { color: #f1f5fb; background: rgba(255,255,255,0.1); }
-    .reopen-btn {
-      position: absolute; left: 50%; transform: translateX(-50%); z-index: 8; display: none;
+    .reopen-btn { position: absolute; left: 50%; transform: translateX(-50%); z-index: 8; display: none;
       border: 1px solid rgba(250, 204, 21, 0.6); background: rgba(20, 16, 4, 0.92); color: #fde68a;
-      border-radius: 999px; padding: 10px 18px; font-size: 0.86rem; font-weight: 900; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
+      border-radius: 999px; padding: 10px 18px; font-size: 0.86rem; font-weight: 900; box-shadow: 0 8px 24px rgba(0,0,0,0.4);bottom: 24px; }
     .reopen-btn.show { display: block; }
     /* 전체화면에서는 왼쪽 패널이 가려지므로 경기장 안에 시작 버튼을 표시 */
     .stage-start {
@@ -431,7 +426,7 @@
     .about-card{min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
     .about-card h4{display:flex;align-items:center;gap:8px;color:var(--text);font-size:.95rem;font-weight:700;margin-bottom:6px;line-height:1.4;}
     .about-icon{width:20px;height:20px;flex:0 0 20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--accent);}
-    html[data-theme="light"] .about-icon{color:#2563a8;}
+
     .about .about-mode-champion .about-icon{color:var(--mode-champion);}
     .about .about-mode-team .about-icon{color:var(--mode-team);}
     .about .about-mode-rank .about-icon{color:var(--mode-rank);}
@@ -447,7 +442,7 @@
     .about-steps{list-style:none;padding:0;counter-reset:guide-step;}
     .about-steps li{counter-increment:guide-step;}
     .about-steps h4::before{content:"0" counter(guide-step);font-size:.74rem;font-weight:800;color:var(--accent);border:1px solid var(--line-2);border-radius:6px;padding:2px 6px;flex:none;}
-    html[data-theme="light"] .about-steps h4::before{color:#2563a8;}
+
     .about-faq{display:grid;gap:7px;}
     .about details{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;min-width:0;}
     .about summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:var(--text);font-weight:650;padding:12px 15px;line-height:1.45;word-break:keep-all;}
@@ -463,7 +458,7 @@
     .about-changelog thead th:first-child{width:132px;}
     .about-changelog tbody th{font-weight:550;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
     .about-changelog tbody tr+tr>*{border-top:1px solid rgba(226,232,240,.32);}
-    html[data-theme="light"] .about-changelog tbody tr+tr>*{border-top-color:var(--line-2);}
+
     .about-changelog ul{list-style:none;display:grid;gap:0;}
     .about-changelog li{word-break:keep-all;}
     @media (max-width: 520px) {.about-changelog thead th:first-child{width:100px;}.about-changelog th,.about-changelog td{padding:9px 8px;font-size:.78rem;}}
@@ -477,49 +472,6 @@
     @media (prefers-reduced-motion: reduce) {.about summary::after{transition:none;}}
 
     .footer-bar { height: 28px; flex: none; align-items: center; background: #03050b; border-top: 1px solid var(--line); padding: 0 18px; display: flex; justify-content: space-between; font-size: 0.74rem; color: #94a3b8; }
-
-    /* ---------- 라이트 테마 (경기장 화면은 네온 가독성을 위해 어두운 톤 유지) ---------- */
-    .theme-btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 9px; color: #fde68a; }
-    .theme-btn svg { display: block; }
-    .theme-btn .ico-moon { display: none; }
-    html[data-theme="light"] .theme-btn { color: #6d28d9; }
-    html[data-theme="light"] .theme-btn .ico-sun { display: none; }
-    html[data-theme="light"] .theme-btn .ico-moon { display: block; }
-    html[data-theme="light"] {
-      --bg: #eef2f8;
-      --panel: #ffffff;
-      --panel-2: #f5f7fb;
-      --line: #e1e7f0;
-      --line-2: #cbd5e4;
-      --text: #0f172a;
-      --accent: #0284c7;
-      --danger: #e11d48;
-      --muted:#475569;
-      --ui-secondary:#475569;
-      --mode-champion:#96600c;
-      --mode-team:#1d65c0;
-      --mode-rank:#7543bf;
-      --coffee-icon:#a65a0a;
-    }
-    /* 경기장(스테이지)과 결과 창은 라이트 모드에서도 어두운 팔레트를 유지 */
-    html[data-theme="light"] .stage { --panel: #0b1122; --panel-2: #0f1730; --line: #1c2745; --line-2: #2a3760; --text: #f1f5fb; --muted: #8e9bb8; --accent: #38bdf8; --danger: #fb7185; color: var(--text); }
-    html[data-theme="light"] .brand h1 { background: linear-gradient(90deg, #0284c7, #7c3aed 55%, #db2777); -webkit-background-clip: text; background-clip: text; }
-    html[data-theme="light"] .seg { background: #eaeff7; }
-    html[data-theme="light"] .seg button.active { background: #ffffff; border-color: #cbd5e4; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
-    html[data-theme="light"] .chip{ background: #ffffff; }
-    html[data-theme="light"] .chip.active { border-color: #eab308; color: #a16207; background: rgba(250, 204, 21, 0.16); }
-    html[data-theme="light"] .rank-input input { background: #ffffff; color: #a16207; }
-    html[data-theme="light"] .team-col.a h4 { color: #1d4ed8; }
-    html[data-theme="light"] .team-col.b h4 { color: #c2410c; }
-    html[data-theme="light"] .team-col .names span, html[data-theme="light"] .team-col .names button { background: rgba(255, 255, 255, 0.75); }
-    html[data-theme="light"] .team-col .names button { border-color: rgba(15, 23, 42, 0.16); }
-    html[data-theme="light"] .team-col .names button:hover:not(:disabled) { border-color: rgba(15, 23, 42, 0.45); }
-    html[data-theme="light"] textarea { background: #ffffff; }
-
-    html[data-theme="light"] .btn-sub { background: #eef2f8; }
-    html[data-theme="light"] .map-card.active { border-color: #3b82f6; background: #e8f0ff; box-shadow: 0 0 0 1px #3b82f6; }
-
-    html[data-theme="light"] .footer-bar { background: #e6ebf3; color: #475569; }
 
     @media (max-width: 860px) {
       .app-wrap { flex-direction: column; height: auto; }
@@ -550,8 +502,8 @@
     body { font-weight: 400; -webkit-font-smoothing: antialiased; }
     button, input, textarea, select { font-family: inherit; letter-spacing: inherit; }
     .sidebar > * { flex-shrink: 0; }
-    .sidebar .brand { border-bottom: 1px solid var(--line); }
-    .sidebar .brand h1, html[data-theme="light"] .sidebar .brand h1 { font-size: 1.32rem; font-weight: 750; background: none; color: var(--text); -webkit-text-fill-color: currentColor; letter-spacing:-.02em; }
+
+    .sidebar .brand h1{ font-weight: 750; background: none; color: var(--text); -webkit-text-fill-color: currentColor; letter-spacing:-.02em; }
     .brand-actions { display: flex; align-items: center; flex: none; }
     .brand-actions .icon-btn { padding: 0; display: grid; place-items: center; border-radius: 11px; }
     #btnSound:not(.on) .ico-volume { display: none; }
@@ -587,13 +539,13 @@
     .support-footer .feedback-row { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .74rem; }
     .feedback-row a { color: var(--accent); text-decoration: none; padding: 4px 0; }
     .feedback-row a:hover { text-decoration: underline; }
-    html[data-theme="light"] .sidebar .support-btn { background: #fff7e6; border-color: #c69d60; }
+
     .result-support:hover { text-decoration: underline; }
 
     .target-pill[hidden]{ display: none; }
 
     .stage-start:disabled { display: none !important; }
-    .reopen-btn { bottom: 24px; }
+
     .target-pill { color: #fde68a; }
     :where(button, a, input, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     @media (max-width: 860px) {
@@ -634,26 +586,20 @@
     .map-dialog { position: fixed; inset: 0; margin: auto; max-height: calc(100% - 28px); overflow-y: auto; border: 1px solid var(--line-2); border-radius: 18px; background: var(--panel); color: var(--text); box-shadow: 0 20px 70px #0008; z-index: 50; width:min(600px,calc(100% - 28px)); padding:20px; scrollbar-width:thin; scrollbar-color:var(--line-2) transparent; }
     .map-dialog:not([open]) { display: none; }
     .map-dialog::backdrop { background: rgba(0,0,0,.60); backdrop-filter: blur(3px); }
-    .map-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .map-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;margin-bottom:16px; }
     .map-dialog-head h2 { font-weight: 700; }
-    .map-dialog-head p { margin-top: 3px; }
+
     .map-dialog .map-close { padding: 0; font-size: 1.3rem; }
-    .map-dialog .maps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
     .map-dialog .map-card { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; border-radius: 12px; white-space: normal; --map-color: var(--accent); }
     .map-dialog .map-card[data-map="neon"] { --map-color: #7dd3fc; --preview-bg:#142637; }
-    .map-dialog .map-card[data-map="lava"] { --map-color: #fdba74; }
-    .map-dialog .map-card[data-map="ice"] { --map-color: #a5f3fc; }
+    .map-dialog .map-card[data-map="lava"] { --map-color: #fdba74;--preview-bg:#302218; }
+    .map-dialog .map-card[data-map="ice"] { --map-color: #a5f3fc;--preview-bg:#142e39; }
     .map-dialog .map-card[data-map="space"] { --map-color: #d8b4fe; }
     .map-dialog .map-card[data-map="rift"] { --map-color: #f0abfc; }
     .map-dialog .map-card[data-map="collapse"] { --map-color: #fde68a; }
     .map-dialog .map-card[data-map="random"] { --map-color: #c4b5fd; grid-column: 1 / -1; display: grid; align-items: center; column-gap: 11px; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="neon"] { --map-color: #0369a1; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="lava"] { --map-color: #9a3412; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="ice"] { --map-color: #0e7490; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="space"] { --map-color: #6d28d9; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="rift"] { --map-color: #a21caf; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="collapse"] { --map-color: #854d0e; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="random"] { --map-color: #6d28d9; }
+
     .map-dialog .map-card.active { box-shadow: inset 0 0 0 1px var(--map-color); border-color:var(--map-color); }
     .map-dialog .map-card:hover:not(:disabled) { border-color: var(--map-color); }
     .map-dialog .map-preview { width: 100%; display: block; border-radius: 8px; background:var(--preview-bg,#080e20); }
@@ -703,15 +649,13 @@
     .sidebar .support-btn svg { color:var(--coffee-icon); }
     .sidebar .support-btn:hover:not(:disabled) svg { filter:drop-shadow(0 0 5px var(--coffee-icon)); }
     .sidebar .support-note,.support-footer .feedback-row { font-size:.78rem; color:var(--ui-secondary); }
-    html[data-theme="light"] .sidebar .support-btn { color:#78501b; }
-    .map-dialog-head { margin-bottom:16px; }
+
     .map-dialog-head h2 { font-size:1.3rem; letter-spacing:-.015em; }
-    .map-dialog-head p { font-size:.875rem; color:var(--ui-secondary); }
+    .map-dialog-head p { margin-top: 3px;font-size:.875rem; color:var(--ui-secondary); }
     .map-dialog .map-close { width:40px; height:40px; flex:none; }
-    .map-dialog .maps { gap:12px; }
+    .map-dialog .maps { grid-template-columns: repeat(2,minmax(0,1fr));gap:12px; }
     .map-dialog .map-card { border-color:var(--line-2); }
-    .map-dialog .map-card[data-map="lava"] { --preview-bg:#302218; }
-    .map-dialog .map-card[data-map="ice"] { --preview-bg:#142e39; }
+
     .map-dialog .map-card[data-map="space"] { --preview-bg:#251c3d; }
     .map-dialog .map-card[data-map="rift"] { --preview-bg:#301c38; }
     .map-dialog .map-card[data-map="collapse"] { --preview-bg:#302b19; }
@@ -722,8 +666,7 @@
     .map-mechanic .mechanic-icon { width:17px; height:17px; flex:0 0 17px; color:var(--map-color); }
     .map-dialog .map-detail { font-size:.85rem; line-height:1.65; color:var(--ui-secondary); }
 
-    /* Keep combat HUD dark and readable in both themes. */
-    .stage,html[data-theme="light"] .stage { --muted:#b5c2d6; color:#f1f5fb; }
+    .stage{ --muted:#b5c2d6; color:#f1f5fb; }
     .hud .pill { background:rgba(5,9,20,.88); border-color:rgba(148,163,184,.34); font-weight:500; line-height:1.3; text-shadow:0 1px 2px #0009; }
     #hudStatusPill b { color:#93c5fd; }
     #hudZone { color:#86efac; }
@@ -922,13 +865,11 @@
     @media (min-width: 861px) and (max-height: 680px) {.map-dialog .map-preview{height:58px;}.map-dialog .map-card{padding:8px;gap:5px;}}
     .map-dialog .map-card[data-map="prison"] { --map-color:#5eead4;--preview-bg:#103033; }
     .map-dialog .map-card[data-map="compress"] { --map-color:#fda4af;--preview-bg:#38202c; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="prison"] { --map-color:#0f766e; }
-    html[data-theme="light"] .map-dialog .map-card[data-map="compress"] { --map-color:#be123c; }
+
     .map-card[data-map="prison"] .thumb { border-radius:4px;background:repeating-linear-gradient(90deg,#0d3236 0 5px,#2dd4bf 5px 6px);box-shadow:0 0 0 2px #2dd4bf; }
     .map-card[data-map="compress"] .thumb { border-radius:4px;background:#30111e;box-shadow:inset 0 0 0 4px #fb7185,0 0 0 2px #fbbf24; }
     /* Sidebar collapse and recording options */
     .app-wrap.sidebar-collapsed > .sidebar {display:none;}
-    .sidebar .brand h1 {font-size:1.2rem;}
     .hud-map-group {display:flex;align-items:center;min-width:0;gap:6px;}
     .hud-map-group .map-pill {display:inline-flex;align-items:center;min-height:40px;overflow:hidden;}
     .hud-map-group #hudMapName {overflow:hidden;text-overflow:ellipsis;}
@@ -940,11 +881,10 @@
     @media (max-width: 860px) {
       .app-wrap.sidebar-collapsed {height:calc(100vh - 28px);height:calc(100svh - 28px);}
       .app-wrap.sidebar-collapsed .stage:not(.is-fs) {flex:1;min-height:0;height:auto;}
-      .sidebar .brand h1 {font-size:1.12rem;}
       .brand-actions .icon-btn {width:36px;height:36px;}
       .brand-actions {gap:6px;}
     }
-    @media (max-width: 360px) {.sidebar .brand h1{font-size:1rem;}.brand-actions .icon-btn{width:32px;height:32px;}}
+    @media (max-width: 360px) {.brand-actions .icon-btn{width:32px;height:32px;}}
     .record-dialog {position:fixed;inset:0;margin:auto;width:min(430px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:16px;padding:18px;}
     .record-dialog:not([open]){display:none;}
     .record-dialog::backdrop{background:#0009;backdrop-filter:blur(3px);}
@@ -964,9 +904,7 @@
     #btnSound.on { color:#79baff; }
     #btnSound:not(.on) { color:#fda4af; }
     #btnHideSidebar,#btnShowSidebar { color:#c99cff; }
-    html[data-theme="light"] #btnSound.on { color:#1d65c0; }
-    html[data-theme="light"] #btnSound:not(.on) { color:#be123c; }
-    html[data-theme="light"] #btnHideSidebar { color:#7543bf; }
+
     .r-head { height:auto; min-height:38px; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:.78rem; font-weight:600; line-height:1.4; white-space:normal; overflow:visible; }
     .r-head .r-meta-item { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; line-height:1.4; font-size:inherit; font-weight:inherit; }
     .r-head .r-meta-item svg { display:block; flex:none; width:14px; height:14px; color:#93c5fd; }
@@ -999,8 +937,8 @@
     @media (min-width: 861px) {.app-wrap{height:calc(100vh - 28px);height:calc(100dvh - 28px);}}
     .sidebar{width:var(--ui-side);padding:var(--ui-pad);gap:var(--ui-gap);font-size:var(--ui-font);}
     .sidebar-main{gap:var(--ui-gap);min-width:0;}
-    .sidebar .brand{gap:6px;padding-bottom:var(--ui-gap);}
-    .sidebar .brand h1,html[data-theme="light"] .sidebar .brand h1{font-size:clamp(15px,1.25vw,20px);line-height:1.3;}
+    .sidebar .brand{ border-bottom: 1px solid var(--line);gap:6px;padding-bottom:var(--ui-gap); }
+    .sidebar .brand h1{font-size:clamp(15px,1.25vw,20px);line-height:1.3;}
     .brand-actions{gap:var(--ui-gap);}
     .brand-actions .icon-btn{width:var(--ui-control);height:var(--ui-control);}
     .brand-actions svg{width:var(--ui-icon);height:var(--ui-icon);}
@@ -1056,7 +994,7 @@
     .record-mode{padding:var(--ui-gap);gap:var(--ui-gap);}
     .record-dialog p,.record-dialog small,#recordSaveMode{font-size:var(--ui-small);}
     @media (max-width: 860px) {
-      .sidebar .brand h1,html[data-theme="light"] .sidebar .brand h1{font-size:clamp(16px,4.3vw,20px);}
+      .sidebar .brand h1{font-size:clamp(16px,4.3vw,20px);}
       .sidebar textarea{font-size:16px;}
       .sidebar .match-actions>.btn-start,.sidebar .support-btn{min-height:44px;}
       .map-dialog{max-height:88dvh;padding-bottom:max(var(--ui-dialog-pad),env(safe-area-inset-bottom));}
@@ -1118,12 +1056,12 @@
     .result .result-stats-scroll{padding-inline:clamp(14px,4%,22px);}
     .result-stats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--ui-small);font-variant-numeric:tabular-nums;}
     .result-stats th,.result-stats td{text-align:center;vertical-align:middle;padding:7px 4px;border-top:1px solid #344158;white-space:nowrap;}
-    .result-stats th{color:#bdc9db;font-weight:600;position:sticky;top:0;background:#172133;}
+
     .result-stats :is(th,td):first-child{width:30%;white-space:normal;overflow-wrap:anywhere;}
     .result-stats :is(th,td):nth-child(2){width:16%;}
     .result-stats :is(th,td):nth-child(3){width:27%;}
     .result-stats :is(th,td):nth-child(4){width:27%;}
-    .result-stats th{white-space:normal;word-break:keep-all;}
+    .result-stats th{ color:#bdc9db;font-weight:600;position:sticky;top:0;background:#172133;white-space:normal;word-break:keep-all; }
     /* Stacked results (mobile/narrow): ranks start on the "참가자" line; notes end on the "가한 피해" line;
        names and damage are centred under their headers. */
     .stage:is(.narrow-hud,.mobile-toolbar) .result{--rk-end:34px;--tbl-inset:14px;}
@@ -1153,15 +1091,14 @@
     .result-unified .r-actions .btn{min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
     .result-unified .r-actions .result-remap{grid-column:1 / -1;min-height:38px;background:transparent;border:1px dashed #475569;color:#cbd5e1;font-weight:600;}
     .result-unified .r-actions .result-remap:hover{border-color:#94a3b8;color:#f1f5fb;}
-    html[data-theme="light"] .result-unified .r-actions .result-remap{border-color:#94a3b8;color:#334155;}
+
     .result-unified .result-support{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;flex-shrink:0;margin:0;padding:12px 6px;min-height:50px;border:0;border-top:1px solid #344158;background:transparent;color:#ffe4ae;font-size:var(--ui-font);font-weight:500;line-height:1.4;text-align:center;}
     @media (max-height: 680px) {.result .r-card.result-unified{gap:8px;}.hero-emblem{width:80px;height:80px;}.hero-name{font-size:24px;}.result-ranks{max-height:150px;}.result-unified .result-support{min-height:40px;padding:10px 6px;}}
     @media (max-width: 420px) {.result{--rk-pad:6px;--rk-place:31px;--rk-gap:5px;}.result-rank{grid-template-columns:var(--rk-place) 20px minmax(0,1fr) auto;}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
-    /* Minimal support link: no card background, only a gentle cup motion. */
-    .sidebar #btnSupport,html[data-theme="light"] .sidebar #btnSupport {background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;line-height:1.4;}
+    .sidebar #btnSupport{background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;line-height:1.4;}
     .sidebar #btnSupport svg,.result-unified .result-support svg{display:block;flex:none;transform-origin:50% 65%;animation:coffee-wiggle var(--coffee-cycle,2s) ease-in-out infinite;}
     .sidebar #btnSupport:hover:not(:disabled){filter:none;color:#fff0c9;}
-    html[data-theme="light"] .sidebar #btnSupport:hover:not(:disabled){color:#9a5612;}
+
     @keyframes coffee-wiggle {
       0%,60%,100%{transform:rotate(0deg);}
       67%{transform:rotate(-9deg);}
@@ -1203,7 +1140,7 @@
     .mobile-actions button[hidden],.mobile-actions[hidden]{display:none!important;}
     .mobile-actions svg,.mobile-dock svg{display:block;width:20px;height:20px;flex:none;color:#93c5fd;}
     #mobileRecordAction svg{color:#f87171;}
-    #mobileThemeAction svg{color:#fde68a;}
+
     #mobileSettingsAction svg{color:#c99cff;}
     .mobile-mute-cross{display:none;}
     #mobileSoundAction.muted .mobile-mute-cross{display:block;}
@@ -1214,8 +1151,8 @@
     .app-wrap.touch-layout.settings-open .sidebar{display:flex;}
     .app-wrap.touch-layout .sidebar-main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
     .app-wrap.touch-layout.settings-open .settings-backdrop:not([hidden]){display:block;position:fixed;inset:0;background:#0009;z-index:50;}
-    .app-wrap.touch-layout .sidebar .brand h1,html[data-theme="light"] .app-wrap.touch-layout .sidebar .brand h1{font-size:18px;}
-    .app-wrap.touch-layout .sidebar .brand-actions #btnTheme,.app-wrap.touch-layout .sidebar .brand-actions #btnSound,.app-wrap.touch-layout .sidebar .brand-actions #btnHideSidebar{display:none;}
+    .app-wrap.touch-layout .sidebar .brand h1{font-size:18px;}
+    .app-wrap.touch-layout .sidebar .brand-actions #btnSound,.app-wrap.touch-layout .sidebar .brand-actions #btnHideSidebar{display:none;}
     .mobile-sheet-head{display:none;}
     .app-wrap.touch-layout .sidebar .brand{display:none;}
     .app-wrap.touch-layout #btnCloseMobileSettings{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 0;color:var(--text);font:inherit;font-weight:700;}
@@ -1256,16 +1193,10 @@
       .result .result-stats th{position:static;}
       .result{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
     }
-    /* Final contrast, readable disabled state, and stage-scoped dark palette. */
-    html[data-theme="light"] .sidebar #btnSupport{color:#78501b; --coffee-text-glow:#a05d16; --coffee-shadow:#b7792022;}
-    html[data-theme="light"] .sidebar #btnSupport svg{color:#a65a0a;}
-    html[data-theme="light"] .sidebar :is(button,textarea):disabled{opacity:.72;cursor:not-allowed;}
-    html[data-theme="light"] .sidebar #modeChampion .mode-icon{color:#96600c;}
-    html[data-theme="light"] .sidebar #modeTeam .mode-icon{color:#1d65c0;}
-    html[data-theme="light"] .sidebar #modeRank .mode-icon{color:#7543bf;}
-    html[data-theme="light"] #btnMobileSettings svg:first-child{color:#7543bf;}
-    html[data-theme="light"] #btnMobileSettings svg:last-child{color:#1d65c0;}
-    html[data-theme="light"] .stage .btn-sub,.stage .result-unified .btn-sub{background:#263449;color:#f1f5fb;border:1px solid #465570;}
+
+    textarea):disabled{opacity:.72;cursor:not-allowed;}
+
+    .stage .result-unified .btn-sub{background:#263449;color:#f1f5fb;border:1px solid #465570;}
     .stage .result-unified .btn-sub:hover:not(:disabled){background:#34445d;}
     .stage .result-unified .r-head{color:#bdc9db;}
     .stage.mobile-combat .toast{bottom:max(8px,env(safe-area-inset-bottom),var(--arena-toast-bottom,12px));}
@@ -1337,8 +1268,7 @@
     .app-wrap.touch-layout .stage .stage-start{top:var(--arena-center-y,50%);}
     #mobileResetAction svg{color:#93c5fd;}
     .map-card:is([data-map="ice"],[data-map="rift"],[data-map="collapse"]) .thumb{border-radius:0;clip-path:polygon(50% 0%,97.55% 34.55%,79.39% 90.45%,20.61% 90.45%,2.45% 34.55%);box-shadow:inset 0 0 0 3px var(--thumb-ring);}
-    .map-card[data-map="rift"] .thumb{--thumb-ring:#22d3ee;}
-    .map-card[data-map="collapse"] .thumb{--thumb-ring:#fbbf24;}
+
     /* Sidebar settings: compact mode-specific content, expanding spacing only on tall desktop displays. */
     .sidebar .settings-section{min-width:0;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:10px;}
     .sidebar .sidebar-main{gap:12px;overflow-anchor:none;}
@@ -1359,13 +1289,13 @@
     .sidebar #foldSummaryMode[data-mode="team"]{color:var(--mode-team);}
     .sidebar #foldSummaryMode[data-mode="rank"]{color:var(--mode-rank);}
     .sidebar #foldSummaryRoster{color:#7dd3fc;}
-    html[data-theme="light"] .sidebar #foldSummaryRoster{color:#1d65a8;}
+
     .sidebar #foldSummaryExtra[data-mode="rank"]{color:var(--mode-rank);}
     .sidebar #foldSummaryExtra .summary-blue{color:var(--mode-team);}
     .sidebar #foldSummaryExtra .summary-orange{color:#fdba74;}
-    html[data-theme="light"] .sidebar #foldSummaryExtra .summary-orange{color:#b45309;}
+
     .sidebar #foldSummaryMap{color:var(--map-summary-dark,var(--text));}
-    html[data-theme="light"] .sidebar #foldSummaryMap{color:var(--map-summary-light,var(--text));}
+
     .sidebar .fold-summary[data-incomplete="true"]{color:var(--muted)!important;}
     .sidebar .fold-body{margin-top:8px;}
     .sidebar .fold-card:has(.fold-head[aria-expanded="true"]){border-color:var(--line-2);}
@@ -1376,8 +1306,7 @@
     .app-wrap.touch-layout .sidebar .fold-head{min-height:44px;}
     .app-wrap.touch-layout .sidebar .fold-next{min-height:40px;}
     .sidebar .settings-section .settings-step{display:inline-flex;align-items:center;justify-content:center;background:rgba(56,189,248,.11);border:1px solid rgba(56,189,248,.18);border-radius:6px;width:24px;height:24px;flex:0 0 24px;margin-right:7px;font-size:11px;}
-    html[data-theme="light"] .sidebar .settings-section{background:#f5f7fb;}
-    html[data-theme="light"] .sidebar .settings-step{color:#2563a8;}
+
     .sidebar .settings-section .sec-label{color:var(--text);}
     .sidebar .settings-section .names-heading{gap:3px;}
     .sidebar .settings-section .text-action{font-size:11px;}
@@ -1417,7 +1346,7 @@
     .sidebar .team-col.a .names::-webkit-scrollbar-thumb{background:#5984b8;}
     .sidebar .team-col.b .names::-webkit-scrollbar-thumb{background:#b77b53;}
     .sidebar .team-col .names .team-member .member-name{color:var(--text);background:transparent;border:0;padding:0;font-size:inherit;font-weight:inherit;}
-    html[data-theme="light"] .sidebar .team-col .names .team-member .member-name{background:transparent;}
+
     .sidebar .rank-picks{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:32px;max-height:106px;overflow-anchor:none;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;}
     .sidebar #rankSelectionSummary{max-height:3.2em;overflow-y:auto;scrollbar-width:thin;}
     .sidebar .team-member .member-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;font:inherit;}
@@ -1456,7 +1385,6 @@
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
         <div class="brand-actions">
-          <button type="button" id="btnTheme" class="icon-btn theme-btn" title="라이트/다크 모드" aria-label="라이트 모드로 전환" onclick="toggleTheme()"><svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>
           <button type="button" id="btnSound" class="icon-btn on" title="효과음" aria-label="효과음 켜짐" aria-pressed="true" onclick="toggleSound()"><svg class="ico-volume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><g class="sound-cross"><path d="M4 4l16 16M20 4 4 20" stroke="var(--panel-2)" stroke-width="4"/><path d="M4 4l16 16M20 4 4 20" stroke="currentColor" stroke-width="2"/></g></svg></button>
           <button type="button" id="btnHideSidebar" class="icon-btn" title="메뉴 접기" aria-label="메뉴 접기" aria-controls="gameSidebar" aria-expanded="true" onclick="setSidebarCollapsed(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
         </div>
@@ -1584,7 +1512,6 @@
           <button type="button" id="mobileRecordAction" onclick="mobileAction('record')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="mobileRecordLabel">경기 녹화</span></button>
           <button type="button" id="mobileFocusAction" onclick="mobileAction('focus')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span id="mobileFocusLabel">게임 집중 모드</span></button>
           <button type="button" id="mobileSoundAction" onclick="mobileAction('sound')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="mobile-mute-cross" d="M4 4l16 16M20 4 4 20" stroke-width="2.5"/></svg><span id="mobileSoundLabel">효과음 끄기</span></button>
-          <button type="button" id="mobileThemeAction" onclick="mobileAction('theme')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="mobileThemeLabel">라이트 모드</span></button>
           <button type="button" id="mobileResetAction" onclick="mobileAction('reset')" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg><span>명단 초기화</span></button>
         </div>
       </div>
@@ -1925,20 +1852,8 @@
       else if (kind === 'win') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 'triangle', 0.35, 0.06, null, i * 0.09));
     }
     // ================= 테마 =================
-    const THEME_KEY = 'arenaRoyale.theme';
-    function applyTheme(t) {
-      const light = t === 'light';
-      document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
-      const b = $('btnTheme');
-      if (b) { b.setAttribute('aria-label', light ? '다크 모드로 전환' : '라이트 모드로 전환'); b.title = light ? '다크 모드로 전환' : '라이트 모드로 전환'; }
-      const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute('content', light ? '#eef2f8' : '#04060d');
-    }
-    function toggleTheme() {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      applyTheme(next);
-      try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
-    }
+    // Single dark theme. Clear the setting left by the removed light theme.
+    try { localStorage.removeItem('arenaRoyale.theme'); } catch (_) {}
 
     function updateSoundButton() {
       const b = $('btnSound');
@@ -2022,7 +1937,6 @@
       setText('mobileFocusLabel',isFullscreen()?'전체화면 종료':layout?.classList.contains('focus-mode')?'집중 모드 종료':fsSupported?'전체화면':'게임 집중 모드');
       $('mobileSoundAction').classList.toggle('muted',!soundOn);
       setText('mobileSoundLabel',soundOn?'효과음 끄기':'효과음 켜기');
-      setText('mobileThemeLabel',document.documentElement.getAttribute('data-theme')==='light'?'다크 모드':'라이트 모드');
     }
     function mobileAction(action){
       closeMobileMenu();
@@ -2030,7 +1944,6 @@
       if(action==='record'){if(!recordingSupported()&&lastRecording)openRecordingSaveDialog();else toggleRecording();return;}
       if(action==='reset'){if(!running&&!pendingResult&&window.confirm('현재 명단과 이전에 저장한 명단을 초기화할까요?'))clearParticipants();return;}
       if(action==='sound'){toggleSound();syncMobileControls();return;}
-      if(action==='theme'){toggleTheme();syncMobileControls();return;}
       if(action==='focus'){
         const layout=$('gameLayout');
         if(fsSupported){toggleFullscreen();return;}
@@ -2056,9 +1969,9 @@
     }
 
     // Reserve measured HUD space and a commentary strip; use the stage midpoint whenever it fits.
-    function mobileArenaGeometry(w,h,hudBottom,duel=false){
+    function mobileArenaGeometry(w,h,hudBottom){
       const baseRadius=Math.min(w,h)*.45;
-      const reserve=duel?(h<420?82:94):(h<420?48:60);
+      const reserve=h<420?48:60;
       const top=Math.min(h*.48,Math.max(0,hudBottom)+reserve);
       const bottom=Math.max(top+2,h-(h<420?44:56));
       const radius=Math.max(1,baseRadius);
@@ -4709,14 +4622,19 @@
       ctx.strokeStyle=rgba(map.ring,.4);ctx.lineWidth=1.4;ctx.setLineDash([3,9]);ctx.lineDashOffset=-now/60;ctx.stroke();ctx.restore();
     }
 
-    function drawSquareZone(now){
-      const map=MAP_CONFIGS[currentMapKey],R=WORLD_R,r=zoneR;
+    // Shared by every arena shape: ring-out ledge, dimmed floor outside the safe zone, full floor inside it.
+    function drawFloorLayers(now){
+      const R=WORLD_R;
       drawApron(now);
       if(!floorCache)floorCache=buildFloor();
-      if(floorCache){
-        ctx.save();ctx.globalAlpha=.45;ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
-        ctx.save();arenaPath(ctx,r);ctx.clip();ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
-      }
+      if(!floorCache)return;
+      ctx.save();ctx.globalAlpha=.45;ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
+      ctx.save();arenaPath(ctx,zoneR);ctx.clip();ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
+    }
+
+    function drawSquareZone(now){
+      const map=MAP_CONFIGS[currentMapKey],R=WORLD_R,r=zoneR;
+      drawFloorLayers(now);
       if(r<R-1){
         ctx.save();ctx.beginPath();ctx.rect(-R,-R,R*2,R*2);ctx.rect(-r,-r,r*2,r*2);
         ctx.fillStyle='rgba(244,63,94,'+(.21+.08*Math.sin(now/180))+')';ctx.fill('evenodd');ctx.clip('evenodd');
@@ -4734,12 +4652,7 @@
 
     function drawPentagonZone(now){
       const map=MAP_CONFIGS[currentMapKey],R=WORLD_R,r=zoneR;
-      drawApron(now);
-      if(!floorCache)floorCache=buildFloor();
-      if(floorCache){
-        ctx.save();ctx.globalAlpha=.45;ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
-        ctx.save();arenaPath(ctx,r);ctx.clip();ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
-      }
+      drawFloorLayers(now);
       if(r<R-1){
         const [dr,dg,db]=map.danger;
         ctx.save();ctx.beginPath();appendArenaPath(ctx,R);appendArenaPath(ctx,r);
@@ -4767,19 +4680,8 @@
       if(squareMap()){drawSquareZone(now);return;}
       if(pentagonMap()){drawPentagonZone(now);return;}
       const map = MAP_CONFIGS[currentMapKey];
-      drawApron(now);
-      if (!floorCache) floorCache = buildFloor();
+      drawFloorLayers(now);
       const R = WORLD_R;
-      if (floorCache) {
-        ctx.save();
-        ctx.globalAlpha = 0.45;
-        ctx.drawImage(floorCache, -R, -R, R * 2, R * 2);
-        ctx.restore();
-        ctx.save();
-        ctx.beginPath(); ctx.arc(0, 0, zoneR, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(floorCache, -R, -R, R * 2, R * 2);
-        ctx.restore();
-      }
       // 장외 영역 경고 색
       if (zoneR < R - 1) {
         const [dr, dg, db] = map.danger;
@@ -6429,7 +6331,6 @@
     renderAboutMaps();
     restoreSettings();
     setOpenSettingCards(gameMode?[]:['Mode']);
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     updateSoundButton();
     layoutPreviewFighters();
     if(!gameMode&&touchLayoutWanted())setMobileSettings(true);
