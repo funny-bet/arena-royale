@@ -119,6 +119,9 @@ async function checkLayout(browser, url, label, options) {
       const card = page.locator('#resultCard');
       await card.waitFor({ state: 'visible' });
       assert.equal(await card.locator('.result-rank').count(), 4);
+      if (await page.evaluate(() => mapChoice !== 'random')) {
+        assert.match(await card.locator('.result-remap').textContent(), /같은 참가자/);
+      }
       assert.equal(await card.locator('.result-damage-note').count(), 0);
       if (mode === 'champion') {
         assert.equal(await card.locator('.hero-info .hero-sub').count(), 0);
@@ -239,6 +242,35 @@ async function checkRules(browser, url) {
     assert.equal(sim.killedInFinish, 0, 'survivors stay alive during the finish replay');
     assert.ok(sim.twoPlayerScale.every(v => v === 1), 'two-player matches keep normal damage: ' + sim.twoPlayerScale);
     assert.deepEqual(errors, []);
+
+    const items = await page.evaluate(() => {
+      const start = map => ArenaTest.start({ names:['A','B','C','D'], map, mode:'champion', headless:true });
+      const counts = [0,0,0,0];
+      for (const key of MAP_ORDER) {
+        start(key);
+        if (mapDrops[key]?.map !== key) throw Error('missing map drop ' + key);
+        for (let i=0; i<400; i++) {
+          const item = itemRoll(matchStartSim + 5000);
+          if (item.map && item.map !== key) throw Error('wrong map ' + item.type);
+          counts[item.tier]++;
+        }
+      }
+      for (const item of ITEM_TYPES) {
+        start(item.map || 'neon');
+        if (!itemGlyph(item)) throw Error('missing icon ' + item.type);
+        const f = fighters[0];
+        if (item.type === 'rewind') f.history.push({x:0,y:0,hp:100,vx:0,vy:0,at:simTime-3000});
+        pickupItem(f,{...item,x:f.x,y:f.y},fighters,simTime);
+        if (f.itemsCollected !== 1 || fighters.length !== 4) throw Error('pickup ' + item.type);
+        for (let k=0;k<12;k++) { simTime+=STEP; updateSimulation(simTime); }
+        if (!fighters.every(o=>Number.isFinite(o.hp+o.x+o.y))) throw Error('invalid state ' + item.type);
+      }
+      start('neon');
+      return [ITEM_TYPES.length,new Set(ITEM_TYPES.map(it=>it.type)).size,
+        ITEM_TYPES.filter(it=>it.map).length,counts.every(n=>n>0),!fuse&&!fields.length&&!echoes.length];
+    });
+    assert.deepEqual(items,[27,27,8,true,true]);
+    console.log('PASS items');
     console.log('PASS rules');
   } finally { await context.close(); }
 }
