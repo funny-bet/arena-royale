@@ -41,7 +41,7 @@ async function checkLayout(browser, url, label, options) {
     // Timer sits immediately before the control pill on every layout; the pill matches the arena-name pill.
     assert.ok(hud.parent.includes('hud-actions') && hud.next === 'hud-controls' && hud.gap >= 0 && hud.gap <= 12 && hud.sameRow, 'timer before controls: ' + JSON.stringify(hud));
     assert.ok(hud.heightDelta <= 1 && hud.radius === '999px' && hud.bg && hud.border, 'control pill matches map pill: ' + JSON.stringify(hud));
-    assert.equal(await page.evaluate(() => [[390,760,80],[320,480,100],[844,340,80],[390,650,130]].every(([w,h,b])=>[true,false].every(duel=>{const g=mobileArenaGeometry(w,h,b,duel);return Math.abs(g.radius-Math.min(w,h)*.45)<.001&&g.center-g.radius>=-.001&&g.center+g.radius<=h+.001;}))),true,'arena size preserved');
+    assert.equal(await page.evaluate(() => [[390,760,80],[320,480,100],[844,340,80],[390,650,130]].every(([w,h,b])=>(()=>{const g=mobileArenaGeometry(w,h,b);return Math.abs(g.radius-Math.min(w,h)*.45)<.001&&g.center-g.radius>=-.001&&g.center+g.radius<=h+.001;})())),true,'arena size preserved');
     mkdirSync(join(__dirname,'..','test-results'),{recursive:true});
     const capture = name => page.screenshot({path:join(__dirname,'..','test-results',label+'-'+name+'.png'),animations:'disabled'});
     await capture('initial');

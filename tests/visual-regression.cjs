@@ -48,7 +48,7 @@ async function capture(browser,base,version,label,options,theme) {
   try {
     await page.goto(base+'/'+version+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>!!window.ArenaTest);
-    await page.evaluate(t=>applyTheme(t),theme);
+    await page.evaluate(t=>{if(typeof applyTheme==='function')applyTheme(t);},theme); // reference commits before the dark-only UI still have applyTheme
     await page.evaluate(()=>document.fonts.ready);
     async function shot(name) {
       const file=label+'-'+theme+'-'+name+'.png';
@@ -114,7 +114,7 @@ async function capture(browser,base,version,label,options,theme) {
   const report=[];
   try {
     browser=await chromium.launch({headless:true});
-    for(const [label,options] of layouts)for(const theme of ['dark','light']){
+    for(const [label,options] of layouts)for(const theme of ['dark']){
       const names=await capture(browser,base,'reference',label,options,theme);
       assert.deepEqual(await capture(browser,base,'current',label,options,theme),names);
       for(const name of names){
