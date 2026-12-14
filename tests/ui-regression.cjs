@@ -112,10 +112,12 @@ async function checkLayout(browser, url, label, options) {
         assert.ok(identity && note && note.x >= identity.x + identity.width - 1, 'team rank columns');
       }
       const toggle = card.locator('.result-detail-toggle');
-      const angle = () => toggle.locator('.detail-arrow').evaluate(e => new DOMMatrixReadOnly(getComputedStyle(e).transform).b);
-      assert.ok(await angle() < -0.9, 'right chevron');
+      const arrow = () => toggle.locator('.detail-arrow').evaluate(e => { const m = new DOMMatrixReadOnly(getComputedStyle(e).transform); return { a: m.a, b: m.b }; });
+      // Details open beside the ranks only on wide pointer screens (arrow right/left); otherwise below them (arrow down/up).
+      const sideBySide = await page.evaluate(() => matchMedia('(min-width: 861px) and (pointer: fine)').matches && !$('stageArea').matches('.narrow-hud,.mobile-toolbar'));
+      if (sideBySide) assert.ok((await arrow()).b < -0.9, 'right chevron'); else assert.ok((await arrow()).a > 0.9, 'down chevron');
       await toggle.click();
-      assert.ok(await angle() > 0.9, 'left chevron');
+      if (sideBySide) assert.ok((await arrow()).b > 0.9, 'left chevron'); else assert.ok((await arrow()).a < -0.9, 'up chevron');
       assert.equal(await card.locator('.result-award').count(), 6);
       const coffee = card.locator('.result-support');
       assert.equal(await coffee.locator('svg').evaluate(e => getComputedStyle(e).animationName), 'coffee-wiggle');
@@ -164,6 +166,14 @@ async function checkRules(browser, url) {
   page.on('pageerror', err => errors.push(String(err)));
   await page.route('**/*', route => route.request().url().startsWith(url) ? route.continue() : route.abort());
   try {
+    // A shared roster link fills the list once, then the address is cleaned so a reload starts from the sample again.
+    await page.goto(url + '#n=' + encodeURIComponent('가,나,다') + '&m=champion', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !!window.ArenaTest);
+    assert.equal(await page.evaluate(() => $('participantsInput').value), '가, 나, 다', 'shared roster loaded');
+    assert.equal(await page.evaluate(() => location.hash), '', 'share fragment cleared');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !!window.ArenaTest);
+    assert.equal(await page.evaluate(() => $('participantsInput').value), '', 'reload starts from the sample');
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => !!window.ArenaTest);
     // Editing the winner count then clicking a rank chip must register on the first click.
