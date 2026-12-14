@@ -18,6 +18,49 @@ const layouts = [
   ['mobile', { ...devices['iPhone 13'], reducedMotion: 'no-preference' }]
 ];
 
+async function checkSound(browser,url) {
+  const page=await browser.newPage();
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  try {
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    const meters=await page.evaluate(async()=>{
+      const check=(value,reason)=>{if(!value)throw Error(reason);};
+      soundOn=false;sfx('hit');check(!audioCtx,'muted at startup');
+      soundOn=true;headlessMode=true;sfx('win');check(!audioCtx,'simulation must stay silent');
+      headlessMode=false;
+      audioCtx=new OfflineAudioContext(2,48000*2,48000);
+      const m=getSoundMix();
+      for (const key of [...Object.keys(cueLevels),'jab','slam',...ITEM_TYPES.map(it=>it.type).filter(k=>k!=='mystery')]){
+        const sample=loadCue(m,key);
+        check(sample && sample===loadCue(m,key),'missing audio '+key);
+        const values=sample.getChannelData(0);
+        check(values.every(v=>Number.isFinite(v)&&Math.abs(v)<=1) && values.some(v=>Math.abs(v)>0.1),key);
+      }
+      sfx('hit',-WORLD_R);sfx('hit',-WORLD_R);
+      check(m.voices.size===1,'simultaneous collisions');
+      const burst=audioCtx.suspend(0.35).then(()=>{
+        for(const it of ITEM_TYPES)if(it.type!=='mystery')sfx(it.type);
+        sfx('finish');sfx('win');
+        check(m.voices.size<=12 && [...m.voices].filter(v=>v.priority===3).length===2,'finale priority');
+        return audioCtx.resume();
+      });
+      const mute=audioCtx.suspend(0.88).then(()=>{
+        toggleSound();sfx('hit');check(!m.voices.size,'mute must cancel pending sounds');
+        return audioCtx.resume();
+      });
+      const result=await audioCtx.startRendering();
+      await Promise.all([burst,mute]);
+      const power=a=>a.reduce((s,v)=>s+v*v,0);
+      const left=result.getChannelData(0),right=result.getChannelData(1);
+      return [power(left.subarray(0,12000))>power(right.subarray(0,12000))*2,
+        power(left.subarray(18000,40000))>1, power(left.subarray(65000))<1e-6,
+        [left,right].every(a=>a.every(v=>Math.abs(v)<0.95))];
+    });
+    assert.deepEqual(meters,[true,true,true,true]);
+    console.log('PASS sound');
+  } finally { await page.close(); }
+}
+
 async function checkLayout(browser, url, label, options) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
@@ -286,6 +329,7 @@ async function checkRules(browser, url) {
     browser = await chromium.launch({ headless: true });
     for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
     await checkRules(browser, url);
+    await checkSound(browser,url);
   } finally {
     if (browser) await browser.close();
     server.close();
