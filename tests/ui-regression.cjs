@@ -18,6 +18,49 @@ const layouts = [
   ['mobile', { ...devices['iPhone 13'], reducedMotion: 'no-preference' }]
 ];
 
+async function checkSound(browser,url) {
+  const page=await browser.newPage();
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  try {
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    const meters=await page.evaluate(async()=>{
+      const check=(value,reason)=>{if(!value)throw Error(reason);};
+      soundOn=false;sfx('hit');check(!audioCtx,'muted at startup');
+      soundOn=true;headlessMode=true;sfx('win');check(!audioCtx,'simulation must stay silent');
+      headlessMode=false;
+      audioCtx=new OfflineAudioContext(2,48000*2,48000);
+      const m=getSoundMix();
+      for (const key of [...Object.keys(cueLevels),'jab','slam',...ITEM_TYPES.map(it=>it.type).filter(k=>k!=='mystery')]){
+        const sample=loadCue(m,key);
+        check(sample && sample===loadCue(m,key),'missing audio '+key);
+        const values=sample.getChannelData(0);
+        check(values.every(v=>Number.isFinite(v)&&Math.abs(v)<=1) && values.some(v=>Math.abs(v)>0.1),key);
+      }
+      sfx('hit',-WORLD_R);sfx('hit',-WORLD_R);
+      check(m.voices.size===1,'simultaneous collisions');
+      const burst=audioCtx.suspend(0.35).then(()=>{
+        for(const it of ITEM_TYPES)if(it.type!=='mystery')sfx(it.type);
+        sfx('finish');sfx('win');
+        check(m.voices.size<=12 && [...m.voices].filter(v=>v.priority===3).length===2,'finale priority');
+        return audioCtx.resume();
+      });
+      const mute=audioCtx.suspend(0.88).then(()=>{
+        toggleSound();sfx('hit');check(!m.voices.size,'mute must cancel pending sounds');
+        return audioCtx.resume();
+      });
+      const result=await audioCtx.startRendering();
+      await Promise.all([burst,mute]);
+      const power=a=>a.reduce((s,v)=>s+v*v,0);
+      const left=result.getChannelData(0),right=result.getChannelData(1);
+      return [power(left.subarray(0,12000))>power(right.subarray(0,12000))*2,
+        power(left.subarray(18000,40000))>1, power(left.subarray(65000))<1e-6,
+        [left,right].every(a=>a.every(v=>Math.abs(v)<0.95))];
+    });
+    assert.deepEqual(meters,[true,true,true,true]);
+    console.log('PASS sound');
+  } finally { await page.close(); }
+}
+
 async function checkLayout(browser, url, label, options) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
@@ -34,7 +77,7 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await page.locator('#foldHeadRoster').getAttribute('aria-expanded'), 'true');
     assert.equal(await page.locator('#foldHeadMap').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#btnStart').isEnabled(), true);
-    assert.match(await page.locator('#startBrief').textContent(), /샘플 4명 · 최후의 1명이 챔피언/);
+    assert.match(await page.locator('#startBrief').textContent(), /^샘플 4명 · 챔피언 · .+$/);
     assert.equal(await page.locator('.hud .zone-pill').isVisible(), false, 'safe-zone figure hidden before the first match');
     if (label === 'mobile') assert.equal(await page.evaluate(() => document.activeElement === $('btnCloseMobileSettings')), false, 'no focus ring on the automatic sheet');
     const hud = await page.evaluate(() => {
@@ -54,6 +97,9 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await page.locator('#foldNextRoster').count(), 0);
     assert.equal(await page.locator('#participantOpenChips .name-chip').count(), 4);
     assert.equal(await page.locator('#rosterOpenCards').isVisible(), true);
+    const notice = page.locator('#noticeMsg');
+    assert.equal(await notice.textContent(), '');
+    assert.equal(await notice.evaluate(el => getComputedStyle(el, '::before').content), 'none');
     const input = page.locator('#participantsInput');
     await input.focus();
     assert.equal(await page.locator('#rosterOpenCards').isVisible(), false);
@@ -119,8 +165,12 @@ async function checkLayout(browser, url, label, options) {
       const card = page.locator('#resultCard');
       await card.waitFor({ state: 'visible' });
       assert.equal(await card.locator('.result-rank').count(), 4);
+      if (await page.evaluate(() => mapChoice !== 'random')) {
+        assert.match(await card.locator('.result-remap').textContent(), /같은 참가자/);
+      }
       assert.equal(await card.locator('.result-damage-note').count(), 0);
       if (mode === 'champion') {
+        assert.equal(await card.locator('.hero-info .hero-sub').count(), 0);
         const symbol = await card.locator('.hero-symbol').boundingBox();
         const info = await card.locator('.hero-info').boundingBox();
         assert.ok(symbol && info && info.x >= symbol.x + symbol.width - 1, 'champion header columns');
@@ -238,6 +288,35 @@ async function checkRules(browser, url) {
     assert.equal(sim.killedInFinish, 0, 'survivors stay alive during the finish replay');
     assert.ok(sim.twoPlayerScale.every(v => v === 1), 'two-player matches keep normal damage: ' + sim.twoPlayerScale);
     assert.deepEqual(errors, []);
+
+    const items = await page.evaluate(() => {
+      const start = map => ArenaTest.start({ names:['A','B','C','D'], map, mode:'champion', headless:true });
+      const counts = [0,0,0,0];
+      for (const key of MAP_ORDER) {
+        start(key);
+        if (mapDrops[key]?.map !== key) throw Error('missing map drop ' + key);
+        for (let i=0; i<400; i++) {
+          const item = itemRoll(matchStartSim + 5000);
+          if (item.map && item.map !== key) throw Error('wrong map ' + item.type);
+          counts[item.tier]++;
+        }
+      }
+      for (const item of ITEM_TYPES) {
+        start(item.map || 'neon');
+        if (!itemGlyph(item)) throw Error('missing icon ' + item.type);
+        const f = fighters[0];
+        if (item.type === 'rewind') f.history.push({x:0,y:0,hp:100,vx:0,vy:0,at:simTime-3000});
+        pickupItem(f,{...item,x:f.x,y:f.y},fighters,simTime);
+        if (f.itemsCollected !== 1 || fighters.length !== 4) throw Error('pickup ' + item.type);
+        for (let k=0;k<12;k++) { simTime+=STEP; updateSimulation(simTime); }
+        if (!fighters.every(o=>Number.isFinite(o.hp+o.x+o.y))) throw Error('invalid state ' + item.type);
+      }
+      start('neon');
+      return [ITEM_TYPES.length,new Set(ITEM_TYPES.map(it=>it.type)).size,
+        ITEM_TYPES.filter(it=>it.map).length,counts.every(n=>n>0),!fuse&&!fields.length&&!echoes.length];
+    });
+    assert.deepEqual(items,[27,27,8,true,true]);
+    console.log('PASS items');
     console.log('PASS rules');
   } finally { await context.close(); }
 }
@@ -250,6 +329,7 @@ async function checkRules(browser, url) {
     browser = await chromium.launch({ headless: true });
     for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
     await checkRules(browser, url);
+    await checkSound(browser,url);
   } finally {
     if (browser) await browser.close();
     server.close();
