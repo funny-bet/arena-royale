@@ -4902,24 +4902,45 @@
       }
     }
 
-    // Draw the environment outside the arena with a quieter, more distant value.
+    // Only the ambient particles move. Blend the sky, material and halo once
+    // per layout and keep just the current background, even on high-DPI screens.
+    let surroundCache = null;
     function drawSurround(map) {
       const image = arenaMaterial(currentMapKey);
-      if (!image) return;
-      const side = Math.max(viewW, viewH);
-      ctx.save();
-      ctx.globalAlpha = currentMapKey === 'space' ? 0.32 : 0.21;
-      ctx.drawImage(image, (viewW - side) / 2, (viewH - side) / 2, side, side);
-      const haze = glowSprite(map.ring);
-      if (haze) {
-        const r = WORLD_R * worldScale * 1.42;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.24;
-        ctx.drawImage(haze, viewW / 2 - r, arenaCenterY - r, 2 * r, 2 * r);
+      const side = Math.max(viewW, viewH, 1);
+      let entry = surroundCache;
+      if (!entry || entry.map !== map || entry.image !== image || entry.w !== viewW ||
+          entry.h !== viewH || entry.cy !== arenaCenterY || entry.scale !== worldScale) {
+        const sky = entry ? entry.sky : document.createElement('canvas');
+        const density = Math.min(1, 1024 / side);
+        sky.width = Math.max(1, Math.round(viewW * density));
+        sky.height = Math.max(1, Math.round(viewH * density));
+        const g = sky.getContext('2d');
+        if (!g) {
+          ctx.fillStyle = map.bgBottom; ctx.fillRect(0, 0, viewW, viewH);
+          surroundCache = null;
+          return;
+        }
+        g.scale(sky.width / Math.max(1, viewW), sky.height / Math.max(1, viewH));
+        const bg = g.createLinearGradient(0, 0, 0, viewH);
+        bg.addColorStop(0, map.bgTop); bg.addColorStop(1, map.bgBottom);
+        g.fillStyle = bg;
+        g.fillRect(0, 0, viewW, viewH);
+        if (image) {
+          g.globalAlpha = currentMapKey === 'space' ? 0.32 : 0.21;
+          g.drawImage(image, (viewW - side) / 2, (viewH - side) / 2, side, side);
+          const haze = glowSprite(map.ring);
+          if (haze) {
+            const r = WORLD_R * worldScale * 1.42;
+            g.globalCompositeOperation = 'lighter';
+            g.globalAlpha = 0.24;
+            g.drawImage(haze, viewW / 2 - r, arenaCenterY - r, 2 * r, 2 * r);
+          }
+        }
+        surroundCache = entry = { sky, image, map, w: viewW, h: viewH, cy: arenaCenterY, scale: worldScale };
       }
-      ctx.restore();
+      ctx.drawImage(entry.sky, 0, 0, viewW, viewH);
     }
-
     function buildFloor() {
       if (typeof document.createElement !== 'function') return null;
       const px = Math.ceil(WORLD_R * 2 * worldScale * dpr);
@@ -5147,10 +5168,6 @@
 
     function drawBackground(now) {
       const map = MAP_CONFIGS[currentMapKey];
-      const bg = ctx.createLinearGradient(0, 0, 0, viewH);
-      bg.addColorStop(0, map.bgTop); bg.addColorStop(1, map.bgBottom);
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, viewW, viewH);
       drawSurround(map);
       const t = now / 1000;
       ambient.forEach((a) => {
@@ -5411,29 +5428,45 @@
       ctx.restore();
     }
 
-    // Draw a warped copy of the actual floor at the edge of the gravity well.
-    // Annular sampling leaves fighters, telegraphs and labels undistorted.
+    // Each well stays in one place. Bake its warped floor into a small patch
+    // once, then animate the patch under the vortex. Labels and fighters stay sharp.
+    const gravityLenses = new WeakMap();
     function drawGravityLens(w, life, t) {
       if (!floorCache || life <= 0 || calmMotion() || stageArea.classList.contains('visual-lite')) return;
-      ctx.save();
-      arenaPath(ctx, zoneR);
-      ctx.clip();
-      ctx.translate(w.x, w.y);
-      for (let i = 0; i < 7; i++) {
-        const d = i / 7, bend = (1 - d) ** 2 * life;
-        const inner = (23 + 10 * i) * life, outer = inner + 10 * life;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(0, 0, outer, 0, Math.PI * 2);
-        ctx.arc(0, 0, inner, 0, Math.PI * 2, true);
-        ctx.clip();
-        ctx.globalAlpha = bend * 0.82;
-        ctx.rotate(bend * (0.72 + 0.2 * Math.sin(t / 350)));
-        const scale = 1 + bend * 1.8;
-        ctx.scale(scale, scale);
-        ctx.drawImage(floorCache, -WORLD_R - w.x, -WORLD_R - w.y, WORLD_R * 2, WORLD_R * 2);
-        ctx.restore();
+      const size = 192;
+      let lens = gravityLenses.get(w);
+      if (!lens || lens.floor !== floorCache) {
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = 288;
+        const g = tile.getContext('2d');
+        if (!g) return;
+        g.scale(tile.width / size, tile.height / size);
+        g.translate(size / 2, size / 2);
+        const unit = floorCache.width / (2 * WORLD_R);
+        for (let i = 0; i < 12; i++) {
+          const inner = 22 + 6 * i, outer = inner + 6;
+          const bend = (1 - i / 12) ** 2, sample = outer / (1 + bend * 1.8);
+          g.save();
+          g.beginPath();
+          g.arc(0, 0, outer, 0, Math.PI * 2);
+          g.arc(0, 0, inner, 0, Math.PI * 2, true);
+          g.clip();
+          g.globalAlpha = bend * 0.82;
+          g.rotate(0.72 * bend);
+          g.drawImage(floorCache, (WORLD_R + w.x - sample) * unit, (WORLD_R + w.y - sample) * unit,
+            2 * sample * unit, 2 * sample * unit, -outer, -outer, 2 * outer, 2 * outer);
+          g.restore();
+        }
+        lens = { tile, floor: floorCache };
+        gravityLenses.set(w, lens);
       }
+      ctx.save();
+      arenaPath(ctx, zoneR); ctx.clip();
+      ctx.translate(w.x, w.y);
+      ctx.rotate(0.09 * Math.sin(t / 350));
+      ctx.globalAlpha *= life;
+      const side = size * life;
+      ctx.drawImage(lens.tile, -side / 2, -side / 2, side, side);
       ctx.restore();
     }
 
