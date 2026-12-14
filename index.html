@@ -1641,7 +1641,7 @@
         <details><summary>아이템은 어떤 효과가 있나요?</summary><p>보호막은 체력을 회복하고 잠시 피해를 막습니다. 광폭화는 공격과 이동을 강화하고 충격파는 주변 적을 밀어냅니다. 체력 교환은 두 선수의 남은 체력 비율을 맞바꿉니다.</p><p>번개는 가까운 적 두 명까지 이어지고, 서리는 주변 적을 잠시 느리게 합니다. 흡혈은 4초간 적에게 준 피해 일부를 체력으로 돌려받습니다.</p></details>
         <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
         <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
-        <details><summary>같은 명단으로 친구들과 같이 볼 수 있나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
+        <details><summary>같은 참가자으로 친구들과 같이 볼 수 있나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
         <details><summary>휴대폰에서도 되나요?</summary><p>네. 별도 앱 없이 모바일 브라우저에서 그대로 실행됩니다.</p></details>
         <details><summary>최대 몇 명까지 참가할 수 있나요?</summary><p>최대 30명까지 참가할 수 있습니다. 경기 시작 시 참가 인원에 따라 캐릭터 크기가 자동으로 조절됩니다.</p></details>
         <details><summary>캐릭터 색상이나 도형에 따라 유리한가요?</summary><p>아니요. 12가지 도형과 색상은 시각적인 구분 용도이며, 도형이나 색상에 따른 능력치 차이는 없습니다.</p></details>
@@ -4616,7 +4616,7 @@
       const actions = el('div', 'r-actions');
       const again = el('button', 'btn btn-start', '다시 대결');
       again.type = 'button';
-      again.title = mapChoice === 'random' ? '같은 명단 · 랜덤 아레나로 다시' : '같은 명단 · 같은 아레나로 다시';
+      again.title = mapChoice === 'random' ? '같은 참가자 · 랜덤 아레나로 다시' : '같은 참가자 · 같은 아레나로 다시';
       again.onclick = () => { resetMatch(); startMatch(); };
       const copy = el('button', 'btn btn-sub', '결과 복사');
       copy.type = 'button';
@@ -4628,7 +4628,7 @@
       const image = el('button', 'btn btn-sub', canShareImage() ? '이미지 공유' : '이미지 저장');
       image.type = 'button';
       image.onclick = async () => { image.disabled = true; status.textContent = ''; status.dataset.tone = ''; const ok = await saveResultImage(res); if (!ok) status.textContent = '이미지를 만들지 못했습니다. 다시 시도해 주세요.'; image.disabled = false; };
-      const remap = el('button', 'btn result-remap', mapChoice === 'random' ? '🎲 새 랜덤 아레나로 한 판 더' : '🎲 같은 명단 · 다른 아레나로 한 판 더');
+      const remap = el('button', 'btn result-remap', mapChoice === 'random' ? '🎲 새 랜덤 아레나로 한 판 더' : '🎲 같은 참가자 · 다른 아레나로 한 판 더');
       remap.type = 'button';
       remap.onclick = () => {
         resetMatch();
@@ -4677,7 +4677,7 @@
         text = `[아레나 배틀로얄] 챔피언: ${res.winners[0]}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
       }
       if (res.title) text = text.replace('[아레나 배틀로얄] ', `[아레나 배틀로얄] ${res.title}\n`);
-      const ok=await copyText(`${text}\n\n같은 명단으로 하기: ${res.shareUrl||SITE_URL}`,'결과를 복사했습니다');
+      const ok=await copyText(`${text}\n\n같은 참가자으로 하기: ${res.shareUrl||SITE_URL}`,'결과를 복사했습니다');
       if(ok)track('copy_result',{game_mode:res.mode});return ok;
     }
 
