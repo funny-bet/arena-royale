@@ -1856,6 +1856,8 @@
     let pendingResult = null, finishAtSim = 0, slowMoScale = 1, hitstopUntilSim = 0;
     let shake = 0, flash = 0, flashColor = '255,255,255';
     let zoomPulse = 0, vignettePulse = 0, rankHotToast = false, gaugeTick = 0;
+    const motionQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const calmMotion = () => Boolean(motionQuery && motionQuery.matches);
     // Match pacing: the 1:1 finale lasts a few seconds, a mid-match supply drop draws everyone in.
     const DUEL_DAMAGE = 0.32, SUPPLY_AT = 8000, ITEM_PREVIEW_MS = 900, SUPPLY_PREVIEW_MS = 1300;
     let duelScale = 1, supplyDone = false, comebackShown = 0, lastToastKey = '', lastPlayedMap = '';
@@ -3351,7 +3353,11 @@
     // ================= VFX =================
     // Visual-only bursts. They use Math.random so the match RNG (and so the result) is untouched.
     const vfxR = () => Math.random();
-    function vfxPush(p) { particles.push(p); if (particles.length > 1100) particles.splice(0, particles.length - 1100); }
+    function vfxPush(p) {
+      const lite = stageArea.classList.contains('visual-lite'), cap = lite ? 520 : 1100;
+      if (lite && Math.random() < 0.5 && !/^(flare|shock|bolt|sqshock)$/.test(p.kind)) return;
+      particles.push(p); if (particles.length > cap) particles.splice(0, particles.length - cap);
+    }
     const vfxFlare = (x, y, size, color, life = 22, grow = 0.8) => vfxPush({ kind: 'flare', x, y, size, grow, color, life, max: life });
     const vfxShock = (x, y, r0, r1, color, life = 26, w = 14) => vfxPush({ kind: 'shock', x, y, r0, r1, color, w, life, max: life });
     function vfxStreaks(x, y, n, color, speed = 9, len = 18, life = 20) {
@@ -3426,6 +3432,8 @@
     function floatText(x, y, text, color, size) {
       if (headlessMode) return;
       const lab = 1 / Math.max(worldScale, 0.45);
+      // Same short callout (CRIT!/BLOCK) right next to a fresh one only stacks into clutter.
+      if (text.length <= 6 && floatTexts.some((t) => t.text === text && t.life > 30 && Math.hypot(t.x - x, t.y - (y - 26 * lab)) < 46 * lab)) return;
       if (floatTexts.length >= 7) floatTexts.shift();
       floatTexts.push({ x, y: y - 26 * lab, text, color, size: size || 14, life: 48, max: 48 });
     }
@@ -4681,8 +4689,29 @@
       }
     }
 
+    // Ring-out apron: fighters can be knocked up to the wall at 1.08R, so that strip is drawn as a dark ledge, not empty space.
+    let apronCache = null, apronKey = '';
+    function drawApron(now){
+      const R=WORLD_R,W=R*1.08,map=MAP_CONFIGS[currentMapKey],px=Math.ceil(W*2*worldScale*dpr),key=currentMapKey+'|'+px;
+      if(apronKey!==key&&typeof document.createElement==='function'){
+        // Static ledge art is cached; only the dashed outer edge moves.
+        const c=document.createElement('canvas'),g=c&&c.getContext&&(c.width=c.height=Math.max(64,px),c.getContext('2d'));
+        if(g&&typeof g.setTransform==='function'){
+          const sc=c.width/(W*2);g.setTransform(sc,0,0,sc,c.width/2,c.height/2);
+          g.beginPath();appendArenaPath(g,W);appendArenaPath(g,R);g.fillStyle='rgba(3,6,16,0.72)';g.fill('evenodd');g.clip('evenodd');
+          g.strokeStyle='rgba(251,113,133,0.07)';g.lineWidth=5;
+          for(let k=-W*2;k<W*2;k+=22){g.beginPath();g.moveTo(k,-W);g.lineTo(k+W,W);g.stroke();}
+          apronCache=c;apronKey=key;
+        }
+      }
+      if(apronCache&&apronKey===key)ctx.drawImage(apronCache,-W,-W,W*2,W*2);
+      ctx.save();arenaPath(ctx,W);ctx.strokeStyle=rgba(map.ring,.14);ctx.lineWidth=6;ctx.stroke();
+      ctx.strokeStyle=rgba(map.ring,.4);ctx.lineWidth=1.4;ctx.setLineDash([3,9]);ctx.lineDashOffset=-now/60;ctx.stroke();ctx.restore();
+    }
+
     function drawSquareZone(now){
       const map=MAP_CONFIGS[currentMapKey],R=WORLD_R,r=zoneR;
+      drawApron(now);
       if(!floorCache)floorCache=buildFloor();
       if(floorCache){
         ctx.save();ctx.globalAlpha=.45;ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
@@ -4705,6 +4734,7 @@
 
     function drawPentagonZone(now){
       const map=MAP_CONFIGS[currentMapKey],R=WORLD_R,r=zoneR;
+      drawApron(now);
       if(!floorCache)floorCache=buildFloor();
       if(floorCache){
         ctx.save();ctx.globalAlpha=.45;ctx.drawImage(floorCache,-R,-R,2*R,2*R);ctx.restore();
@@ -4737,6 +4767,7 @@
       if(squareMap()){drawSquareZone(now);return;}
       if(pentagonMap()){drawPentagonZone(now);return;}
       const map = MAP_CONFIGS[currentMapKey];
+      drawApron(now);
       if (!floorCache) floorCache = buildFloor();
       const R = WORLD_R;
       if (floorCache) {
@@ -5235,7 +5266,7 @@
               for (let j = 0; j < 3; j++) {
                 const u = (simTime / 520 + j / 3 + lane * 0.17 + 3) % 1, off = (u - 0.5) * 130, al = Math.sin(Math.PI * u) * (0.45 + 0.45 * kw);
                 ctx.save(); ctx.translate(cx2 + dx * off, cy2 + dy * off); ctx.rotate(w.ang); ctx.scale(1.35 + kw * 0.35, 1.35 + kw * 0.35);
-                ctx.globalAlpha = al; ctx.shadowColor = '#7dd3fc'; ctx.shadowBlur = 10;
+                ctx.globalAlpha = al; if (!stageArea.classList.contains('visual-lite')) { ctx.shadowColor = '#7dd3fc'; ctx.shadowBlur = 10; }
                 ctx.beginPath(); ctx.moveTo(-2, -15); ctx.lineTo(13, 0); ctx.lineTo(-2, 15); ctx.lineTo(-10, 15); ctx.lineTo(5, 0); ctx.lineTo(-10, -15); ctx.closePath();
                 const cg = ctx.createLinearGradient(-10, 0, 13, 0); cg.addColorStop(0, 'rgba(165,243,252,0.35)'); cg.addColorStop(1, '#f0fdff');
                 ctx.fillStyle = cg; ctx.fill(); ctx.restore();
@@ -5809,6 +5840,7 @@
       }
       cam.z += (tz - cam.z) * 0.05; cam.x += (tx - cam.x) * 0.05; cam.y += (ty - cam.y) * 0.05;
 
+      if (calmMotion()) { shake = 0; zoomPulse = 0; }
       const sx = shake > 0.3 ? (rand() - 0.5) * shake : 0;
       const sy = shake > 0.3 ? (rand() - 0.5) * shake : 0;
       shake *= 0.86;
@@ -5886,7 +5918,7 @@
       }
       updateLiveUi();
       if (flash > 0.01) {
-        ctx.fillStyle = `rgba(${flashColor},${flash})`;
+        ctx.fillStyle = `rgba(${flashColor},${calmMotion() ? flash * 0.3 : flash})`;
         ctx.fillRect(0, 0, viewW, viewH);
         flash *= 0.85;
       }
