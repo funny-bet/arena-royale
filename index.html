@@ -872,7 +872,7 @@
     .app-wrap.sidebar-collapsed > .sidebar {display:none;}
     .hud-map-group {display:flex;align-items:center;min-width:0;gap:6px;}
     .hud-map-group .map-pill {display:inline-flex;align-items:center;min-height:40px;overflow:hidden;}
-    .hud-map-group #hudMapName {overflow:hidden;text-overflow:ellipsis;}
+    .hud-map-group #hudMapName {overflow:hidden;text-overflow:ellipsis;color:var(--map-name-color,var(--text));}
     #btnShowSidebar {display:grid;place-items:center;pointer-events:auto;width:40px;height:40px;flex:0 0 40px;padding:0;border-radius:11px;background:#131d30;border:1px solid #465570;color:#cbd5e1;}
     #btnShowSidebar[hidden],.stage.is-fs #btnShowSidebar {display:none;}
     .stage.narrow-hud .hud-map-group {grid-column:1;grid-row:1;align-self:center;min-width:0;gap:4px;}
@@ -1231,10 +1231,13 @@
     .result-detail[hidden],.record-mode[hidden],.record-save-actions [hidden]{display:none!important;}
     .result-detail-toggle{display:flex;align-items:center;gap:8px;min-height:40px;padding:9px 12px;border:1px solid #344158;border-radius:9px;background:#172133;color:#f1f5fb;font-size:var(--ui-font);font-weight:650; width:100%;}
     .result-detail-toggle svg{width:16px;height:16px;color:#93c5fd;flex:none;}
-    .result-detail-toggle .detail-arrow{margin-inline-start:auto;transform:rotate(-90deg);}
-    .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(90deg);}
+    /* Details open below the ranks when stacked (arrow down/up); beside them on wide pointer screens (arrow right/left). */
+    .result-detail-toggle .detail-arrow{margin-inline-start:auto;}
+    .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(180deg);}
     .result-detail-heading{padding:10px 12px;font-size:var(--ui-font);font-weight:700;}
     @media (min-width: 861px) and (pointer: fine) {
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .result-detail-toggle .detail-arrow{transform:rotate(-90deg);}
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .result-detail-toggle[aria-expanded="true"] .detail-arrow{transform:rotate(90deg);}
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result .r-card.result-unified.details-open{max-width:720px;}
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-body{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start;gap:12px;}
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-detail{margin-top:9px;}
@@ -2734,6 +2737,12 @@
       else { dialog.removeAttribute('open'); $('btnMapPicker')?.setAttribute('aria-expanded','false'); }
     }
 
+    // HUD map label in the arena's concept colour (random choice uses the neutral random-tile violet).
+    function setHudMap(text, key) {
+      setText('hudMapName', text);
+      stageArea.style.setProperty('--map-name-color', key === 'random' ? '#c4b5fd' : MAP_CONFIGS[key].ring);
+    }
+
     function applyMap(key) {
       currentMapKey = key;
       const color=MAP_CONFIGS[key].ring;
@@ -2750,7 +2759,7 @@
       if (running || pendingResult || (key !== 'random' && !Object.prototype.hasOwnProperty.call(MAP_CONFIGS, key))) return;
       mapChoice = key;
       if (key !== 'random') applyMap(key);
-      setText('hudMapName', key === 'random' ? '🎲 랜덤 맵' : MAP_CONFIGS[key].name);
+      setHudMap(key === 'random' ? '🎲 랜덤 맵' : MAP_CONFIGS[key].name, key);
       renderMapTiles();
       refreshSetupPreview();
     }
@@ -3645,7 +3654,8 @@
         setTeamPick('manual');
       }
       if (['champion', 'team', 'rank'].includes(cfg.mode)) setGameMode(cfg.mode);
-      if(cfg.fromUrl){try{if(new URLSearchParams(location.search).has('n'))history.replaceState(null,'',buildShareUrl());}catch(_){}setTimeout(()=>showToast('공유받은 명단을 불러왔습니다'),400);}
+      // A shared roster is loaded once; the address goes back to the plain page so a reload or restored tab starts from the sample like on PC.
+      if(cfg.fromUrl){try{const sp=new URLSearchParams(location.search);['n','m','map','r','rs','c','tm','ta'].forEach(k=>sp.delete(k));const qs=sp.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''));}catch(_){}setTimeout(()=>showToast('공유받은 명단을 불러왔습니다'),400);}
     }
 
     function getPreviousNames() {
@@ -3709,7 +3719,7 @@
       if (mapChoice === 'random') {
         const pool = MAP_ORDER.filter((k) => k !== lastPlayedMap);
         applyMap(pool[secureRandomInt(pool.length)]);
-        setText('hudMapName', MAP_CONFIGS[currentMapKey].name);
+        setHudMap(MAP_CONFIGS[currentMapKey].name, currentMapKey);
         showToast(`🎲 이번 맵: ${MAP_CONFIGS[currentMapKey].name}`);
       }
       setMobileSettings(false);closeMobileMenu();
@@ -3724,7 +3734,7 @@
       running = false;
       paused=false; acc=0; lastReal=0;
       clearTimeout(showToast._t); showToast._sticky = false; showToast._until = 0; $('toastBanner')?.classList.remove('show');
-      setText('hudMapName',mapChoice==='random'?'랜덤 아레나':MAP_CONFIGS[mapChoice].name);
+      setHudMap(mapChoice==='random'?'랜덤 아레나':MAP_CONFIGS[mapChoice].name, mapChoice);
       pendingResult = null;
       lastResult = null;
       eliminatedOrder = [];
@@ -6330,6 +6340,7 @@
     renderMapTiles();
     renderAboutMaps();
     restoreSettings();
+    setHudMap(mapChoice==='random'?'🎲 랜덤 맵':MAP_CONFIGS[mapChoice].name, mapChoice);
     setOpenSettingCards(gameMode?[]:['Mode']);
     updateSoundButton();
     layoutPreviewFighters();
