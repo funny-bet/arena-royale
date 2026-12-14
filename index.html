@@ -227,6 +227,15 @@
     textarea:focus { outline: none; border-color: var(--accent); }
     .names-meta { display: flex; justify-content: space-between; margin-top: 4px; color: var(--muted); }
     .notice-msg { color: var(--danger); }
+    .notice-info { color: var(--muted); }
+    .bet-title-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
+    .bet-title-row label { flex:none; font-size:.78rem; font-weight:650; color:var(--text); }
+    .bet-title-row label small { color:var(--muted); font-weight:500; }
+    .bet-title-row input { flex:1; min-width:0; min-height:34px; padding:6px 10px; border:1px solid var(--line-2); border-radius:9px; background:#070b16; color:var(--text); font:inherit; font-size:.82rem; }
+    .bet-title-row input:focus { outline:none; border-color:var(--accent); }
+    .notice-undo { border: 0; padding: 0 2px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    /* Input rule stays visible whenever there is no warning to show. */
+    .notice-msg:empty::before { content: '쉼표·줄바꿈·띄어쓰기로 구분 · 2~30명'; color: var(--muted); }
 
     .btn-row { display: flex; gap: 8px; }
 
@@ -541,6 +550,7 @@
     .feedback-row a:hover { text-decoration: underline; }
 
     .result-support:hover { text-decoration: underline; }
+    .ext-mark { flex:none; font-size:.72em; opacity:.75; }
 
     .target-pill[hidden]{ display: none; }
 
@@ -580,6 +590,11 @@
     .map-picker[data-map="random"] { justify-content: flex-start; }
     .match-actions { display: grid; gap: 6px; }
     .match-actions > .btn-start { width: 100%; min-height: 44px; }
+    /* One line above the start button: what this match decides, or why it cannot start yet. */
+    .start-brief { margin: 0; font-size: .76rem; line-height: 1.45; color: var(--muted); text-align: center; overflow-wrap: anywhere; word-break: keep-all; }
+    .start-brief:empty { display: none; }
+    .start-brief b { color: var(--text); font-weight: 700; }
+    .start-brief[data-blocked="true"] { color: #fbbf24; }
     .compact-actions { gap: 6px; }
     .compact-actions .btn { min-height: 34px; padding: 6px 3px; font-size: .8rem; }
 
@@ -732,6 +747,10 @@
     #optRank .rank-count-summary { color:var(--muted); font-size:.76rem; font-weight:500; }
     .rank-picks { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; max-height:114px; overflow-y:auto; scrollbar-width:thin; }
     .rank-picks:empty { display:none; }
+    .rank-quick { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .rank-quick .chip { justify-content:center; min-height:32px; font-size:.8rem; font-weight:600; border-color:var(--line-2); color:var(--text); }
+    .rank-quick .chip:hover:not(:disabled) { border-color:var(--mode-rank); color:var(--mode-rank); }
+    .rank-quick .chip:disabled { opacity:.45; }
     .rank-pick { background:var(--panel); border:1px solid var(--line-2); color:var(--text); border-radius:7px; min-height:32px; font-size:.8rem; font-weight:600; padding:4px 2px; }
     .rank-pick.active { background:rgba(167,139,250,.15); border-color:var(--mode-rank); color:var(--mode-rank); }
     .rank-pick:disabled { opacity:.45; }
@@ -1087,7 +1106,7 @@
     .result-award-label svg{width:16px;height:16px;flex:0 0 16px;color:var(--award-color);}
     .result-award b{color:var(--award-color);max-width:100%;overflow-wrap:anywhere;font-weight:700;font-size:var(--ui-font);}
     @media (max-width: 380px) {.result-awards{gap:6px;}.result-award{padding:9px 4px;gap:5px;}.result-award-label{gap:4px;}}
-    .result-unified .r-actions,.result-unified.wide .r-actions{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .result-unified .r-actions,.result-unified.wide .r-actions{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
     .result-unified .r-actions .btn{min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
     .result-unified .r-actions .result-remap{grid-column:1 / -1;min-height:38px;background:transparent;border:1px dashed #475569;color:#cbd5e1;font-weight:600;}
     .result-unified .r-actions .result-remap:hover{border-color:#94a3b8;color:#f1f5fb;}
@@ -1243,6 +1262,11 @@
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-detail{margin-top:9px;}
     }
     .result-copy-status{font-size:var(--ui-small);color:#fda4af;text-align:center;}
+    .result-copy-status[data-tone="info"]{color:#9fb0c8;}
+    /* On touch screens the result scrolls as one page; keep the replay/copy row in reach at the bottom while the ranks scroll (-8px covers the overlay padding). */
+    .app-wrap.touch-layout .result-unified .r-actions,.stage.mobile-toolbar .result-unified .r-actions{position:sticky;bottom:-8px;z-index:2;padding:10px 0 12px;background:#111827;box-shadow:0 -12px 14px -8px #111827;}
+    @media (pointer: coarse) {.result-unified .r-actions{position:sticky;bottom:-8px;z-index:2;padding:10px 0 12px;background:#111827;box-shadow:0 -12px 14px -8px #111827;}}
+    .rank-note .out-cause{color:#8b9ab0;font-weight:500;}
     .result-copy-status:empty{display:none;}
     #recordSaveDialog video{display:block;width:100%;max-height:32dvh;background:#05080f;border-radius:8px;margin:8px 0;}
     #recordSaveDialog video[hidden]{display:none;}
@@ -1410,7 +1434,7 @@
         <button type="button" class="fold-head" id="foldHeadRoster" aria-expanded="false" aria-controls="foldBodyRoster" onclick="toggleSettingCard('Roster')"><span class="fold-title"><span class="settings-step" id="foldStepRoster" aria-hidden="true">02</span>참가자 명단</span><span class="fold-summary" id="foldSummaryRoster">샘플 4명</span><svg class="fold-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div id="rosterSummaryCards" hidden><div class="participant-chips" id="participantChips" role="list" aria-label="참가자별 캐릭터"></div></div>
         <div class="fold-body" id="foldBodyRoster" hidden>
-        <div class="names-help-wrap" id="rosterHelpWrap"><div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">명단 입력</label><button type="button" class="names-help" id="btnRosterHelp" aria-label="명단 입력 방법" aria-controls="rosterHelpText" aria-describedby="rosterHelpText" aria-expanded="false">ⓘ</button></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div><p class="names-help-text" id="rosterHelpText" hidden>쉼표 또는 줄바꿈으로 구분하세요. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다.</p></div>
+        <div class="names-help-wrap" id="rosterHelpWrap"><div class="names-heading"><div class="names-title"><label class="sec-label" for="participantsInput">명단 입력</label><button type="button" class="names-help" id="btnRosterHelp" aria-label="명단 입력 방법" aria-controls="rosterHelpText" aria-describedby="rosterHelpText" aria-expanded="false">ⓘ</button></div><button type="button" class="text-action" id="btnLoadNames" onclick="loadPreviousNames()" hidden>이전 명단 불러오기</button></div><p class="names-help-text" id="rosterHelpText" hidden>쉼표, 줄바꿈 또는 띄어쓰기로 구분하세요. 이름에 띄어쓰기가 있으면 쉼표로 구분합니다. <b>민수*2</b>는 민수가 두 번 참가한다는 뜻입니다. 최대 30명까지 참가할 수 있습니다.</p></div>
         <textarea id="participantsInput" rows="2" maxlength="2000" autocomplete="off" placeholder="예: 민수, 지우, 아영, 찬민" aria-describedby="countMeta" onbeforeinput="onNamesBeforeInput(event)" oninput="onNamesInput(event)" oncompositionend="onNamesInput()" onfocus="syncRosterCardVisibility(true)" onblur="syncRosterCardVisibility(false)"></textarea>
         <div class="names-meta"><span id="noticeMsg" class="notice-msg" aria-live="polite"></span><span id="countMeta">샘플 4명</span></div>
         <div id="rosterOpenCards"><div class="participant-chips" id="participantOpenChips" role="list" aria-label="참가자별 캐릭터"></div></div>
@@ -1419,6 +1443,7 @@
           <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5"/></svg>초기화</button>
           <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>링크 복사</button>
         </div>
+        <div class="bet-title-row"><label for="betTitleInput">내기 내용 <small>(선택)</small></label><input id="betTitleInput" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="예: 오늘 커피 살 사람" oninput="onBetTitleInput()"/></div>
         </div>
       </div>
       <div class="settings-section fold-card" id="foldCardExtra" hidden>
@@ -1430,7 +1455,7 @@
             <b style="margin-right:4px;">팀 편성</b>
             <button type="button" id="teamPickRandom" class="chip team-ctl active" onclick="setTeamPick('random')">🎲 랜덤</button>
             <button type="button" id="teamPickManual" class="chip team-ctl" onclick="setTeamPick('manual')">✋ 직접 지정</button>
-            <button type="button" id="btnRebalanceTeam" class="chip team-ctl" style="margin-left:auto;" title="팀 다시 짜기" onclick="reshuffleTeamsPreview()">🔀 다시</button>
+            <button type="button" id="btnRebalanceTeam" class="chip team-ctl" style="margin-left:auto;" title="팀 다시 짜기" onclick="reshuffleTeamsPreview()">🔀 다시 섞기</button>
           </div>
           <div id="teamHint" class="hint">인원이 적은 팀은 체력과 공격력이 보정됩니다.</div>
           <div class="team-cols">
@@ -1447,6 +1472,7 @@
           <span class="rank-step rank-heading" id="rankPickHeading"><span class="rank-step-number">2</span>당첨 순위 선택</span>
           <span class="rank-count-summary" id="rankCountSummary">0 / 1 선택</span>
         </div>
+        <div class="rank-quick" role="group" aria-label="빠른 선택"><button type="button" class="chip rank-ctl" id="btnRankFirst" onclick="pickRankPreset('first')">1등부터</button><button type="button" class="chip rank-ctl" id="btnRankLast" onclick="pickRankPreset('last')">꼴찌(첫 탈락)</button></div>
         <div class="rank-picks" id="rankPicks" role="group" aria-labelledby="rankPickHeading"></div>
         <div id="rankSelectionSummary" aria-live="polite"></div>
         <div id="rankHint" class="hint">참가자를 입력한 뒤 당첨될 등수를 선택하세요.</div>
@@ -1465,6 +1491,7 @@
         </div>
       </div>
       <div class="match-actions">
+        <p class="start-brief" id="startBrief" aria-live="polite"></p>
         <button type="button" id="btnStart" class="btn btn-start" disabled onclick="startMatch()"><svg class="start-bolt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 14h7l-1 8 10-12h-7z"/></svg><span class="start-label">대결 시작</span></button>
 
         <a id="recordDownload" class="record-download" hidden>녹화 영상 다운로드</a>
@@ -1476,7 +1503,7 @@
         <button type="button" class="guide-link" onclick="openGuideSection('faqTitle')">자주 묻는 질문 ↗</button>
       </div>
       <div class="support-footer">
-        <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>개발자 카페인 충전해주기</span></button>
+        <button class="support-btn" id="btnSupport" type="button" onclick="openSupport('sidebar')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h17M8 3v2M12 3v2"/></svg><span>개발자 카페인 충전해주기</span><small class="ext-mark" aria-hidden="true">↗</small></button>
         <p class="support-note">즐겨주시는 것만으로도 감사합니다.</p>
         <div class="feedback-row"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=header" target="_blank" rel="noopener noreferrer" onclick="track('feedback_click')">건의하기 ↗</a></div>
       </div>
@@ -1603,9 +1630,9 @@
 
       <h3 id="gameGuideTitle" tabindex="-1">사용 방법</h3>
       <ol class="about-grid about-steps">
-        <li class="about-card"><h4>참가자 입력</h4><p>2~30명의 이름을 쉼표 또는 줄바꿈으로 입력합니다. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p></li>
+        <li class="about-card"><h4>참가자 입력</h4><p>2~30명의 이름을 쉼표, 줄바꿈 또는 띄어쓰기로 구분해 입력합니다. 30명이 넘는 명단을 붙여 넣으면 앞의 30명만 들어갑니다. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p></li>
         <li class="about-card"><h4>게임 설정</h4><p>당첨 방식과 아레나를 선택합니다. 순위 지정은 당첨 인원을 먼저 정한 후 등수를 선택하세요.</p></li>
-        <li class="about-card"><h4>대결 시작</h4><p>대결을 보고 결과를 확인하세요. 결과 복사와 게임 링크 복사로 단톡방에 공유할 수 있습니다.</p></li>
+        <li class="about-card"><h4>대결 시작</h4><p>대결을 보고 결과를 확인하세요. 결과 복사·이미지 저장과 게임 링크 복사로 단톡방에 공유할 수 있습니다. PC에서는 Enter로 시작, Space로 일시정지, 결과 화면에서 R로 다시 대결합니다.</p></li>
       </ol>
 
       <h3 id="faqTitle" tabindex="-1">자주 묻는 질문</h3>
@@ -1907,7 +1934,7 @@
     function touchLayoutWanted(){
       return typeof window.matchMedia==='function' && (window.matchMedia('(max-width: 860px)').matches || window.matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 1100px)').matches || window.matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 500px)').matches);
     }
-    function setMobileSettings(value){
+    function setMobileSettings(value,opts={}){
       const layout=$('gameLayout');if(!layout?.classList.contains('touch-layout'))return;
       if(value&&isFullscreen())return;
       if(value&&$('resultModal')?.classList.contains('show'))closeResult();
@@ -1916,7 +1943,8 @@
       layout.classList.toggle('settings-open',Boolean(value));
       $('settingsBackdrop').hidden=!value;
       $('btnMobileSettings').setAttribute('aria-expanded',String(Boolean(value)));
-      if(value){closeMobileMenu();$('btnCloseMobileSettings')?.focus({preventScroll:true});}
+      // The automatic open on first load keeps focus where it is, so no focus ring appears before the first touch.
+      if(value){closeMobileMenu();if(!opts.auto)$('btnCloseMobileSettings')?.focus({preventScroll:true});}
       else if($('gameSidebar')?.contains(document.activeElement))$('btnMobileSettings')?.focus({preventScroll:true});
     }
     function closeMobileMenu(){
@@ -2054,9 +2082,15 @@
       if (fb) fb.hidden = false;
     }
 
+    // Commas or line breaks separate names; a list with neither ("철수 영희 민지") is split on spaces.
+    function rosterUsesSpaces(raw) { return !/[\n,，]/.test(String(raw || '')); }
+    function isRosterSeparator(data, current) { return /[,，\n]/.test(data) || (rosterUsesSpaces(current) && /\s/.test(data)); }
+    function rosterTokens(rawInput) {
+      const raw = String(rawInput || '').slice(0, 2000).replace(/\s*\*\s*(\d+)/g, '*$1');
+      return raw.split(rosterUsesSpaces(raw) ? /\s+/ : /[\n,，]+/).map((s) => s.trim()).filter(Boolean);
+    }
     function parsePlayers(rawInput) {
-      const raw = (typeof rawInput === 'string' ? rawInput : ($('participantsInput')?.value || '')).slice(0, 2000);
-      const parts = raw.split(/[\n,，]+/).map((s) => s.trim()).filter(Boolean);
+      const parts = rosterTokens(typeof rawInput === 'string' ? rawInput : ($('participantsInput')?.value || ''));
       const list = [];
       parts.forEach((item) => {
         const m = item.match(/^(.+?)\*(\d+)$/);
@@ -2072,20 +2106,45 @@
     function boundedRosterInput(raw) {
       const value=String(raw||'').slice(0,2000);
       const names=parsePlayers(value);
-      return names.length>MAX_PLAYERS?names.slice(0,MAX_PLAYERS).join(', '):value;
+      return names.length>MAX_PLAYERS?truncateRoster(value).text:value;
+    }
+    // A pasted list that runs past the limit keeps the first 30 entries (repeat counts trimmed) and reports how many were left out.
+    function truncateRoster(raw) {
+      const out=[];let total=0,dropped=0;
+      rosterTokens(raw).forEach((item)=>{
+        const m=item.match(/^(.+?)\*(\d+)$/);
+        const cnt=parsePlayers(item).length;
+        if(!cnt)return;
+        const room=MAX_PLAYERS-total;
+        if(room<=0){dropped+=cnt;return;}
+        const keep=Math.min(cnt,room);dropped+=cnt-keep;total+=keep;
+        out.push(m&&keep>1?m[1].trim()+'*'+keep:m?m[1].trim():item);
+      });
+      return {text:out.join(', '),dropped};
+    }
+    function rosterTrimMessage(dropped) { return `30명까지만 참가할 수 있어 ${dropped}명은 제외했어요.`; }
+    function applyTrimmedRoster(ta,raw) {
+      const {text,dropped}=truncateRoster(raw);
+      ta.value=text;acceptedRosterInput=text;ta.setSelectionRange?.(text.length,text.length);
+      refreshSetupPreview();
+      setText('noticeMsg',rosterTrimMessage(dropped));
     }
     function rosterInsertionBlocked(current,start,end,data) {
       const proposed=current.slice(0,start)+data+current.slice(end);
       if(parsePlayers(proposed).length>MAX_PLAYERS)return true;
       // Prevent a trailing separator for a new participant at capacity, but allow edits to existing names.
-      return parsePlayers(current).length>=MAX_PLAYERS&&start===end&&end===current.length&&/[,，\n]/.test(data);
+      return parsePlayers(current).length>=MAX_PLAYERS&&start===end&&end===current.length&&isRosterSeparator(data,current);
     }
     function onNamesBeforeInput(event) {
       if(!event.cancelable||event.isComposing||!event.inputType?.startsWith('insert'))return;
       const ta=event.target;
       const data=event.data??event.dataTransfer?.getData('text/plain')??(event.inputType==='insertLineBreak'?'\n':null);
       if(data===null||ta.selectionStart==null||ta.selectionEnd==null)return;
-      if(rosterInsertionBlocked(ta.value,ta.selectionStart,ta.selectionEnd,data)){event.preventDefault();setText('noticeMsg',ROSTER_LIMIT_MESSAGE);}
+      if(!rosterInsertionBlocked(ta.value,ta.selectionStart,ta.selectionEnd,data))return;
+      event.preventDefault();
+      const proposed=ta.value.slice(0,ta.selectionStart)+data+ta.value.slice(ta.selectionEnd);
+      if(/^insert(FromPaste|FromDrop|ReplacementText)/.test(event.inputType)&&parsePlayers(proposed).length>MAX_PLAYERS&&!running&&!pendingResult)applyTrimmedRoster(ta,proposed);
+      else setText('noticeMsg',ROSTER_LIMIT_MESSAGE);
     }
 
     function isSampleInput() {
@@ -2212,7 +2271,8 @@
       const capped = names.slice(0, MAX_PLAYERS);
       const effective = effectiveNames();
       const teamMap = gameMode === 'team' ? ensureTeamPreview(effective) : null;
-      fighters = capped.map((n, i) => createFighterObj(n, i, i, capped.length, teamMap ? teamMap.get(i) : null, 1));
+      const shown = displayNames(capped);
+      fighters = capped.map((n, i) => createFighterObj(shown[i], i, i, capped.length, teamMap ? teamMap.get(i) : null, 1));
       demoFighters = null;
       const sidebar=$('gameSidebar');if(sidebar)sidebar.dataset.mode=gameMode||'none';
       updateNamesMeta(names.length);
@@ -2224,14 +2284,29 @@
     }
 
     // Both accordion views keep their own mounted grid so a hidden parent cannot hide the summary.
+    // Repeated entries (민수*2, or the same name typed twice) are shown as 민수①, 민수② so each one can be told apart.
+    // Only the displayed name changes; roster text, share links and team keys keep the plain names.
+    function displayNames(list) {
+      const total = new Map();
+      list.forEach((n) => total.set(n, (total.get(n) || 0) + 1));
+      const seen = new Map();
+      return list.map((n) => {
+        if (total.get(n) < 2) return n;
+        const k = (seen.get(n) || 0) + 1;
+        seen.set(n, k);
+        return n + (k <= 20 ? String.fromCharCode(0x245f + k) : `(${k})`);
+      });
+    }
+
     function rosterFighters(names,teamMap) {
       const sample=isSampleInput();
       const actual=(running||pendingResult||lastResult)?new Map(fighters.map(f=>[f.origIdx,f])):null;
+      const shown=displayNames(names);
       return names.map((name,i)=>{
         const f=actual?.get(i),team=teamMap?teamMap.get(i):null;
-        if(f&&f.name===name&&f.team===team)return f;
+        if(f&&f.name===shown[i]&&f.team===team)return f;
         const idx=sample?SAMPLE_NAMES.indexOf(name):i;
-        return createFighterObj(name,i,i,names.length,team,1,idx<0?i:idx);
+        return createFighterObj(shown[i],i,i,names.length,team,1,idx<0?i:idx);
       });
     }
     function fillRosterGrid(box,list,team=false) {
@@ -2393,9 +2468,30 @@
       const shuffle = $('btnShuffle');
       if (shuffle) shuffle.disabled = locked || count < 2;
       for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) { const label=b.querySelector('.start-label'); if(label) label.textContent=!gameMode?'게임 모드를 선택하세요':isSampleInput()?'샘플 대결 시작':'대결 시작'; } }
+      updateStartBrief(count, validRanks);
       syncMatchControls();
       updatePreviousNamesButton();
       syncSettingCards();
+    }
+
+    function updateStartBrief(count, validRanks) {
+      const box = $('startBrief');
+      if (!box) return;
+      const locked = running || Boolean(pendingResult);
+      box.textContent = '';
+      box.dataset.blocked = 'false';
+      if (locked || !gameMode) return;
+      if (count < 2) { box.dataset.blocked = 'true'; box.textContent = `${2 - count}명 더 입력하면 시작할 수 있어요`; return; }
+      if (!validRanks) { box.dataset.blocked = 'true'; box.textContent = `당첨 등수를 ${Math.max(1, winCount - selectedRanks.length)}개 더 선택하세요`; return; }
+      let goal;
+      if (gameMode === 'team') { const [a, b] = teamCounts(ensureTeamPreview(effectiveNames())); goal = `블루 ${a} : 오렌지 ${b} 팀 대결`; }
+      else if (gameMode === 'rank') {
+        const ranks = selectedRanks.map((r) => r === count ? `${r}등(첫 탈락)` : r + '등');
+        goal = (winCount === 1 && selectedRanks[0] === count ? '꼴찌(첫 탈락) 1명' : ranks.join(', ')) + ' 당첨';
+      } else goal = '최후의 1명이 챔피언';
+      const mapName = mapChoice === 'random' ? '랜덤 아레나' : MAP_CONFIGS[mapChoice].name;
+      box.appendChild(el('b', null, (isSampleInput() ? '샘플 ' : '') + count + '명'));
+      box.appendChild(document.createTextNode(` · ${goal} · ${mapName}`));
     }
 
     function updateNamesMeta(count) {
@@ -2414,7 +2510,9 @@
       let ca = 0, cb = 0;
       const manual = teamPickMode === 'manual';
       const roster=rosterFighters(names,teamMap);
-      names.forEach((n, i) => {
+      const shown=displayNames(names);
+      names.forEach((_, i) => {
+        const n = shown[i];
         const s = document.createElement(manual ? 'button' : 'span');
         const f=roster[i];
         s.className='team-member';s.title=n;
@@ -2451,7 +2549,9 @@
     function onNamesInput(event) {
       if (running || pendingResult || event?.isComposing) return;
       const ta=$('participantsInput');
-      if(ta&&(parsePlayers(ta.value).length>MAX_PLAYERS||(parsePlayers(acceptedRosterInput).length>=MAX_PLAYERS&&ta.value.startsWith(acceptedRosterInput)&&/[,，\n]/.test(ta.value.slice(acceptedRosterInput.length))))){
+      // Pastes that could not be intercepted (some mobile keyboards) are trimmed to 30; ordinary typing past the limit is undone.
+      if(ta&&parsePlayers(ta.value).length>MAX_PLAYERS&&ta.value.length-acceptedRosterInput.length>1){applyTrimmedRoster(ta,ta.value);return;}
+      if(ta&&(parsePlayers(ta.value).length>MAX_PLAYERS||(parsePlayers(acceptedRosterInput).length>=MAX_PLAYERS&&ta.value.startsWith(acceptedRosterInput)&&isRosterSeparator(ta.value.slice(acceptedRosterInput.length),acceptedRosterInput)))){
         const pos=Math.min(ta.selectionStart??acceptedRosterInput.length,acceptedRosterInput.length);
         ta.value=acceptedRosterInput;ta.setSelectionRange?.(pos,pos);
         setText('noticeMsg',ROSTER_LIMIT_MESSAGE);return;
@@ -2534,13 +2634,17 @@
           b.dataset.rank=String(r);
           b.setAttribute('aria-pressed',String(picked));
           b.title=r===n?'첫 탈락자':r===1?'최후 생존자':r+'등';
-          b.disabled = running || Boolean(pendingResult) || (!picked && selectedRanks.length >= winCount);
+          // With a single winner any rank stays tappable: a tap moves the pick instead of requiring a deselect first.
+          b.disabled = running || Boolean(pendingResult) || (!picked && selectedRanks.length >= winCount && winCount !== 1);
           b.addEventListener('click',()=>toggleWinningRank(r));
           box.appendChild(b);
         }
         box.scrollTop=scrollTop;
       }
       const ready = n >= 2 && selectedRanks.length === winCount;
+      setText('btnRankFirst', winCount > 1 ? `1등부터 ${winCount}명` : '1등');
+      setText('btnRankLast', winCount > 1 ? `꼴찌부터 ${winCount}명` : '꼴찌(첫 탈락)');
+      ['btnRankFirst','btnRankLast'].forEach((id) => { const b = $(id); if (b) b.disabled = running || Boolean(pendingResult) || n < 2; });
       setText('rankCountSummary',(n>=2?selectedRanks.length:0)+' / '+winCount+' 선택');
       const summary = $('rankSelectionSummary');
       if (summary) {
@@ -2551,12 +2655,25 @@
       refreshStartControls();
     }
 
+    // Quick picks: the top ranks, or from the first eliminated upward (the usual "last place pays" bet).
+    function pickRankPreset(kind) {
+      if (running || pendingResult) return;
+      const n = effectiveNames().length;
+      if (n < 2) return;
+      const k = Math.max(1, Math.min(n, winCount));
+      selectedRanks = kind === 'last' ? Array.from({ length: k }, (_, i) => n - i) : Array.from({ length: k }, (_, i) => i + 1);
+      selectedRanks = normalizeRanks(selectedRanks, n, k);
+      if (lastResult) resetMatch();
+      else { updateRankLabel(n); syncHud(); }
+    }
+
     function toggleWinningRank(rank) {
       if (running || pendingResult) return;
       const n = effectiveNames().length;
       if (!Number.isInteger(rank)||rank<1||rank>n) return;
       if (selectedRanks.includes(rank)) selectedRanks=selectedRanks.filter(r=>r!==rank);
       else if (selectedRanks.length<winCount) selectedRanks=normalizeRanks([...selectedRanks,rank],n,winCount);
+      else if (winCount===1) selectedRanks=[rank];
       else return;
       if(lastResult)resetMatch();
       else{updateRankLabel(n);syncHud();}
@@ -2818,6 +2935,8 @@
     function syncHud() {
       const pill = $('hudStatusPill');
       if (!pill || headlessMode) return;
+      // The safe-zone figure means nothing before the first match starts.
+      const zonePill = document.querySelector('.hud .zone-pill'); if (zonePill) zonePill.hidden = !running && !pendingResult && !lastResult;
       const total = !running && !pendingResult && !lastResult ? effectiveNames().length : fighters.length;
       const alive = fighters.filter((f) => f.alive).length;
       const target = $('hudTarget');
@@ -3353,6 +3472,9 @@
 
     function floatText(x, y, text, color, size) {
       if (headlessMode) return;
+      // Crowded matches drop the minor callouts so names and knockouts stay readable.
+      const crowd = fighters.reduce((n, f) => n + (f.alive ? 1 : 0), 0);
+      if ((crowd >= 12 && (text === 'CRIT!' || text === 'BLOCK')) || (crowd >= 20 && /^(광폭화!|충격파!|보호막 \+\d+)$/.test(text))) return;
       const lab = 1 / Math.max(worldScale, 0.45);
       // Same short callout (CRIT!/BLOCK) right next to a fresh one only stacks into clutter.
       if (text.length <= 6 && floatTexts.some((t) => t.text === text && t.life > 30 && Math.hypot(t.x - x, t.y - (y - 26 * lab)) < 46 * lab)) return;
@@ -3440,7 +3562,9 @@
       if (cur) cur.crownMs += STEP * slowMoScale;
       if (changed && cur && now - crown.lastToast > 3500 && alive.length > 2) {
         crown.lastToast = now;
-        showToast(`👑 왕관이 ${cur.name}에게 넘어갔습니다`);
+        // The first crown change of a visit says what the crown means.
+        if (!updateCrown.told) { updateCrown.told = true; showToast(`👑 체력 1위 ${cur.name}에게 왕관 · 받는 피해 +15%`, 2600); }
+        else showToast(`👑 왕관이 ${cur.name}에게 넘어갔습니다`);
       }
     }
 
@@ -3488,6 +3612,7 @@
         targetRank=selectedRanks[0];
       }
 
+      const shownNames = displayNames(names);
       const order = shuffleArray(names.map((name, origIdx) => ({ name, origIdx })));
       let teamMap = null;
       const power = { A: {hp:1,damage:1}, B: {hp:1,damage:1} };
@@ -3502,7 +3627,7 @@
       fighters = order.map((it, slot) => {
         const tm = teamMap ? teamMap.get(it.origIdx) : null;
         const appearanceIdx=opts.fromUI&&isSampleInput()?SAMPLE_NAMES.indexOf(it.name):it.origIdx;
-        const f = createFighterObj(it.name, it.origIdx, slot, order.length, tm, tm ? power[tm].hp : 1, appearanceIdx<0?it.origIdx:appearanceIdx, tm ? power[tm].damage : 1);
+        const f = createFighterObj(shownNames[it.origIdx], it.origIdx, slot, order.length, tm, tm ? power[tm].hp : 1, appearanceIdx<0?it.origIdx:appearanceIdx, tm ? power[tm].damage : 1);
         f.nextShotAt = 0;
         return f;
       });
@@ -3555,6 +3680,10 @@
     const SITE_URL = 'https://funny-bet.github.io/arena-royale/';
     const STORE_KEY = 'arenaRoyale.last';
     let matchShareUrl=SITE_URL;
+    // Optional bet description ("오늘 커피 살 사람"): shown on the result, copied text and image. Never sent to analytics.
+    let betTitle='',matchTitle='',matchSample=true;
+    function cleanBetTitle(v){return Array.from(String(v||'').replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,24).join('');}
+    function onBetTitleInput(){betTitle=cleanBetTitle($('betTitleInput')?.value);}
     function openPrivacy(){
       $('analyticsPreference').disabled=false;
       let off=Boolean(window['ga-disable-G-1NFV73M985']);try{off=localStorage.getItem('arenaRoyale.analytics')==='off';}catch(_){}
@@ -3572,7 +3701,7 @@
 
     function namesForShare() {
       // Keep the share link bounded, preserving expanded ticket counts and order.
-      return isSampleInput() ? sampleOrder.join(',') : ($('participantsInput')?.value || '').slice(0, 2000).split(/[\n,，]+/).map((x) => x.trim()).filter(Boolean).join(',');
+      return isSampleInput() ? sampleOrder.join(',') : rosterTokens($('participantsInput')?.value || '').join(',');
     }
 
     function buildShareUrl() {
@@ -3582,6 +3711,7 @@
       q.set('n', namesForShare());
       q.set('m', gameMode);
       q.set('map', mapChoice);
+      if (betTitle) q.set('t', betTitle);
       if (gameMode === 'rank') { q.set('rs',selectedRanks.join('.')); q.set('c',String(winCount)); }
       if (gameMode === 'team' && teamPickMode === 'manual') {
         const names = effectiveNames();
@@ -3627,11 +3757,12 @@
         // Continue supporting legacy query-string share links.
         const hash = new URLSearchParams(location.hash.slice(1));
         const q = hash.has('n') ? hash : new URLSearchParams(location.search);
-        if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), rank: q.get('r'), ranks: q.has('rs') ? q.get('rs').split('.').filter(Boolean).map(Number) : null, count: q.get('c'), tm: q.get('tm'), ta: q.get('ta'), fromUrl: true };
+        if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), rank: q.get('r'), ranks: q.has('rs') ? q.get('rs').split('.').filter(Boolean).map(Number) : null, count: q.get('c'), tm: q.get('tm'), ta: q.get('ta'), title: q.get('t'), fromUrl: true };
       } catch (_) {}
       const ta = $('participantsInput');
       // Do not let browser form restoration substitute a previous roster on a fresh visit.
       if(ta){ta.value=boundedRosterInput(cfg?.fromUrl&&typeof cfg.names==='string'?cfg.names:'');acceptedRosterInput=ta.value;}
+      const bt=$('betTitleInput');betTitle=cfg?.fromUrl?cleanBetTitle(cfg.title):'';if(bt)bt.value=betTitle;
       sampleOrder=SAMPLE_NAMES.slice();
       if (!cfg || typeof cfg !== 'object') return;
       if (cfg.map && (Object.prototype.hasOwnProperty.call(MAP_CONFIGS, cfg.map) || cfg.map === 'random')) selectMap(cfg.map);
@@ -3655,7 +3786,7 @@
       }
       if (['champion', 'team', 'rank'].includes(cfg.mode)) setGameMode(cfg.mode);
       // A shared roster is loaded once; the address goes back to the plain page so a reload or restored tab starts from the sample like on PC.
-      if(cfg.fromUrl){try{const sp=new URLSearchParams(location.search);['n','m','map','r','rs','c','tm','ta'].forEach(k=>sp.delete(k));const qs=sp.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''));}catch(_){}setTimeout(()=>showToast('공유받은 명단을 불러왔습니다'),400);}
+      if(cfg.fromUrl){try{const sp=new URLSearchParams(location.search);['n','m','map','r','rs','c','tm','ta','t'].forEach(k=>sp.delete(k));const qs=sp.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''));}catch(_){}setTimeout(()=>showToast('공유받은 명단을 불러왔습니다'),400);}
     }
 
     function getPreviousNames() {
@@ -3679,20 +3810,40 @@
       const previous = getPreviousNames();
       if (!previous) return;
       if (ta.value.trim() && !window.confirm('현재 입력한 명단을 이전 명단으로 바꿀까요?')) return;
-      ta.value = boundedRosterInput(previous);
+      const {text,dropped}=truncateRoster(previous);
+      ta.value = text && dropped ? text : previous.slice(0,2000);
       onNamesInput();
-      if(parsePlayers(previous).length>MAX_PLAYERS)setText('noticeMsg',ROSTER_LIMIT_MESSAGE);
+      if(dropped)setText('noticeMsg',rosterTrimMessage(dropped));
     }
 
     function clearParticipants() {
       if (running || pendingResult) return;
       const ta = $('participantsInput');
+      // Keep what was cleared for a few seconds so an accidental tap can be undone.
+      let stored = null; try { stored = localStorage.getItem(STORE_KEY); } catch (_) {}
+      const undo = { value: ta ? ta.value : '', stored };
       if (ta) ta.value = '';
       acceptedRosterInput='';
       sampleOrder=SAMPLE_NAMES.slice();
       teamPreview = null;
       try{localStorage.removeItem(STORE_KEY);if(location.hash||new URLSearchParams(location.search).has('n'))history.replaceState(null,'',location.pathname);}catch(_){}
       resetMatch();
+      if (!undo.value.trim() && !undo.stored) return;
+      const msg = $('noticeMsg');
+      if (!msg) return;
+      msg.textContent = '';
+      msg.appendChild(el('span', 'notice-info', '명단을 비웠습니다 '));
+      const back = el('button', 'notice-undo', '되돌리기');
+      back.type = 'button';
+      back.onclick = () => {
+        if (running || pendingResult) return;
+        try { if (undo.stored) localStorage.setItem(STORE_KEY, undo.stored); } catch (_) {}
+        if (ta) { ta.value = undo.value; onNamesInput(); }
+        else refreshSetupPreview();
+      };
+      msg.appendChild(back);
+      clearTimeout(clearParticipants._t);
+      clearParticipants._t = setTimeout(() => { if (msg.contains(back)) msg.textContent = ''; }, 6000);
     }
 
     const SUPPORT_URL = 'https://link2.my/@arenaroyale';
@@ -3716,6 +3867,8 @@
       // A sample round must not overwrite the user's previous real participant list.
       if (!isSampleInput()) saveSettings();
       matchShareUrl=buildShareUrl();
+      matchTitle=betTitle;matchSample=isSampleInput();
+      try{if(!localStorage.getItem('arenaRoyale.seenTip')){localStorage.setItem('arenaRoyale.seenTip','1');setTimeout(()=>{if(running&&!pendingResult)showToast('캐릭터들이 자동으로 싸워요 · 오래 버틴 순서대로 순위가 정해집니다',3200);},mapChoice==='random'?1700:600);}}catch(_){}
       if (mapChoice === 'random') {
         const pool = MAP_ORDER.filter((k) => k !== lastPlayedMap);
         applyMap(pool[secureRandomInt(pool.length)]);
@@ -3803,7 +3956,7 @@
       running = false;
       paused=false;
       slowMoScale = 1;
-      res.mapKey=currentMapKey;res.startSim=matchStartSim;res.shareUrl=matchShareUrl;
+      res.mapKey=currentMapKey;res.startSim=matchStartSim;res.shareUrl=matchShareUrl;res.title=headlessMode?'':matchTitle;res.sample=headlessMode?true:matchSample;
       lastResult = res;
       fieldItems = []; projectiles = [];
       if (hz) { hz.lasers = []; hz.eruptions = []; hz.wells = []; hz.tiles = []; }
@@ -3937,8 +4090,20 @@
         identity.appendChild(el('span','place',(i+1)+'등'));identity.appendChild(avatarEl(f,'sm'));identity.appendChild(el('span','player-name',f.name));
         if(identity!==row)row.appendChild(identity);
         const note=res.mode==='team'?((TEAM_INFO[f.team]?.name||'')+(win?' · 승리':' · 패배')):win?(res.mode==='champion'?'챔피언':'당첨'):i===list.length-1&&!f.alive?'첫 탈락':'';
-        row.appendChild(el('span','rank-note',note));group.appendChild(row);
+        const noteEl=el('span','rank-note',note);
+        // Why each player went out (attacker, hazard or ring-out), so the result can be checked at a glance.
+        const cause=res.mode==='team'?'':outCauseText(f,list);
+        if(cause){if(note)noteEl.appendChild(document.createTextNode(' · '));noteEl.appendChild(el('span','out-cause',cause));noteEl.title=(note?note+' · ':'')+cause;}
+        row.appendChild(noteEl);group.appendChild(row);
       });return group;
+    }
+    function outCauseText(f,list){
+      if(!f||f.alive||!f.outBy)return '';
+      const by=String(f.outBy),isName=n=>list.some(x=>x.name===n);
+      const ring=by.match(/^(.*)·장외$/);
+      if(ring)return ring[1]+' · 장외';
+      if(isName(by))return by+'에게 탈락';
+      return by==='자기장'?'자기장 밖':by;
     }
     function matchHighlights(res){
       const list=res.rankingFighters;
@@ -3979,7 +4144,7 @@
       closeMobileMenu();
       card.textContent='';card.classList.remove('details-open');card.classList.add('result-unified');card.classList.toggle('wide',res.rankingFighters.length>8);card.classList.toggle('rankmode',res.mode==='rank');
       const closeBtn=el('button','r-close','✕');closeBtn.type='button';closeBtn.setAttribute('aria-label','결과 창 닫기');closeBtn.onclick=closeResult;card.appendChild(closeBtn);
-      $('btnReopen')?.classList.remove('show');card.appendChild(el('div','result-title','경기 결과'));
+      $('btnReopen')?.classList.remove('show');card.appendChild(el('div','result-title',res.title?'🎯 '+res.title:'경기 결과'));
       const indices=resultWinnerIndices(res);card.appendChild(unifiedResultHero(res,indices));
       const body=el('div','result-body'),rank=el('div','result-rank-section'),heading=el('div','result-list-head');
       heading.appendChild(el('span',null,'최종 순위'));rank.appendChild(heading);rank.appendChild(unifiedResultRanks(res,indices));
@@ -3991,23 +4156,32 @@
       const actions = el('div', 'r-actions');
       const again = el('button', 'btn btn-start', '다시 대결');
       again.type = 'button';
+      again.title = mapChoice === 'random' ? '같은 명단 · 랜덤 아레나로 다시' : '같은 명단 · 같은 아레나로 다시';
       again.onclick = () => { resetMatch(); startMatch(); };
       const copy = el('button', 'btn btn-sub', '결과 복사');
       copy.type = 'button';
       const status=el('div','result-copy-status');status.setAttribute('role','status');
-      copy.onclick=async()=>{copy.disabled=true;status.textContent='';const ok=await copyResult(res);copy.textContent=ok?'✓ 복사됨':'다시 복사';if(!ok)status.textContent='복사하지 못했습니다. 다시 시도해 주세요.';copy.disabled=false;setTimeout(()=>{copy.textContent='결과 복사';},1600);};
-      const remap = el('button', 'btn result-remap', '🎲 같은 명단 · 다른 맵으로 한 판 더');
+      copy.onclick=async()=>{copy.disabled=true;status.textContent='';status.dataset.tone='';const ok=await copyResult(res);copy.textContent=ok?'✓ 복사됨':'다시 복사';
+        if(!ok)status.textContent='복사하지 못했습니다. 다시 시도해 주세요.';
+        else if(!res.sample){status.dataset.tone='info';status.textContent='복사한 결과의 링크에는 참가자 이름이 들어 있어요.';}
+        copy.disabled=false;setTimeout(()=>{copy.textContent='결과 복사';},1600);};
+      const image = el('button', 'btn btn-sub', canShareImage() ? '이미지 공유' : '이미지 저장');
+      image.type = 'button';
+      image.onclick = async () => { image.disabled = true; status.textContent = ''; status.dataset.tone = ''; const ok = await saveResultImage(res); if (!ok) status.textContent = '이미지를 만들지 못했습니다. 다시 시도해 주세요.'; image.disabled = false; };
+      const remap = el('button', 'btn result-remap', mapChoice === 'random' ? '🎲 새 랜덤 아레나로 한 판 더' : '🎲 같은 명단 · 다른 아레나로 한 판 더');
       remap.type = 'button';
       remap.onclick = () => {
         resetMatch();
         if (mapChoice !== 'random') { const pool = MAP_ORDER.filter((k) => k !== lastPlayedMap); selectMap(pool[secureRandomInt(pool.length)]); }
         startMatch();
       };
-      actions.appendChild(again); actions.appendChild(copy); actions.appendChild(remap);
+      actions.appendChild(again); actions.appendChild(copy); actions.appendChild(image); actions.appendChild(remap);
       card.appendChild(actions);card.appendChild(status);
       const support = el('button', 'result-support');
       support.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg>';
       support.appendChild(el('span',null,'재밌었다면 개발자 카페인 충전해주기'));
+      const ext=el('small','ext-mark','↗');ext.setAttribute('aria-hidden','true');support.appendChild(ext);
+      support.title='후원 페이지(외부)로 이동';
       support.type = 'button';
       support.onclick = () => openSupport('result');
       card.appendChild(support);
@@ -4042,8 +4216,93 @@
       } else {
         text = `[아레나 배틀로얄] 챔피언: ${res.winners[0]}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
       }
+      if (res.title) text = text.replace('[아레나 배틀로얄] ', `[아레나 배틀로얄] ${res.title}\n`);
       const ok=await copyText(`${text}\n\n같은 명단으로 하기: ${res.shareUrl||SITE_URL}`,'결과를 복사했습니다');
       if(ok)track('copy_result',{game_mode:res.mode});return ok;
+    }
+
+    // ================= 결과 이미지 =================
+    function canShareImage() {
+      try { return touchLayoutWanted() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'r.png', { type: 'image/png' })] }); } catch (_) { return false; }
+    }
+    function resultImageName() {
+      const d = new Date(Date.now() + 9 * 3600e3), p = (v) => String(v).padStart(2, '0');
+      return `arena-royale-${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}.png`;
+    }
+    // A shareable picture of the result for group chats: bet, winner(s), map, and the full ranking.
+    async function drawResultImage(res) {
+      const FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+      try { await document.fonts?.load?.(`700 40px Pretendard`); } catch (_) {}
+      const list = res.rankingFighters, n = list.length, cols = n > 12 ? 2 : 1, rows = Math.ceil(n / cols);
+      const W = 1080, P = 64, rowH = cols === 2 ? 50 : 60, top = 430, H = top + rows * rowH + 150;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0f1b33'); bg.addColorStop(1, '#070b16');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      const fit = (text, max) => { let s = String(text); if (g.measureText(s).width <= max) return s; while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; };
+      const indices = resultWinnerIndices(res), team = res.mode === 'team', w = team ? res.teams.winner : null;
+      const gold = '#fde047', accent = team ? (w === 'A' ? '#93c5fd' : '#fdba74') : gold;
+      g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      g.fillStyle = '#7dd3fc'; g.font = `700 30px ${FONT}`; g.fillText('⚔ 아레나 배틀로얄', P, P + 26);
+      g.textAlign = 'right'; g.fillStyle = '#94a3b8'; g.font = `500 26px ${FONT}`;
+      const d = new Date(Date.now() + 9 * 3600e3);
+      g.fillText(`${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`, W - P, P + 26);
+      g.textAlign = 'center';
+      g.fillStyle = '#cbd5e1'; g.font = `600 34px ${FONT}`;
+      g.fillText(fit(res.title || (team ? '팀 대결 결과' : res.mode === 'rank' ? rankLabelText(resultRanks(res)) + ' 당첨' : '최후의 1인'), W - P * 2), W / 2, 160);
+      g.fillStyle = accent; g.font = `800 30px ${FONT}`;
+      g.fillText(team ? 'TEAM VICTORY' : res.mode === 'rank' ? 'WINNERS' : 'CHAMPION', W / 2, 214);
+      g.fillStyle = '#f8fafc'; g.font = `800 66px ${FONT}`;
+      const headline = team ? TEAM_INFO[w].name + ' 팀 승리' : indices.map((i) => list[i]?.name).filter(Boolean).join(' · ');
+      g.fillText(fit(headline, W - P * 2), W / 2, 296);
+      g.fillStyle = '#94a3b8'; g.font = `500 28px ${FONT}`;
+      g.fillText(`${MAP_CONFIGS[res.mapKey || currentMapKey]?.name || '아레나'} · 참가 ${n}명 · ${elapsedLabel(res.duration * 1000)}`, W / 2, 352);
+      g.strokeStyle = '#2a3a55'; g.lineWidth = 2; g.beginPath(); g.moveTo(P, 392); g.lineTo(W - P, 392); g.stroke();
+      const winSet = new Set(indices), colW = (W - P * 2 - (cols - 1) * 24) / cols;
+      list.forEach((f, i) => {
+        const col = cols === 2 ? Math.floor(i / rows) : 0, row = cols === 2 ? i % rows : i;
+        const x = P + col * (colW + 24), y = top + row * rowH, h = rowH - 8;
+        const win = winSet.has(i);
+        g.fillStyle = win ? (team ? (w === 'A' ? '#172c46' : '#38271d') : '#2b2614') : '#131c2e';
+        roundRectPath(g, x, y, colW, h, 12); g.fill();
+        if (win) { g.strokeStyle = team ? (w === 'A' ? '#3b82f6' : '#f97316') : '#a16207'; g.lineWidth = 2; roundRectPath(g, x, y, colW, h, 12); g.stroke(); }
+        const mid = y + h / 2;
+        g.textAlign = 'left'; g.font = `700 ${cols === 2 ? 24 : 28}px ${FONT}`; g.fillStyle = win ? accent : '#94a3b8';
+        g.fillText((i + 1) + '등', x + 18, mid + 9);
+        g.fillStyle = f.color || '#64748b'; g.beginPath(); g.arc(x + (cols === 2 ? 98 : 110), mid, cols === 2 ? 10 : 12, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f1f5fb'; g.font = `650 ${cols === 2 ? 26 : 30}px ${FONT}`;
+        const nameX = x + (cols === 2 ? 122 : 138);
+        const note = team ? (win ? '승리' : '패배') : win ? (res.mode === 'champion' ? '챔피언' : '당첨') : i === n - 1 && !f.alive ? '첫 탈락' : '';
+        g.font = `600 ${cols === 2 ? 20 : 24}px ${FONT}`; const noteW = note ? g.measureText(note).width + 18 : 0;
+        g.font = `650 ${cols === 2 ? 26 : 30}px ${FONT}`;
+        g.fillText(fit(f.name, colW - (nameX - x) - noteW - 10), nameX, mid + 10);
+        if (note) { g.textAlign = 'right'; g.font = `600 ${cols === 2 ? 20 : 24}px ${FONT}`; g.fillStyle = win ? accent : '#8b9ab0'; g.fillText(note, x + colW - 18, mid + 8); }
+      });
+      g.textAlign = 'center'; g.fillStyle = '#64748b'; g.font = `500 26px ${FONT}`;
+      g.fillText('funny-bet.github.io/arena-royale', W / 2, H - 60);
+      return c;
+    }
+    function roundRectPath(g, x, y, w, h, r) {
+      g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    }
+    async function saveResultImage(res) {
+      try {
+        const canvas = await drawResultImage(res);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) return false;
+        const name = resultImageName();
+        if (canShareImage()) {
+          const file = new File([blob], name, { type: 'image/png' });
+          try { await navigator.share({ files: [file], title: '아레나 배틀로얄 결과' }); track('share_result_image', { game_mode: res.mode }); return true; }
+          catch (err) { if (err?.name === 'AbortError') return true; }
+        }
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        track('save_result_image', { game_mode: res.mode });
+        return true;
+      } catch (_) { return false; }
     }
 
     // ================= 시뮬레이션 =================
@@ -5278,6 +5537,31 @@
       ctx.restore();
     }
 
+    // Name tags that would sit on top of each other move below their fighter; if both spots are taken the name is dimmed,
+    // so two bright tags never overlap.
+    // The crown holder is placed first. A change must hold for 8 frames so tags do not flicker back and forth.
+    function planNameLabels(list) {
+      const lab = 1 / Math.max(worldScale, 0.45);
+      ctx.font = `650 ${13.5 * lab}px 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+      const placed = [];
+      const hit = (b) => placed.some((p) => b.x0 < p.x1 && b.x1 > p.x0 && b.y0 < p.y1 && b.y1 > p.y0);
+      const order = list.slice().sort((a, b) => (b.id === crown.id) - (a.id === crown.id) || a.y - b.y);
+      for (const f of order) {
+        if (f._lwKey !== f.name + lab) { f._lw = ctx.measureText(f.name).width; f._lwKey = f.name + lab; }
+        const r = f.r, w = Math.max(r * 2.3, 34 * lab * 0.8, f._lw) + 4 * lab, x = f.x, y = f.y - (f.z || 0);
+        const above = { x0: x - w / 2, x1: x + w / 2, y0: y - r - 27 * lab, y1: y - r - 2 * lab };
+        const below = { x0: x - w / 2, x1: x + w / 2, y0: y + r + 5 * lab, y1: y + r + 31 * lab };
+        const want = !hit(above) ? 'above' : !hit(below) ? 'below' : 'dim';
+        const cur = f._labelMode || 'above';
+        if (want === cur) f._labelHold = 0;
+        else if ((f._labelHold = (f._labelHold || 0) + 1) >= 8 || !running) { f._labelMode = want; f._labelHold = 0; }
+        // While a move is pending, a tag that would land on another bright tag is dimmed for that frame.
+        const box = f._labelMode === 'below' ? below : f._labelMode === 'dim' ? null : above;
+        f._labelDim = !box || hit(box);
+        if (!f._labelDim) placed.push(box);
+      }
+    }
+
     function drawFighter(f, now) {
       const r = f.r;
       const lab = 1 / Math.max(worldScale, 0.45);
@@ -5388,7 +5672,7 @@
       const bw = Math.max(r * 2.3, 34 * lab * 0.8), bh = 5 * lab;
       let by = y - r - 9 * lab, ny = by - 5 * lab;
       const m = ctx.getTransform();
-      if (running && m.b === 0 && m.d > 0 && (m.d * (ny - 14 * lab) + m.f) / dpr < labelTopPx) { by = y + r + 7 * lab; ny = by + bh + 15 * lab; }
+      if (f._labelMode === 'below' || (running && m.b === 0 && m.d > 0 && (m.d * (ny - 14 * lab) + m.f) / dpr < labelTopPx)) { by = y + r + 7 * lab; ny = by + bh + 15 * lab; }
       const ratio = Math.max(0, f.hp / f.maxHp), shown = Math.max(0, f.hpShown / f.maxHp);
       ctx.fillStyle = 'rgba(3,6,14,0.85)';
       roundRect(x - bw / 2 - 1.5 * lab, by - 1.5 * lab, bw + 3 * lab, bh + 3 * lab, 3 * lab); ctx.fill();
@@ -5402,9 +5686,12 @@
       ctx.lineJoin = 'round';
       ctx.lineWidth = 3.5 * lab;
       ctx.strokeStyle = 'rgba(3,6,14,0.9)';
+      const dimName = Boolean(f._labelDim);
+      if (dimName) { ctx.save(); ctx.globalAlpha *= 0.38; }
       ctx.strokeText(f.name, x, ny);
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(f.name, x, ny);
+      if (dimName) ctx.restore();
 
       if (crown.id === f.id && running) {
         const danger = f.hp < f.maxHp * 0.4 || arenaDistance(f.x,f.y) > zoneR - arenaMargin(f.r * 2.5);
@@ -5796,6 +6083,7 @@
       }
       const list = fighters.filter((f) => f.alive).sort((a, b) => a.y - b.y);
       labelTopPx = (parseFloat(stageArea.style.getPropertyValue('--hud-bottom')) || 0) + 4;
+      planNameLabels(list);
       list.forEach((f) => drawFighter(f, now));
       // Example pieces are render-only: never part of fighters, rankings or matches.
       if (!running && !pendingResult && !fighters.length && isSampleInput() && document.activeElement !== $('participantsInput')) {
@@ -6303,6 +6591,17 @@
 
     if (document.addEventListener) {
       bindRosterHelp();
+      // Keyboard shortcuts for a shared PC screen: Enter starts, Space pauses, R replays from the result.
+      // Ignored while typing, on focused controls, in dialogs and on touch layouts.
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
+        if (e.target?.closest?.('input,textarea,select,button,a,summary,[contenteditable="true"],dialog') || document.querySelector('dialog[open]')) return;
+        if ($('gameLayout')?.classList.contains('touch-layout')) return;
+        const resultOpen = $('resultModal')?.classList.contains('show');
+        if (e.code === 'Space' && running && !pendingResult && !resultOpen) { e.preventDefault(); togglePause(); }
+        else if ((e.key === 'r' || e.key === 'R' || e.key === 'ㄱ') && resultOpen && !running && !pendingResult) { e.preventDefault(); resetMatch(); startMatch(); }
+        else if (e.key === 'Enter' && !running && !pendingResult && !resultOpen && $('btnStart') && !$('btnStart').disabled) { e.preventDefault(); startMatch(); }
+      });
       document.addEventListener('keydown', (e) => {
         if(e.key==='Escape'&&$('rosterHelpText')&&!$('rosterHelpText').hidden){setRosterHelp(false);return;}
         if(e.key==='Escape'&&!$('mobileActions')?.hidden){closeMobileMenu();return;}
@@ -6341,10 +6640,13 @@
     renderAboutMaps();
     restoreSettings();
     setHudMap(mapChoice==='random'?'🎲 랜덤 맵':MAP_CONFIGS[mapChoice].name, mapChoice);
-    setOpenSettingCards(gameMode?[]:['Mode']);
+    // A fresh visit starts in champion mode with the roster open, so names can go in and the match can start right away.
+    const freshVisit=!gameMode;
+    if(freshVisit)setGameMode('champion');
+    setOpenSettingCards(freshVisit?['Roster']:[]);
     updateSoundButton();
     layoutPreviewFighters();
-    if(!gameMode&&touchLayoutWanted())setMobileSettings(true);
+    if(freshVisit&&touchLayoutWanted())setMobileSettings(true,{auto:true});
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loop);
   </script>
 </body>
