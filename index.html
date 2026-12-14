@@ -3534,17 +3534,27 @@
       if (!running || pendingResult || now < countdownUntil || alive.length !== 2) return;
       const a = alive[0], b = alive[1];
       const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
-      const radius = Math.hypot(a.x - b.x, a.y - b.y) / 2 + 40;
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const radius = dist / 2 + 40;
+      const started = eliminatedOrder[eliminatedOrder.length - 1]?.outAt || countdownUntil;
+      const fade = Math.min(1, Math.max(0, (now - started) / 520));
+      const strength = fade * fade * (3 - 2 * fade);
+      // A small pool of light grows as the last two contestants close the gap.
+      const closing = ((a.vx - b.vx) * (b.x - a.x) + (a.vy - b.vy) * (b.y - a.y)) / Math.max(1, dist);
+      const approach = calmMotion() ? 0 : Math.max(0, Math.min(1, closing / 10)) * Math.max(0, 1 - dist / 200);
+      ctx.save();
+      ctx.globalAlpha = strength;
       const shade = ctx.createRadialGradient(x, y, radius, x, y, radius + 210);
       shade.addColorStop(0, 'rgba(4,5,20,0)');
       shade.addColorStop(1, 'rgba(1,2,13,0.56)');
       ctx.fillStyle = shade;
-      ctx.fillRect(-340, -340, 680, 680);
-      ctx.save();
+      // Include the camera margins on wide and portrait screens.
+      const extent = WORLD_R + Math.max(viewW, viewH) / Math.max(worldScale, 0.01);
+      ctx.fillRect(-extent, -extent, 2 * extent, 2 * extent);
       ctx.globalCompositeOperation = 'lighter';
       for (const fighter of alive) {
         const light = glowSprite(fighter.color);
-        ctx.globalAlpha = 0.21;
+        ctx.globalAlpha = strength * (0.21 + approach * 0.24);
         if (light) ctx.drawImage(light, fighter.x - 104, fighter.y - 104, 208, 208);
       }
       ctx.restore();
