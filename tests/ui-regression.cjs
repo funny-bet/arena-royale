@@ -18,6 +18,59 @@ const layouts = [
   ['mobile', { ...devices['iPhone 13'], reducedMotion: 'no-preference' }]
 ];
 
+async function checkSpectate(browser,url) {
+  for(const mobile of [false,true]){
+    const page=await browser.newPage(mobile ? {...devices['iPhone 13']} : {viewport:{width:1440,height:900}});
+    await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    try {
+      // Draw one stable frame for hit testing without a racing simulation.
+      await page.addInitScript(()=>{
+        const frame=window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame=fn=>fn.name==='loop'?0:frame(fn);
+      });
+      await page.goto(url,{waitUntil:'load'});
+      await page.evaluate(()=>{soundOn=false;});
+      await page.fill('#participantsInput','민수*2, 지우, 하늘');
+      await page.click('#btnStart');
+      const pos=await page.evaluate(()=>{
+        simTime=countdownUntil+20;
+        renderArena(simTime);
+        const hit=watchTargets.find(t=>t.f.origIdx===0), b=canvas.getBoundingClientRect();
+        return [b.left+hit.x*b.width/viewW,b.top+hit.y*b.height/viewH];
+      });
+      const tap=()=>mobile?page.touchscreen.tap(...pos):page.mouse.click(...pos);
+      await tap();
+      assert.equal(await page.evaluate(()=>{renderArena(simTime);return watched?.origIdx;}),0,'select by character');
+      await tap();
+      assert.equal(await page.evaluate(()=>watched),null,'deselect by character');
+      if(!mobile){
+        const chip=page.locator('#participantChips [data-contestant="1"]');
+        await chip.click({timeout:3000});
+        assert.equal(await chip.getAttribute('aria-pressed'),'true');
+        assert.equal(await page.evaluate(()=>watched?.origIdx),1,'second duplicate name');
+        await chip.press('Enter');
+        assert.equal(await chip.getAttribute('aria-pressed'),'false');
+        await chip.press('Space');
+      } else await tap();
+      const checks=await page.evaluate(()=>{
+        kick=null;
+        vfxContact(fighters[0],fighters[1],'#fff',simTime,false,12,9);
+        const ordinary=kick===null;
+        vfxKick(0,0,0,simTime,1.2);
+        const first=kick;
+        vfxKick(0,0,0,simTime+100,1.2);
+        const limited=!!first && first===kick;
+        vfxKick(0,0,0,simTime+150,1.5,true);
+        const finish=kick?.final===true;
+        eliminateFighter(watched,'테스트','#fff',null,simTime);
+        return [ordinary,limited,finish,watched===null];
+      });
+      assert.deepEqual(checks,[true,true,true,true],'camera, finish and automatic deselection');
+    } finally {await page.close();}
+  }
+  console.log('PASS spectator controls and camera');
+}
+
 async function checkSound(browser,url) {
   const page=await browser.newPage();
   await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
@@ -330,6 +383,7 @@ async function checkRules(browser, url) {
     for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
     await checkRules(browser, url);
     await checkSound(browser,url);
+    await checkSpectate(browser,url);
   } finally {
     if (browser) await browser.close();
     server.close();
