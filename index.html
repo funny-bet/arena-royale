@@ -7331,7 +7331,7 @@
     function showHealthChange(f,before,at,swap) {
       if(headlessMode)return;
       const delta=f.hp-before, pct=delta/f.maxHp*100;
-      const label = swap ? (Math.abs(pct)+1e-6>=10 ? (delta>0?'▲ +':'▼ −')+Math.round(Math.abs(pct))+'%' : '')
+      const label = swap ? (Math.abs(pct)+1e-6>=10 ? (delta>0?'▲ +':'▼ -')+Math.round(Math.abs(pct))+'%' : '')
         : delta>=1 ? '+'+Math.round(delta) : '';
       f.hpChange={at,from:before/f.maxHp,to:f.hp/f.maxHp,label,positive:delta>0};
     }
