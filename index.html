@@ -1117,7 +1117,10 @@
     .result-award-label svg{width:16px;height:16px;flex:0 0 16px;color:var(--award-color);}
     .result-award b{color:var(--award-color);max-width:100%;overflow-wrap:anywhere;font-weight:700;font-size:var(--ui-font);}
     @media (max-width: 380px) {.result-awards{gap:6px;}.result-award{padding:9px 4px;gap:5px;}.result-award-label{gap:4px;}}
-    .result-unified .r-actions,.result-unified.wide .r-actions{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+    .result-unified .r-actions,.result-unified.wide .r-actions{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .result-unified .r-actions .result-kakao{display:flex;align-items:center;justify-content:center;gap:6px;background:#fee500;border-color:#fee500;color:#191919;font-weight:700;}
+    .result-unified .r-actions .result-kakao:hover:not(:disabled){background:#fde047;border-color:#fde047;filter:none;}
+    .result-unified .r-actions .result-kakao svg{width:18px;height:18px;flex:0 0 18px;}
     .result-unified .r-actions .btn{min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
     .result-unified .r-actions .result-remap{grid-column:1 / -1;min-height:38px;background:transparent;border:1px dashed #475569;color:#cbd5e1;font-weight:600;}
     .result-unified .r-actions .result-remap:hover{border-color:#94a3b8;color:#f1f5fb;}
@@ -1596,9 +1599,10 @@
 
   <dialog id="privacyDialog" class="privacy-dialog" aria-labelledby="privacyTitle">
     <div class="record-heading"><h2 id="privacyTitle">개인정보 및 데이터 이용 안내</h2><button type="button" class="icon-btn" aria-label="닫기" onclick="document.getElementById('privacyDialog').close()">×</button></div>
-    <p>2026년 12월 11일 · 아레나 배틀로얄 (funny-bet)</p>
+    <p>2026년 12월 15일 · 아레나 배틀로얄 (funny-bet)</p>
     <h3>참가자 명단과 녹화</h3><p>닉네임 사용을 권장합니다. 명단과 설정은 경기 실행 및 이전 명단 불러오기를 위해 브라우저에 저장되며, 초기화 또는 브라우저 사이트 데이터 삭제로 지울 수 있습니다. 게임 전용 서버로 명단이나 녹화 파일을 업로드하지 않습니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요. 이전 방식의 주소 쿼리에 포함된 이름은 최초 HTTP 요청에 노출될 수 있습니다.</p>
     <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 게임 이벤트에는 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages 및 jsDelivr는 페이지·폰트 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
+    <p>카카오톡 공유 버튼을 누르면 그때 카카오 SDK를 불러와 결과 문구(참가자 이름 포함)와 링크를 카카오(카카오톡)로 전달합니다. 카카오의 정책이 적용됩니다.</p>
     <p>후원(LinkTo) 및 건의하기(Google Forms)는 외부 서비스로 이동합니다. 해당 서비스의 정책이 적용되며, 건의 내용에 이름·연락처·계좌번호 등 개인정보를 입력하지 마세요.</p>
     <h3>통계 수집 선택 및 문의</h3><p>이 브라우저에서 방문 통계 수집을 끌 수 있습니다. 변경 후 페이지를 새로 열면 적용되며 기존 경기·저장되지 않은 영상이 있다면 먼저 저장해 주세요. 문의는 건의하기를 이용하세요.</p>
     <button type="button" id="analyticsPreference" class="btn btn-sub" onclick="toggleAnalyticsPreference()">방문 통계 수집 설정</button>
@@ -5265,7 +5269,19 @@
         if (mapChoice !== 'random') { const pool = MAP_ORDER.filter((k) => k !== lastPlayedMap); selectMap(pool[secureRandomInt(pool.length)]); }
         startMatch();
       };
-      actions.appendChild(again); actions.appendChild(copy); actions.appendChild(image); actions.appendChild(remap);
+      const kakao = el('button', 'btn result-kakao');
+      kakao.type = 'button';
+      kakao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.5c-5.25 0-9.5 3.33-9.5 7.44 0 2.6 1.7 4.88 4.28 6.2l-.95 3.48c-.08.3.26.55.52.37l4.15-2.75c.49.06.99.1 1.5.1 5.25 0 9.5-3.33 9.5-7.4S17.25 3.5 12 3.5Z"/></svg>';
+      kakao.appendChild(el('span', null, '카카오톡 공유'));
+      kakao.onclick = async () => {
+        kakao.disabled = true; status.textContent = ''; status.dataset.tone = '';
+        const how = await shareKakao(res);
+        if (how === 'copied') { status.dataset.tone = 'info'; status.textContent = '카카오톡을 열지 못해 결과를 복사했어요. 채팅방에 붙여 넣어 주세요.'; }
+        else if (!how) status.textContent = '카카오톡 공유를 열지 못했습니다. 결과 복사를 이용해 주세요.';
+        else if (!res.sample) { status.dataset.tone = 'info'; status.textContent = '공유한 링크에는 참가자 이름이 들어 있어요.'; }
+        kakao.disabled = false;
+      };
+      actions.appendChild(again); actions.appendChild(kakao); actions.appendChild(copy); actions.appendChild(image); actions.appendChild(remap);
       card.appendChild(actions);card.appendChild(status);
       const support = el('button', 'result-support');
       support.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg>';
@@ -5294,6 +5310,62 @@
 
     function reopenResult() {
       if (lastResult && !running) openResultModal(lastResult);
+    }
+
+    // ================= 카카오톡 공유 =================
+    // JavaScript 키는 공개용이며 카카오 앱에 등록한 도메인(funny-bet.github.io)에서만 동작한다.
+    // SDK는 공유 버튼을 누를 때만 불러온다. 실패하면 결과 복사로 대신한다.
+    const KAKAO_JS_KEY = '5a9a7163d3c9eb0b37df8a4673ea43b0';
+    let kakaoSdkPromise = null;
+    function kakaoShareSupported() {
+      try { return !headlessMode && location.protocol === 'https:' && location.hostname === new URL(SITE_URL).hostname; } catch (_) { return false; }
+    }
+    function loadKakaoSdk() {
+      if (window.Kakao?.Share && window.Kakao.isInitialized?.()) return Promise.resolve(window.Kakao);
+      if (kakaoSdkPromise) return kakaoSdkPromise;
+      kakaoSdkPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        let timer = 0;
+        const fail = () => { clearTimeout(timer); kakaoSdkPromise = null; s.remove(); reject(new Error('kakao sdk unavailable')); };
+        s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+        s.integrity = 'sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj';
+        s.crossOrigin = 'anonymous'; s.async = true;
+        s.onload = () => { clearTimeout(timer); try { if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY); resolve(window.Kakao); } catch (_) { fail(); } };
+        s.onerror = fail;
+        timer = setTimeout(fail, 4000);
+        document.head.appendChild(s);
+      });
+      return kakaoSdkPromise;
+    }
+    function kakaoLink(url) {
+      try { const u = new URL(url || SITE_URL, SITE_URL); if (u.origin !== new URL(SITE_URL).origin) return kakaoLink(SITE_URL); u.searchParams.set('utm_source', 'kakaotalk'); u.searchParams.set('utm_medium', 'share'); const v = u.toString(); return { webUrl: v, mobileWebUrl: v }; }
+      catch (_) { return { webUrl: SITE_URL, mobileWebUrl: SITE_URL }; }
+    }
+    function clipText(text, max) { const a = Array.from(String(text)); return a.length > max ? a.slice(0, max - 1).join('') + '…' : a.join(''); }
+    // Returns 'kakao' when the KakaoTalk share opened, 'copied' when it fell back to copying, or false.
+    async function shareKakao(res) {
+      let headline;
+      if (res.mode === 'team') { const w = res.teams.winner; headline = `${TEAM_INFO[w].name} 팀 승리: ${res.teams[w].join(', ')}`; }
+      else if (res.mode === 'rank') headline = `${rankLabelText(resultRanks(res))} 당첨: ${res.winners.join(', ')}`;
+      else headline = `챔피언: ${res.winners[0]}`;
+      const title = clipText(res.title ? `${res.title} · ${headline}` : headline, 60);
+      const description = clipText(`순위 ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`, 90);
+      if (kakaoShareSupported()) {
+        try {
+          const Kakao = await loadKakaoSdk();
+          Kakao.Share.sendDefault({
+            objectType: 'feed',
+            content: { title, description, imageUrl: SITE_URL + 'og-image.png', imageWidth: 1200, imageHeight: 630, link: kakaoLink(res.shareUrl) },
+            buttons: [
+              { title: '같은 명단으로 하기', link: kakaoLink(res.shareUrl) },
+              { title: '새로 하기', link: kakaoLink(SITE_URL) }
+            ]
+          });
+          track('kakao_share', { game_mode: res.mode });
+          return 'kakao';
+        } catch (_) {}
+      }
+      return (await copyResult(res)) ? 'copied' : false;
     }
 
     async function copyResult(res) {
