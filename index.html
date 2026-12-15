@@ -922,6 +922,15 @@
     .record-heading h2{font-size:1.2rem;}
     .record-heading .icon-btn{width:36px;height:36px;padding:0;font-size:1.25rem;}
     .record-dialog p,.record-dialog small{color:var(--muted);font-size:.83rem;line-height:1.55;}
+    #soundDialog{width:min(326px,calc(100% - 24px));padding:16px 20px 20px;}
+    #soundDialog::backdrop{background:#0004;backdrop-filter:none;}
+    .mix-row{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:12px;font-size:14px;font-weight:700;}
+    .mix-row output{font-variant-numeric:tabular-nums;color:#9bcaff;}
+    .mix-row input{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:#69aeff;cursor:pointer;}
+    #musicVolume{accent-color:#b199ff;}
+    #musicValue{color:#c7baff;}
+    #muteAll{margin-top:12px;width:100%;min-height:42px;background:var(--panel-2);color:var(--text);border:1px solid var(--line-2);border-radius:10px;font-size:14px;}
+    #muteAll[aria-pressed="true"]{color:#9bcaff;border-color:#5687be;}
     .record-modes{display:grid;gap:8px;margin:14px 0;}
     .record-mode{display:grid;text-align:left;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);color:var(--text);}
     .record-mode[aria-pressed="true"]{border-color:#60a5fa;box-shadow:inset 0 0 0 1px #60a5fa;}
@@ -1426,7 +1435,7 @@
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
         <div class="brand-actions">
-          <button type="button" id="btnSound" class="icon-btn on" title="효과음" aria-label="효과음 켜짐" aria-pressed="true" onclick="toggleSound()"><svg class="ico-volume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><g class="sound-cross"><path d="M4 4l16 16M20 4 4 20" stroke="var(--panel-2)" stroke-width="4"/><path d="M4 4l16 16M20 4 4 20" stroke="currentColor" stroke-width="2"/></g></svg></button>
+          <button type="button" id="btnSound" class="icon-btn on" title="소리 설정" aria-label="소리 설정" aria-controls="soundDialog" aria-haspopup="dialog" onclick="openSoundDialog()"><svg class="ico-volume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><g class="sound-cross"><path d="M4 4l16 16M20 4 4 20" stroke="var(--panel-2)" stroke-width="4"/><path d="M4 4l16 16M20 4 4 20" stroke="currentColor" stroke-width="2"/></g></svg></button>
           <button type="button" id="btnHideSidebar" class="icon-btn" title="메뉴 접기" aria-label="메뉴 접기" aria-controls="gameSidebar" aria-expanded="true" onclick="setSidebarCollapsed(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
         </div>
       </div>
@@ -1555,10 +1564,23 @@
           <button type="button" id="mobileSettingsAction" onclick="mobileAction('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>게임 설정</span></button>
           <button type="button" id="mobileRecordAction" onclick="mobileAction('record')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="mobileRecordLabel">경기 녹화</span></button>
           <button type="button" id="mobileFocusAction" onclick="mobileAction('focus')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span id="mobileFocusLabel">게임 집중 모드</span></button>
-          <button type="button" id="mobileSoundAction" onclick="mobileAction('sound')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="mobile-mute-cross" d="M4 4l16 16M20 4 4 20" stroke-width="2.5"/></svg><span id="mobileSoundLabel">효과음 끄기</span></button>
+          <button type="button" id="mobileSoundAction" onclick="mobileAction('sound')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="mobile-mute-cross" d="M4 4l16 16M20 4 4 20" stroke-width="2.5"/></svg><span id="mobileSoundLabel">소리 설정</span></button>
           <button type="button" id="mobileResetAction" onclick="mobileAction('reset')" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg><span>명단 초기화</span></button>
         </div>
       </div>
+      <dialog id="soundDialog" class="record-dialog" aria-labelledby="soundTitle">
+        <div class="record-heading">
+          <h2 id="soundTitle">소리 설정</h2>
+          <button type="button" class="icon-btn" aria-label="닫기" onclick="this.closest('dialog').close()">×</button>
+        </div>
+        <label class="mix-row" for="musicVolume">배경음악 <output id="musicValue" for="musicVolume"></output>
+          <input id="musicVolume" type="range" min="0" max="100" step="1" oninput="setVolume('music',this.valueAsNumber)">
+        </label>
+        <label class="mix-row" for="fxVolume">효과음 <output id="fxValue" for="fxVolume"></output>
+          <input id="fxVolume" type="range" min="0" max="100" step="1" oninput="setVolume('fx',this.valueAsNumber)">
+        </label>
+        <button type="button" id="muteAll" onclick="toggleSound()"></button>
+      </dialog>
       <dialog id="recordDialog" class="record-dialog" aria-labelledby="recordTitle">
         <div class="record-heading"><h2 id="recordTitle">경기 녹화</h2><button type="button" class="icon-btn" aria-label="닫기" onclick="closeRecordDialog()">×</button></div>
         <p>녹화 방식을 선택하세요. 영상은 이 기기에만 저장됩니다.</p>
@@ -1868,6 +1890,14 @@
     let headlessMode = false;
     let soundOn = true;
     try { soundOn = localStorage.getItem('arenaRoyale.sound') !== 'off'; } catch (_) {}
+    function readVolume(key,defaultValue){
+      try {
+        const raw=localStorage.getItem('arenaRoyale.'+key);
+        if(raw!==null && /^\d{1,3}$/.test(raw) && Number(raw)<=100)return Number(raw);
+      }catch(_){}
+      return defaultValue;
+    }
+    let musicVolume=readVolume('music',30), fxVolume=readVolume('fx',75);
     let demoFighters = null;
     let lastResult = null;
     let floorCache = null, floorDecor = { tears: [] };
@@ -2115,6 +2145,130 @@
       bumper:0.19, wind:0.2, prison:0.22, laser:0.3, crumble:0.32, erupt:0.36,
       hole:0.28, warp:0.23, compress:0.28, epic:0.18, legend:0.34
     };
+    // Original score in D minor, 120 BPM. Stems share an audio clock, independent
+    // of simulation speed, so a late download joins at the same bar and beat.
+    const musicCache = new Map();
+    const musicTrim = 0.1 + 1105/44100; // cyclic padding + MP3 encoder/decoder delay
+    let score = null, savedBeat = 0;
+    function musicBuffer(ac,key) {
+      if(!musicCache.has(key)){
+        const request = fetch('assets/music/'+key+'.mp3').then(r=>{
+          if(!r.ok)throw Error('music unavailable');
+          return r.arrayBuffer();
+        }).then(bytes=>ac.decodeAudioData(bytes)).then(buffer=>{
+          // Blend the last 6 ms into the identical lead-in to hide MP3 block seams.
+          if(key!=='cues'){
+            const start=Math.round(buffer.sampleRate*musicTrim);
+            const end=start+buffer.sampleRate*(key==='pulse'?16:8);
+            if(buffer.length<end)throw Error('incomplete music');
+            const n=Math.round(.006*buffer.sampleRate);
+            for(let c=0;c<buffer.numberOfChannels;c++){
+              const ch=buffer.getChannelData(c);
+              for(let j=1;j<=n;j++)ch[end-j]+=(ch[start-j]-ch[end-j])*(1-j/n);
+            }
+          }
+          return buffer;
+        }).catch(()=>{
+          if(musicCache.get(key)===request)musicCache.delete(key);
+          return null;
+        });
+        musicCache.set(key,request);
+      }
+      return musicCache.get(key);
+    }
+    function musicMix(s) {
+      const count=fighters.length-eliminatedOrder.length;
+      const stage=count===2?3:count===3?2:currentPhase>=2?1:0;
+      if(stage===s.stage)return;
+      s.stage=stage;
+      // Make room for the heartbeat without silencing the string ostinato.
+      const levels=[[1,1,0],[1,.93,.52],[.94,.88,.8],[.71,.64,1]][stage];
+      s.layers.forEach((layer,i)=>{
+        layer.gain.setTargetAtTime(levels[i],s.ac.currentTime,stage===3?.105:.29);
+      });
+    }
+    function playMusicPart(s,i,buffer) {
+      if(!buffer || score!==s || s.ending)return;
+      const ac=s.ac, src=ac.createBufferSource(), length=i===0?16:8;
+      if(buffer.duration<musicTrim+length)return;
+      src.buffer=buffer;src.loop=true;
+      src.loopStart=musicTrim;src.loopEnd=musicTrim+length;
+      const at=ac.currentTime+.015;
+      const fade=ac.createGain();fade.gain.value=0;
+      fade.gain.setTargetAtTime(1,at,at-s.origin<.1?.012:.085);
+      src.connect(fade);fade.connect(s.layers[i]);
+      src.onended=()=>{src.disconnect();fade.disconnect();s.parts.delete(src);};
+      src.start(at,musicTrim+Math.max(0,at-s.origin)%length);
+      s.parts.add(src);
+    }
+    function musicCue(offset,length,delay=0) {
+      const s=score;
+      if(!s?.cues || length<=.04)return;
+      try{
+        const src=s.ac.createBufferSource();src.buffer=s.cues;
+        src.connect(s.bus);
+        src.onended=()=>{src.disconnect();s.parts.delete(src);};
+        src.start(s.ac.currentTime+delay,musicTrim+offset,length);
+        s.parts.add(src);
+      }catch(_){ /* Leave gameplay and effects running if a cue cannot play. */ }
+    }
+    function startMusic() {
+      if(score || !soundMix || !musicVolume || !soundOn || headlessMode || paused || document.hidden || !running || pendingResult)return;
+      const {ac,music}=soundMix;
+      const bus=ac.createGain();bus.connect(music);
+      const layers=[0,1,2].map(()=>{const g=ac.createGain();g.gain.value=0;g.connect(bus);return g;});
+      const s=score={ac,bus,layers,parts:new Set(),map:currentMapKey,stage:-1,origin:null,buffers:[]};
+      // Keep only the current arena's arrangement and the three shared tracks.
+      const names=['pulse',s.map,'rush'];
+      for(const key of musicCache.keys())if(key!=='cues'&&!names.includes(key))musicCache.delete(key);
+      musicBuffer(ac,'cues').then(buffer=>{
+        if(!buffer || score!==s || s.ending)return;
+        s.cues=buffer;
+        const remaining=(countdownUntil-simTime)/1000;
+        if(remaining>.08)musicCue(Math.max(0,2.7-remaining),Math.min(2.7,remaining));
+      });
+      names.forEach((key,i)=>musicBuffer(ac,key).then(buffer=>{
+        if(score!==s || s.ending)return;
+        s.buffers[i]=buffer;
+        if(s.origin!==null)playMusicPart(s,i,buffer);
+      }).catch(()=>{}));
+      updateMusic();
+    }
+    function updateMusic() {
+      const s=score;
+      if(!s || s.ending || simTime<countdownUntil)return;
+      if(s.origin===null){
+        s.origin=s.ac.currentTime+.015-(savedBeat || Math.max(0,(simTime-countdownUntil)/1000));
+        s.buffers.forEach((buf,i)=>playMusicPart(s,i,buf));
+      }
+      musicMix(s);
+    }
+    function stopMusic(preserve=false) {
+      const s=score;
+      if(!preserve)savedBeat=0;
+      if(!s)return;
+      score=null;
+      const t=s.ac.currentTime;
+      if(preserve && s.origin!==null)savedBeat=Math.max(0,t-s.origin);
+      s.bus.gain.cancelScheduledValues(t);
+      s.bus.gain.setTargetAtTime(0,t,.005);
+      for(const src of s.parts)try{src.stop(t+.035);}catch(_){}
+    }
+    function finishMusic(){
+      const s=score;
+      if(!s || s.ending)return;
+      s.ending=true;
+      const t=s.ac.currentTime;
+      for(const layer of s.layers){
+        layer.gain.cancelScheduledValues(t);
+        layer.gain.setTargetAtTime(0,t,.018);
+      }
+      for(const src of s.parts)try{src.stop(t+.13);}catch(_){}
+      musicCue(3,2.94,.57);
+      // The victory tail can outlive the result overlay, never the next round.
+      setTimeout(()=>{if(score===s)stopMusic();},3650);
+    }
+
     function getSoundMix() {
       if (soundMix) return soundMix;
       const AC=window.AudioContext||window.webkitAudioContext;
@@ -2122,6 +2276,8 @@
       const ac=audioCtx||(audioCtx=new AC());
       const field=ac.createGain(), sum=ac.createGain(), output=ac.createGain();
       field.connect(sum);
+      const fx=ac.createGain(), music=ac.createGain();
+      fx.gain.value=fxVolume/75;music.gain.value=musicVolume/100;
       // Short stereo reflections shared by all cues. Dry attacks stay centered
       // on the impact while the tail spreads to the edges of the arena.
       if(ac.createConvolver){
@@ -2139,9 +2295,9 @@
         room.normalize=false;room.buffer=ir;
         send.type='highpass';send.frequency.value=200;
         wet.gain.value=0.29*Math.sqrt(48000/ac.sampleRate);
-        sum.connect(send);send.connect(room);room.connect(wet);wet.connect(output);
+        sum.connect(send);send.connect(room);room.connect(wet);wet.connect(fx);
       }
-      sum.connect(output);
+      sum.connect(fx);fx.connect(output);music.connect(output);
       const comp=ac.createDynamicsCompressor();
       comp.threshold.value=-13;comp.knee.value=7;comp.ratio.value=6;
       comp.attack.value=0.003;comp.release.value=0.15;
@@ -2151,7 +2307,7 @@
       const master=ac.createGain();
       master.gain.value=soundLevel;
       output.connect(comp);comp.connect(limit);limit.connect(master);master.connect(ac.destination);
-      soundMix={ac,field,sum,master,voices:new Set(),samples:new Map(),last:new Map(),serial:0,record:null};
+      soundMix={ac,field,sum,fx,music,master,voices:new Set(),samples:new Map(),last:new Map(),serial:0,record:null};
       return soundMix;
     }
     function recordSound(dest) {
@@ -2172,6 +2328,7 @@
         if(m.ac.state==='suspended' || m.ac.state==='interrupted')m.ac.resume().catch(()=>{});
         const t=m.ac.currentTime;
         m.master.gain.cancelScheduledValues(t);m.master.gain.setTargetAtTime(soundLevel,t,0.009);
+        startMusic();
         if(m.warming || m.ready)return;
         m.warming=true;
         const names=['count','ready','fight','hit','jab','slam','crit','block','out','warn','finish','win','beat',
@@ -2188,6 +2345,7 @@
       } catch (_) { /* The match also works without an audio device. */ }
     }
     function silenceSound() {
+      stopMusic(true);
       const m=soundMix;
       if(!m)return;
       const t=m.ac.currentTime;
@@ -2199,7 +2357,7 @@
       m.field.gain.cancelScheduledValues(t);m.field.gain.setValueAtTime(1,t);
     }
     function sfx(kind,x=0,strength=1) {
-      if (!soundOn || headlessMode || paused || document.hidden) return;
+      if (!soundOn || !fxVolume || headlessMode || paused || document.hidden) return;
       try {
         const m=getSoundMix();
         if(!m || m.ac.state==='closed')return;
@@ -2222,6 +2380,11 @@
         }
         m.last.set(kind,t);
         if(contact && priority)m.last.set('heavy',t);
+        if(score && !score.ending && (major || kind==='crit'||kind==='legend'||kind==='fight'||kind==='duel')){
+          const g=score.bus.gain;
+          g.cancelScheduledValues(t);g.setTargetAtTime(major?.36:.64,t,.013);
+          g.setTargetAtTime(1,t+.135,.088);
+        }
         if(kind==='finish'){
           m.field.gain.cancelScheduledValues(t);m.field.gain.setTargetAtTime(0.11,t,0.012);
           m.field.gain.setTargetAtTime(1,t+1.1,0.1);
@@ -2254,16 +2417,47 @@
     // Single dark theme. Clear the setting left by the removed light theme.
     try { localStorage.removeItem('arenaRoyale.theme'); } catch (_) {}
 
+    function openSoundDialog(){
+      const d=$('soundDialog');
+      if(!d?.showModal){toggleSound();return;}
+      updateSoundButton();
+      d.showModal();
+    }
     function updateSoundButton() {
-      const b = $('btnSound');
-      if (!b) return;
-      b.classList.toggle('on', soundOn);
-      b.setAttribute('aria-pressed', String(soundOn));
-      b.setAttribute('aria-label', soundOn ? '효과음 켜짐 · 끄기' : '효과음 꺼짐 · 켜기');
-      b.title = soundOn ? '효과음 끄기' : '효과음 켜기';
+      const b=$('btnSound'), audible=soundOn && (musicVolume>0 || fxVolume>0);
+      b.classList.toggle('on',audible);
+      b.setAttribute('aria-label',audible?'소리 설정':'소리 설정 · 음소거');
+      $('mobileSoundAction').classList.toggle('muted',!audible);
+      setText('mobileSoundLabel',audible?'소리 설정':'소리 설정 · 음소거');
+      for(const [key,v] of [['music',musicVolume],['fx',fxVolume]]){
+        $(key+'Volume').value=v;
+        $(key+'Volume').setAttribute('aria-valuetext',v+'%');
+        setText(key+'Value',v+'%');
+      }
+      $('muteAll').setAttribute('aria-pressed',String(!audible));
+      setText('muteAll',audible?'전체 음소거':'소리 켜기');
+    }
+    function setVolume(key,value){
+      if(!Number.isFinite(value))return;
+      value=Math.max(0,Math.min(100,Math.round(value)));
+      if(key==='music')musicVolume=value;else fxVolume=value;
+      try{localStorage.setItem('arenaRoyale.'+key,String(value));}catch(_){}
+      if(value && !soundOn){soundOn=true;try{localStorage.setItem('arenaRoyale.sound','on');}catch(_){}}
+      if(running && !paused && !pendingResult && soundOn && (musicVolume || fxVolume))prepareSound();
+      if(soundMix){
+        const {ac,music,fx}=soundMix;
+        music.gain.setTargetAtTime(musicVolume/100,ac.currentTime,.012);
+        fx.gain.setTargetAtTime(fxVolume/75,ac.currentTime,.012);
+      }
+      if(!musicVolume)stopMusic(true);
+      updateSoundButton();
     }
     function toggleSound() {
-      soundOn = !soundOn;
+      if(!musicVolume && !fxVolume){
+        setVolume('music',30);setVolume('fx',75);
+        return;
+      }
+      soundOn=!soundOn;
       if(soundOn){if(running)prepareSound();}else silenceSound();
       updateSoundButton();
       try { localStorage.setItem('arenaRoyale.sound', soundOn ? 'on' : 'off'); } catch (_) {}
@@ -2336,15 +2530,14 @@
       const settings=$('mobileSettingsAction');settings.hidden=!layout?.classList.contains('touch-layout')||isFullscreen();
       const focus=$('mobileFocusAction');focus.hidden=!fsSupported&&!layout?.classList.contains('touch-layout');
       setText('mobileFocusLabel',isFullscreen()?'전체화면 종료':layout?.classList.contains('focus-mode')?'집중 모드 종료':fsSupported?'전체화면':'게임 집중 모드');
-      $('mobileSoundAction').classList.toggle('muted',!soundOn);
-      setText('mobileSoundLabel',soundOn?'효과음 끄기':'효과음 켜기');
+      updateSoundButton();
     }
     function mobileAction(action){
       closeMobileMenu();
       if(action==='settings'){setMobileSettings(true);return;}
       if(action==='record'){if(!recordingSupported()&&lastRecording)openRecordingSaveDialog();else toggleRecording();return;}
       if(action==='reset'){if(!running&&!pendingResult&&window.confirm('현재 명단과 이전에 저장한 명단을 초기화할까요?'))clearParticipants();return;}
-      if(action==='sound'){toggleSound();syncMobileControls();return;}
+      if(action==='sound'){openSoundDialog();return;}
       if(action==='focus'){
         const layout=$('gameLayout');
         if(fsSupported){toggleFullscreen();return;}
@@ -4551,6 +4744,7 @@
         fieldItems.push({ ...spec, x: Math.cos(a) * 58, y: Math.sin(a) * 58, r: 14, born: now, readyAt: now + SUPPLY_PREVIEW_MS, supply: true });
       }
       doAnnounce('중앙 보급', '', '#7dd3fc');
+      if(!headlessMode)musicCue(6,.98);
       sfx('warn');
     }
 
@@ -4719,7 +4913,7 @@
       pendingResult = null; finishAtSim = 0; slowMoScale = 1; hitstopUntilSim = 0;
       paused=false; acc=0; lastReal=0; drawAnnounce._last=null;
       silenceSound();
-      if(opts.fromUI)prepareSound();
+      savedBeat=0;
       zoneRatio = 1; zoneR = WORLD_R;
       crown = { id: null, since: 0 };
       currentPhase = 0; suddenDeath = false;
@@ -4738,6 +4932,7 @@
       fighters.forEach((f, i) => { f.nextShotAt = countdownUntil + 4000 + rand() * 2500; });
       running = true;
       setPhase(1);
+      if(opts.fromUI)prepareSound();
 
       const modal = $('resultModal');
       if (modal) modal.classList.remove('show');
@@ -4967,6 +5162,7 @@
     function resetMatch() {
       if (recordState === 'recording') stopRecording();
       silenceSound();
+      savedBeat=0;
       running = false;
       paused=false; acc=0; lastReal=0;
       clearTimeout(showToast._t); showToast._sticky = false; showToast._until = 0; $('toastBanner')?.classList.remove('show');
@@ -5031,6 +5227,7 @@
       slowMoScale = 0.28;
       finishAtSim = now + (headlessMode ? 0 : 1700);
       if (!headlessMode) {
+        finishMusic();
         const pr = pendingResult;
         if(lastBreak){
           lastBreak.final=true;lastBreak.life=880;
@@ -5060,6 +5257,7 @@
       setControlsLocked(false);
       syncHud();
       if (!headlessMode) {
+        if($('soundDialog')?.open)$('soundDialog').close();
         openResultModal(res);
         if (recordState === 'recording') finishRecording(res);
       }
@@ -8967,7 +9165,7 @@
           updateSimulation(simTime);
           acc-=STEP;
         }
-        if (!headlessMode) renderArena(simTime);
+        if (!headlessMode) {updateMusic();renderArena(simTime);}
       }
       updateElapsed();
       if (!headlessMode) captureRecordingFrame(cur);
@@ -9010,6 +9208,7 @@
         else if (e.key === 'Enter' && !running && !pendingResult && !resultOpen && $('btnStart') && !$('btnStart').disabled) { e.preventDefault(); startMatch(); }
       });
       document.addEventListener('keydown', (e) => {
+        if($('soundDialog')?.open)return;
         if(e.key==='Escape'&&$('rosterHelpText')&&!$('rosterHelpText').hidden){setRosterHelp(false);return;}
         if(e.key==='Escape'&&!$('mobileActions')?.hidden){closeMobileMenu();return;}
         if(e.key==='Escape'&&$('gameLayout')?.classList.contains('settings-open')&&!$('mapDialog')?.open){setMobileSettings(false);return;}
@@ -9034,6 +9233,11 @@
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeMapPicker();
       });
       document.addEventListener('pointerdown',e=>{if(!$('mobileActions')?.hidden&&!$('mobileActions')?.contains(e.target)&&!$('btnMobileMore')?.contains(e.target))closeMobileMenu();});
+      $('soundDialog')?.addEventListener('click',e=>{
+        if(e.target!==e.currentTarget)return;
+        const b=e.currentTarget.getBoundingClientRect();
+        if(e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom)e.currentTarget.close();
+      });
       $('recordDialog')?.addEventListener('cancel',e=>{e.preventDefault();closeRecordDialog();});
       $('recordSaveDialog')?.addEventListener('cancel',e=>{e.preventDefault();closeRecordingSaveDialog();});
       $('recordDialog')?.addEventListener('close',()=>{if(recordState==='picking')closeRecordDialog();});
