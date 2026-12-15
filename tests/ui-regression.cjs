@@ -68,20 +68,43 @@ async function checkMaps(browser,url) {
       const style=stageArea.style,set=style.setProperty.bind(style);
       style.setProperty=(key,...args)=>{if(key==='--arena-toast-bottom')writes++;set(key,...args);};
       for(let i=0;i<6;i++)renderArena(simTime);
-      const labels=[],draw=ctx.fillText.bind(ctx);
-      ctx.fillText=(s,...args)=>{if(ITEM_TYPES.some(it=>it.label===s))labels.push(s);draw(s,...args);};
-      const drops=['shield','phoenix','fuse','meteor'].map((type,i)=>({
+      const labels=[], draw=ctx.fillText.bind(ctx), icon=drawDrop, crownDraw=drawCrown;
+      const leader=fighters[0], offsets=new Map();
+      crown.id=leader.id;
+      let crowns=0, icons=0;
+      drawCrown=(x,y,...args)=>{
+        if(y>=fighterScreenY(leader,simTime)-leader.r-28/Math.max(worldScale,0.45))throw Error('crown below name');
+        crowns++;
+        crownDraw(x,y,...args);
+      };
+      drawDrop=(it,x,y,now)=>{
+        if(x!==it.x || y!==it.y)throw Error('floating icon');
+        icons++;
+        icon(it,x,y,now);
+      };
+      ctx.fillText=(s,x,y,...args)=>{
+        if(ITEM_TYPES.some(it=>it.label===s)){
+          const it=fieldItems[labels.length], dy=y-it.y;
+          if(x!==it.x || dy<=25 || (offsets.has(it) && offsets.get(it)!==dy))throw Error('moving item caption');
+          offsets.set(it,dy);
+          labels.push(s);
+        }
+        draw(s,x,y,...args);
+      };
+      fieldItems=['shield','phoenix','fuse','meteor'].map((type,i)=>({
         ...itemById[type],x:i*58-87,y:0,supply:i!==1,r:14,born:simTime,readyAt:simTime+1300
       }));
-      fieldItems=drops.slice();
-      for(const age of [0,700,1800,4800]){
-        labels.length=0;
+      for(const age of [0,700,1800,4800,5000]){
+        labels.length=icons=crowns=0;
+        leader.x=0;
+        leader.y=age===0 ? -WORLD_R+leader.r : age===700 ? 32 : -12;
+        fighters[1].x=leader.x;
+        fighters[1].y=leader.y-leader.r*2;
+        if(age===5000)fieldItems.shift();
         renderArena(simTime+age);
-        if(labels.join()!==drops.map(it=>it.label).join())throw Error('missing item label at '+age);
+        if(labels.join()!==fieldItems.map(it=>it.label).join() || icons!==fieldItems.length)throw Error('missing item label at '+age);
+        if(crowns!==1 || watchTargets.length!==12 || watchTargets.some(t=>t.ty>=t.y-t.r))throw Error('fighter label flipped at '+age);
       }
-      labels.length=0;
-      fieldItems.shift();
-      renderArena(simTime+5000);
       return [fighters.length,writes,labels];
     });
     assert.deepEqual(results,[12,0,['불사조','시한폭탄','유성우']],'stable toast and persistent item labels');
