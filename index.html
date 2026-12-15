@@ -8,14 +8,23 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    // 공유 URL에 포함된 참가자 명단을 분석 서비스로 전달하지 않음.
-    const analyticsLocation = location.origin + location.pathname;
-    gtag('set', { page_location: analyticsLocation, page_referrer: '' });
+    // 공유 URL에 포함된 참가자 명단(#n=…)은 분석 서비스로 전달하지 않음.
+    // 유입 경로는 들어온 사이트의 도메인만, 주소 값은 홍보용 utm_ 태그만 보낸다.
+    const analyticsLocation = (() => {
+      const keep = new URLSearchParams();
+      try { new URLSearchParams(location.search).forEach((v, k) => { if (/^utm_(source|medium|campaign|term|content)$/.test(k)) keep.set(k, v.slice(0, 100)); }); } catch (_) {}
+      const q = keep.toString();
+      return location.origin + location.pathname + (q ? '?' + q : '');
+    })();
+    const analyticsReferrer = (() => {
+      try { const r = document.referrer ? new URL(document.referrer) : null; return r && /^https?:$/.test(r.protocol) && r.origin !== location.origin ? r.origin + '/' : ''; } catch (_) { return ''; }
+    })();
+    gtag('set', { page_location: analyticsLocation, page_referrer: analyticsReferrer });
     let analyticsDisabled=false;
     try{analyticsDisabled=localStorage.getItem('arenaRoyale.analytics')==='off';}catch(_){}
     window['ga-disable-G-1NFV73M985']=analyticsDisabled;
     if(!analyticsDisabled){
-      gtag('config','G-1NFV73M985',{page_location:analyticsLocation,page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+      gtag('config','G-1NFV73M985',{page_location:analyticsLocation,page_referrer:analyticsReferrer,allow_google_signals:false,allow_ad_personalization_signals:false});
       const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id=G-1NFV73M985';document.head.appendChild(tag);
     }
   </script>
@@ -4744,7 +4753,7 @@
     // 참가자 이름 등 개인정보는 보내지 않고 모드·맵·인원 수·경기 시간만 보냅니다.
     function track(name, params) {
       if (headlessMode || window['ga-disable-G-1NFV73M985']) return;
-      try { if (typeof window.gtag === 'function') window.gtag('event', name, { ...(params || {}), page_location: location.origin + location.pathname, page_referrer: '' }); } catch (_) {}
+      try { if (typeof window.gtag === 'function') window.gtag('event', name, { ...(params || {}), page_location: typeof analyticsLocation === 'string' ? analyticsLocation : location.origin + location.pathname, page_referrer: typeof analyticsReferrer === 'string' ? analyticsReferrer : '' }); } catch (_) {}
     }
 
     // ================= 공유 링크·최근 명단 =================
