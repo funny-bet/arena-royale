@@ -8,6 +8,12 @@ const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
 const serveMap = require('./map-assets.cjs');
 const server = createServer((req, res) => {
   if(serveMap(req,res))return;
+  const song=/^\/assets\/music\/([a-z]+\.mp3)$/.exec(req.url);
+  if(song){
+    res.writeHead(200,{'Content-Type':'audio/mpeg'});
+    res.end(readFileSync(join(__dirname,'..','assets','music',song[1])));
+    return;
+  }
   if (req.url === '/' || req.url.startsWith('/?')) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(html);
@@ -164,6 +170,62 @@ async function checkSpectate(browser,url) {
     } finally {await page.close();}
   }
   console.log('PASS spectator controls and camera');
+}
+
+async function checkMusic(browser,url) {
+  const page=await browser.newPage();
+  const files=[], errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{
+    const target=r.request().url();
+    if(!target.startsWith(url))return r.abort();
+    if(target.includes('/assets/music/'))files.push(target.split('/').pop());
+    return r.continue();
+  });
+  try {
+    await page.addInitScript(()=>{
+      const frame=window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame=fn=>fn.name==='loop'?0:frame(fn);
+    });
+    await page.goto(url,{waitUntil:'load'});
+    assert.deepEqual(files,[],'no lobby downloads');
+    const audio=await page.evaluate(async()=>{
+      const ac=audioCtx=new OfflineAudioContext(2,44100*5,44100);
+      const mix=getSoundMix();
+      mix.ready=true;
+      running=true;fighters=[{},{},{},{}];simTime=countdownUntil=0;
+      fxVolume=0;
+      headlessMode=true;startMusic();
+      if(score || musicCache.size)throw Error('simulation loaded music');
+      headlessMode=false;startMusic();
+      await Promise.all(musicCache.values());
+      if(!score.cues || score.parts.size!==3)throw Error('missing music');
+      const stages=[score.stage];
+      const changes=[[.6,2,4],[1,2,3],[1.3,3,2]];
+      const actions=changes.map(([time,phase,count])=>ac.suspend(time).then(()=>{
+        currentPhase=phase;fighters.length=count;updateMusic();
+        stages.push(score.stage);return ac.resume();
+      }));
+      actions.push(ac.suspend(1.7).then(()=>{finishMusic();return ac.resume();}));
+      actions.push(ac.suspend(3.7).then(()=>{silenceSound();return ac.resume();}));
+      const out=await ac.startRendering();await Promise.all(actions);
+      const ch=out.getChannelData(0);
+      const power=(a,b)=>ch.subarray(44100*a,44100*b).reduce((s,x)=>s+x*x,0);
+      return [stages,power(.1,1.6)>1,power(2,2.18)<.001,power(2.35,3.4)>1,power(4,5)<1e-6,!score];
+    });
+    assert.deepEqual(audio,[[0,1,2,3],true,true,true,true,true],'layer mix, final break, victory and mute');
+    assert.deepEqual(files.sort(),['cues.mp3','neon.mp3','pulse.mp3','rush.mp3']);
+    await page.reload({waitUntil:'load'});
+    await page.click('#btnSound');
+    await page.fill('#musicVolume','0');
+    await page.fill('#fxVolume','54');
+    await page.click('#muteAll');
+    await page.reload({waitUntil:'load'});
+    assert.deepEqual(await page.evaluate(()=>[soundOn,musicVolume,fxVolume]),[false,0,54]);
+    assert.equal(files.length,4,'muted settings must not load music');
+    assert.deepEqual(errors,[]);
+    console.log('PASS music');
+  } finally {await page.close();}
 }
 
 async function checkSound(browser,url) {
@@ -478,6 +540,7 @@ async function checkRules(browser, url) {
     for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
     await checkRules(browser, url);
     await checkSound(browser,url);
+    await checkMusic(browser,url);
     await checkSpectate(browser,url);
     await checkMaps(browser,url);
   } finally {
