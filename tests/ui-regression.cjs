@@ -5,7 +5,9 @@ const { join } = require('node:path');
 const { chromium, devices } = require('playwright');
 
 const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
+const serveMap = require('./map-assets.cjs');
 const server = createServer((req, res) => {
+  if(serveMap(req,res))return;
   if (req.url === '/' || req.url.startsWith('/?')) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(html);
@@ -17,6 +19,76 @@ const layouts = [
   ['short-desktop', { viewport: { width: 1280, height: 650 }, reducedMotion: 'no-preference' }],
   ['mobile', { ...devices['iPhone 13'], reducedMotion: 'no-preference' }]
 ];
+
+async function checkMaps(browser,url) {
+  const page=await browser.newPage({...devices['iPhone 13']});
+  const files=[], errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  let offline=true;
+  await page.route('**/*',r=>{
+    const target=r.request().url();
+    if(!target.startsWith(url))return r.abort();
+    if(target.includes('/assets/maps/')){
+      files.push(target.split('/').pop());
+      if(offline && target.endsWith('ice.webp'))return r.abort();
+    }
+    return r.continue();
+  });
+  try {
+    await page.addInitScript(()=>{
+      const frame=window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame=fn=>fn.name==='loop'?0:frame(fn);
+    });
+    await page.goto(url,{waitUntil:'load'});
+    const draw=key=>page.evaluate(async key=>{
+      if(key)selectMap(key);
+      renderArena(simTime);
+      const pair=[currentMapKey,'sky_'+currentMapKey].map(k=>materialCache.get(k));
+      await Promise.allSettled(pair.map(i=>i.decode()));
+      renderArena(simTime);
+      if(!floorCache || !surroundCache || !canvas.toDataURL('image/jpeg').startsWith('data:image/jpeg'))
+        throw Error('missing fallback or unexportable canvas');
+      return pair.map(i=>i.naturalWidth>0);
+    },key);
+    assert.deepEqual(await draw(null),[true,true]);
+    assert.deepEqual(files.slice().sort(),['neon.webp','sky_neon.webp']);
+    assert.deepEqual(await draw('ice'),[false,false],'failed downloads use procedural rendering');
+    assert.equal(files.length,4,'no retry loop');
+    offline=false;
+    assert.deepEqual(await draw('neon'),[true,true]);
+    assert.equal(files.length,4,'cached on revisit');
+    for(const key of await page.evaluate(()=>MAP_ORDER))assert.deepEqual(await draw(key),[true,true],key);
+    assert.equal(files.length,18,'one pair per map plus one retry');
+    const results=await page.evaluate(()=>{
+      selectMap('lava');soundOn=false;
+      $('participantsInput').value='민수*12';onNamesInput();startMatch();
+      simTime=countdownUntil+50;
+      resizeArena();renderArena(simTime);
+      let writes=0;
+      const style=stageArea.style,set=style.setProperty.bind(style);
+      style.setProperty=(key,...args)=>{if(key==='--arena-toast-bottom')writes++;set(key,...args);};
+      for(let i=0;i<6;i++)renderArena(simTime);
+      const labels=[],draw=ctx.fillText.bind(ctx);
+      ctx.fillText=(s,...args)=>{if(ITEM_TYPES.some(it=>it.label===s))labels.push(s);draw(s,...args);};
+      const drops=['shield','phoenix','fuse','meteor'].map((type,i)=>({
+        ...itemById[type],x:i*58-87,y:0,supply:i!==1,r:14,born:simTime,readyAt:simTime+1300
+      }));
+      fieldItems=drops.slice();
+      for(const age of [0,700,1800,4800]){
+        labels.length=0;
+        renderArena(simTime+age);
+        if(labels.join()!==drops.map(it=>it.label).join())throw Error('missing item label at '+age);
+      }
+      labels.length=0;
+      fieldItems.shift();
+      renderArena(simTime+5000);
+      return [fighters.length,writes,labels];
+    });
+    assert.deepEqual(results,[12,0,['불사조','시한폭탄','유성우']],'stable toast and persistent item labels');
+    assert.deepEqual(errors,[]);
+    console.log('PASS map loading, fallback, export and mobile labels');
+  } finally {await page.close();}
+}
 
 async function checkSpectate(browser,url) {
   for(const mobile of [false,true]){
@@ -384,6 +456,7 @@ async function checkRules(browser, url) {
     await checkRules(browser, url);
     await checkSound(browser,url);
     await checkSpectate(browser,url);
+    await checkMaps(browser,url);
   } finally {
     if (browser) await browser.close();
     server.close();

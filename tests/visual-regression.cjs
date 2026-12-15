@@ -15,7 +15,9 @@ const html = {
   reference: execFileSync('git',['show',reference.commit+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024}),
   current: readFileSync(join(root,'index.html'),'utf8')
 };
+const serveMap = require('./map-assets.cjs');
 const server = createServer((req,res) => {
+  if(serveMap(req,res))return;
   const key = req.url.split('/')[1];
   if (Object.hasOwn(html,key)) {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
