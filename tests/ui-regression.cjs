@@ -217,6 +217,9 @@ async function checkMusic(browser,url) {
     assert.deepEqual(files.sort(),['cues.mp3','neon.mp3','pulse.mp3','rush.mp3']);
     await page.reload({waitUntil:'load'});
     await page.click('#btnSound');
+    assert.equal(await page.evaluate(()=>soundOn),false);
+    await page.click('#btnSound');
+    await page.click('#btnMix');
     await page.fill('#musicVolume','0');
     await page.fill('#fxVolume','54');
     await page.click('#muteAll');
@@ -289,6 +292,17 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await page.locator('#btnStart').isEnabled(), true);
     assert.match(await page.locator('#startBrief').textContent(), /^샘플 4명 · 챔피언 · .+$/);
     assert.equal(await page.locator('.hud .zone-pill').isVisible(), false, 'safe-zone figure hidden before the first match');
+    if (label === 'mobile') {
+      assert.ok(await page.locator('#sheetMute').isVisible());
+      assert.ok(await page.evaluate(() => {
+        const scroller=document.querySelector('.sidebar-main'), start=$('btnStart');
+        const before=start.getBoundingClientRect();
+        scroller.scrollTop=scroller.scrollHeight;
+        const after=start.getBoundingClientRect();
+        scroller.scrollTop=0;
+        return before.top>0 && before.bottom<=innerHeight && Math.abs(after.top-before.top)<1;
+      }),'start stays in view on the mobile sheet');
+    }
     if (label === 'mobile') assert.equal(await page.evaluate(() => document.activeElement === $('btnCloseMobileSettings')), false, 'no focus ring on the automatic sheet');
     const hud = await page.evaluate(() => {
       const timer = document.querySelector('.hud-time'), group = document.querySelector('.hud-controls'), map = document.querySelector('.hud .map-pill');
@@ -438,6 +452,59 @@ async function checkLayout(browser, url, label, options) {
   } finally { await context.close(); }
 }
 
+async function checkQuickPrize(browser,url) {
+  const page=await browser.newPage();
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  try {
+    await page.addInitScript(()=>{
+      const frame=window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame=fn=>fn.name==='loop'?0:frame(fn);
+    });
+    await page.goto(url+'#n=A,B,C,D&m=rank');
+    const share=await page.evaluate(()=>{
+      const ta=$('participantsInput');
+      ta.setSelectionRange(0,ta.value.length);
+      ta.dispatchEvent(new InputEvent('beforeinput',{inputType:'insertFromPaste',bubbles:true,cancelable:true,
+        data:'1. 김민수\n2) 이지우\n- 007\n• 1조\n⑤ 홍 길동'}));
+      pickRankPreset('last');
+      return {names:effectiveNames(),ranks:selectedRanks,link:buildShareUrl()};
+    });
+    assert.deepEqual(share.names,['김민수','이지우','007','1조','홍 길동']);
+    assert.deepEqual(share.ranks,[5]);
+    await page.goto('about:blank');
+    await page.goto(share.link);
+    const picks=await page.evaluate(()=>{
+      const resize=n=>{ $('participantsInput').value='A,B,C,D,E,F,G,H'.slice(0,2*n-1);onNamesInput();return [...selectedRanks]; };
+      const up=resize(7),down=resize(6);
+      toggleWinningRank(4);
+      const fixed=resize(8);
+      winCount=2;pickRankPreset('last');
+      return [up,down,fixed,resize(5)];
+    });
+    assert.deepEqual(picks,[[7],[6],[4],[4,5]]);
+    const outcome=await page.evaluate(()=>{
+      soundOn=false;
+      ArenaTest.start({names:['A','B','C','D','E'],mode:'rank',ranks:[4,5]});
+      simTime=countdownUntil+200;
+      const out=i=>{eliminateFighter(fighters[i],'장외','#fff',null,simTime);return $('quickPrize').classList.contains('show');};
+      const expected=fighters[1].name+' · '+fighters[0].name;
+      const first=out(0),second=out(1);
+      showPrizes();
+      const visible=$('prizeDialog').open,names=$('prizeNames').textContent;
+      $('prizeDialog').close();
+      openSoundDialog();
+      return [first,second,visible,names===expected,prizeLabel([5],5),paused,running,!!lastResult];
+    });
+    assert.deepEqual(outcome,[false,true,true,true,'꼴찌(5등) 당첨',true,true,false]);
+    await page.evaluate(()=>$('soundDialog').close());
+    await page.waitForFunction(()=>!paused);
+    assert.deepEqual(errors,[]);
+    console.log('PASS paste, shared last place, fixed ranks, quick prize and audio pause');
+  } finally { await page.close(); }
+}
+
 async function checkRules(browser, url) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -538,6 +605,7 @@ async function checkRules(browser, url) {
   try {
     browser = await chromium.launch({ headless: true });
     for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
+    await checkQuickPrize(browser,url);
     await checkRules(browser, url);
     await checkSound(browser,url);
     await checkMusic(browser,url);
