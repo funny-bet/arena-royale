@@ -239,7 +239,7 @@
     .notice-info { color: var(--muted); }
     .bet-title-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
     .bet-title-row label { flex:none; font-size:.78rem; font-weight:650; color:var(--text); }
-    .bet-title-row label small { color:var(--muted); font-weight:500; }
+    .bet-title-row label small { font-size:11.5px; color:var(--muted); font-weight:500; }
     .bet-title-row input { flex:1; min-width:0; min-height:34px; padding:6px 10px; border:1px solid var(--line-2); border-radius:9px; background:#070b16; color:var(--text); font:inherit; font-size:.82rem; }
     .bet-title-row input:focus { outline:none; border-color:var(--accent); }
     .notice-undo { border: 0; padding: 0 2px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
@@ -594,7 +594,7 @@
     .feedback-row a:hover { text-decoration: underline; }
 
     .result-support:hover { text-decoration: underline; }
-    .ext-mark { flex:none; font-size:.72em; opacity:.75; }
+    .ext-mark { flex:none; font-size:.92em; opacity:.9; margin-left:-3px; }
 
     .target-pill[hidden]{ display: none; }
 
@@ -644,7 +644,7 @@
 
     .map-dialog { position: fixed; inset: 0; margin: auto; max-height: calc(100% - 28px); overflow-y: auto; border: 1px solid var(--line-2); border-radius: 18px; background: var(--panel); color: var(--text); box-shadow: 0 20px 70px #0008; z-index: 50; width:min(600px,calc(100% - 28px)); padding:20px; scrollbar-width:thin; scrollbar-color:var(--line-2) transparent; }
     .map-dialog:not([open]) { display: none; }
-    .map-dialog::backdrop { background: rgba(0,0,0,.60); backdrop-filter: blur(3px); }
+    dialog::backdrop { background: rgba(0,0,0,.60); backdrop-filter: blur(3px); }
     .map-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;margin-bottom:16px; }
     .map-dialog-head h2 { font-weight: 700; }
 
@@ -838,6 +838,7 @@
     .stage.paused .kill-item,.stage.paused.hot::after { animation-play-state:paused; }
     .stage .team-gauge { top:calc(var(--hud-bottom,54px) + 8px); }
     /* Desktop: event badge under the toolbar, running commentary (toast) at the bottom of the arena. */
+    .stage:has(#btnReopen.show) .toast{bottom:max(78px,var(--arena-toast-bottom,0px));}
     .stage:not(.mobile-combat) .toast { top:auto; bottom:22px; }
     .stage:not(.mobile-combat) .combat-announcement { top:calc(var(--hud-bottom,54px) + 12px); }
     .stage:not(.mobile-combat):has(.team-gauge.show) .combat-announcement { top:calc(var(--hud-bottom,54px) + 28px); }
@@ -905,10 +906,9 @@
     .stage .stage-start { left:50%; top:50%; right:auto; bottom:auto; margin:0; transform:translate(-50%,-50%); align-items:center; justify-content:center; white-space:nowrap; text-align:center; font-weight:750; max-width:calc(100% - 24px); z-index:4; }
     .stage.locked .stage-start,.stage .stage-start:disabled,.stage:has(.result.show) .stage-start { display:none!important; }
     /* Keep icon and label centered as a single group. */
-    #btnStart, #btnStageStart { align-items:center; justify-content:center; flex-direction:row; gap:6px; line-height:1.3; text-align:center; }
+    #btnStart, #btnStageStart { align-items:center; justify-content:center; flex-direction:row; gap:4px; line-height:1.3; text-align:center; }
     #btnStart { display:flex; }
-    #btnStart .start-bolt,#btnStageStart .start-bolt { display:block; flex:0 0 18px; width:18px; height:18px; color:#fbbf24; margin:0; transform:translateY(2px); }
-    #btnStageStart .start-bolt{color:var(--arena-start-color,#38bdf8);}
+    #btnStart .start-bolt,#btnStageStart .start-bolt { display:block; flex:0 0 18px; width:18px; height:18px; color:#fbbf24; margin:0; transform:translateY(-.75px); }
     @media (hover: hover) {.stage .stage-start:hover{filter:brightness(1.16);transform:translate(-50%,-50%) scale(1.025);}}
     @media (prefers-reduced-motion: reduce) {.stage-start{animation:none;transition:none;}.stage .stage-start:hover{transform:translate(-50%,-50%);}}
     #btnStart .start-label,#btnStageStart .start-label { display:block; line-height:1.3; white-space:nowrap; margin:0; padding:0; }
@@ -953,13 +953,11 @@
     @media (max-width: 360px) {.brand-actions .icon-btn{width:32px;height:32px;}}
     .record-dialog {position:fixed;inset:0;margin:auto;width:min(430px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:16px;padding:18px;}
     .record-dialog:not([open]){display:none;}
-    .record-dialog::backdrop{background:#0009;backdrop-filter:blur(3px);}
     .record-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
     .record-heading h2{font-size:1.2rem;}
     .record-heading .icon-btn{width:36px;height:36px;padding:0;font-size:1.25rem;}
     .record-dialog p,.record-dialog small{color:var(--muted);font-size:.83rem;line-height:1.55;}
     #soundDialog{width:min(326px,calc(100% - 24px));padding:16px 20px 20px;}
-    #soundDialog::backdrop{background:#0004;backdrop-filter:none;}
     .mix-row{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:12px;font-size:14px;font-weight:700;}
     .mix-row output{font-variant-numeric:tabular-nums;color:#9bcaff;}
     .mix-row input{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:#69aeff;cursor:pointer;}
@@ -1080,6 +1078,7 @@
     .result .r-card.result-unified{width:100%;max-width:440px;padding:var(--ui-dialog-pad) var(--ui-dialog-pad) 0;border-radius:18px;background:#111827;border-color:#38455b;display:flex;flex-direction:column;gap:12px;text-align:left;min-width:0;color:#f1f5fb;}
     .result .r-card.result-unified.wide{max-width:480px;}
     .result-unified .r-close{top:10px;right:10px;width:var(--ui-control);height:var(--ui-control);}
+    .result-title:focus{outline:none;color:var(--text);}
     .result-title{font-size:var(--ui-font);font-weight:650;color:#cbd5e1;margin-right:42px;}
     .result-hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0 8px;min-width:0;}
     .result-hero.champion-hero{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:clamp(10px,3vw,26px);max-width:420px;width:100%;margin:0 auto;padding:0 0 6px;}
@@ -1110,17 +1109,17 @@
     .winner-grid.team-winners .winner-label{min-width:0;}
     .winner-label{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;}
     .winner-label small{font-size:var(--ui-small);color:#f6c453;}
-    .winner-label strong{font-size:var(--ui-font);line-height:1.4;}
+    .winner-label strong{word-break:keep-all;font-size:var(--ui-font);line-height:1.4;}
     .result-list-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;border-top:1px solid #344158;font-size:var(--ui-font);font-weight:700;}
     .result-list-head small{font-size:var(--ui-small);font-weight:500;color:#bdc9db;}
     .result-ranks{display:grid;gap:5px;max-height:clamp(128px,32vh,282px);overflow-y:auto;overscroll-behavior-y:auto;scrollbar-width:thin;}
-    .result-rank{display:grid;grid-template-columns:var(--rk-place) 22px minmax(0,1fr) auto;align-items:center;gap:var(--rk-gap);min-height:36px;padding:7px var(--rk-pad);border:1px solid #2c394e;background:#172133;border-radius:9px;font-size:var(--ui-font);}
+    .result-rank{display:grid;grid-template-columns:var(--rk-place) 22px minmax(min(6em,44%),1fr) minmax(0,auto);align-items:center;gap:var(--rk-gap);min-height:36px;padding:7px var(--rk-pad);border:1px solid #2c394e;background:#172133;border-radius:9px;font-size:var(--ui-font);}
     .result-rank.is-winner{border-color:#8c713a;background:#2a251b;}
     .result-rank .place{color:#bdc9db;font-weight:700;}
     .result-rank.is-winner .place,.result-rank.is-winner .rank-note{color:#f6c453;}
     .result-rank .avatar{width:21px;height:21px;margin:0;filter:none;}
-    .result-rank .player-name{font-weight:650;min-width:0;overflow-wrap:anywhere;}
-    .result-rank .rank-note{font-size:var(--ui-small);color:#bdc9db;white-space:nowrap;}
+    .result-rank .player-name{word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:650;min-width:0;overflow-wrap:anywhere;}
+    .result-rank .rank-note{min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;font-size:var(--ui-small);color:#bdc9db;white-space:nowrap;}
     .result-ranks.team-ranks .result-rank{grid-template-columns:minmax(0,42%) minmax(0,1fr) minmax(max-content,36%);gap:6px;}
     .result-ranks.team-ranks .rank-identity{--rank-start:calc(3.25em - 10px);grid-column:1 / 3;display:grid;grid-template-columns:31px 21px minmax(0,max-content);align-items:center;gap:6px;justify-self:start;margin-inline-start:var(--rank-start);max-width:calc(100% - var(--rank-start));min-width:0;}
     @media (max-width: 420px) {.result-ranks.team-ranks .rank-identity{--rank-start:calc(3.25em - 7px);}}
@@ -1168,14 +1167,14 @@
     .result-unified .r-actions,.result-unified.wide .r-actions{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
     .result-unified .r-actions .result-kakao{display:flex;align-items:center;justify-content:center;gap:6px;background:#fee500;border-color:#fee500;color:#191919;font-weight:700;}
     .result-unified .r-actions .result-kakao:hover:not(:disabled){background:#fde047;border-color:#fde047;filter:none;}
-    .result-unified .r-actions .result-kakao svg{width:18px;height:18px;flex:0 0 18px;}
-    .result-unified .r-actions .btn{min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
+    .result-unified .r-actions .result-kakao svg{transform:translateY(-.5px);width:18px;height:18px;flex:0 0 18px;}
+    .result-unified .r-actions .btn{display:flex;align-items:center;justify-content:center;min-height:var(--ui-control);font-size:var(--ui-font);line-height:1.35;padding:8px 4px;}
     .result-unified .r-actions .result-remap{grid-column:1 / -1;min-height:38px;background:transparent;border:1px dashed #475569;color:#cbd5e1;font-weight:600;}
     .result-unified .r-actions .result-remap:hover{border-color:#94a3b8;color:#f1f5fb;}
 
     .result-unified .result-support{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;flex-shrink:0;margin:0;padding:12px 6px;min-height:50px;border:0;border-top:1px solid #344158;background:transparent;color:#ffe4ae;font-size:var(--ui-font);font-weight:500;line-height:1.4;text-align:center;}
     @media (max-height: 680px) {.result .r-card.result-unified{gap:8px;}.hero-emblem{width:80px;height:80px;}.hero-name{font-size:24px;}.result-ranks{max-height:150px;}.result-unified .result-support{min-height:40px;padding:10px 6px;}}
-    @media (max-width: 420px) {.result{--rk-pad:6px;--rk-place:31px;--rk-gap:5px;}.result-rank{grid-template-columns:var(--rk-place) 20px minmax(0,1fr) auto;}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
+    @media (max-width: 420px) {.result{--rk-pad:6px;--rk-place:31px;--rk-gap:5px;}.result-rank{grid-template-columns:var(--rk-place) 20px minmax(min(6em,44%),1fr) minmax(0,auto);}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
     .sidebar #btnSupport{background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;line-height:1.4;}
     .sidebar #btnSupport svg,.result-unified .result-support svg{display:block;flex:none;transform-origin:50% 65%;animation:coffee-wiggle var(--coffee-cycle,2s) ease-in-out infinite;}
     .sidebar #btnSupport:hover:not(:disabled){filter:none;color:#fff0c9;}
@@ -1215,7 +1214,7 @@
     .stage.mobile-toolbar .hud #btnMobileMore[data-record="recording"]::after,.stage.mobile-toolbar .hud #btnMobileMore[data-record="armed"]::after{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#f87171;box-shadow:0 0 6px #f87171;}
     .stage.mobile-toolbar .hud #btnMobileMore[data-record="armed"]::after{background:#fbbf24;box-shadow:none;}
     .stage.mobile-toolbar .mobile-actions:not([hidden]){display:grid;position:absolute;right:0;top:calc(var(--hud-control) + 5px);z-index:12;pointer-events:auto;width:min(226px,100%);padding:6px;border:1px solid #465570;border-radius:12px;background:#111a2c;box-shadow:0 12px 32px #0009;max-height:calc(100dvh - 110px);overflow-y:auto;}
-    .mobile-actions button{display:flex;align-items:center;gap:10px;min-height:44px;text-align:left;padding:8px 10px;background:transparent;border:0;border-radius:7px;color:#e2e8f0;font-size:14px;}
+    .mobile-actions button{display:flex;align-items:center;gap:8px;min-height:44px;text-align:left;padding:8px 10px;background:transparent;border:0;border-radius:7px;color:#e2e8f0;font-size:14px;}
     .mobile-actions button:hover:not(:disabled){background:#263449;}
     .mobile-actions button:disabled{opacity:.45;}
     .mobile-actions button[hidden],.mobile-actions[hidden]{display:none!important;}
@@ -1307,7 +1306,6 @@
     .sidebar .names-meta{min-height:20px;}
 
     .privacy-dialog{width:min(520px,calc(100% - 24px));max-height:85dvh;overflow:auto;padding:var(--ui-dialog-pad);background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:16px; position:fixed; inset:0; margin:auto;}
-    .privacy-dialog::backdrop{background:#0009;}
     .privacy-dialog h3{font-size:14px;margin:12px 0 4px;}
     .privacy-dialog p{font-size:13px;line-height:1.65;color:var(--muted);}
     .privacy-dialog a{color:var(--accent);overflow-wrap:anywhere;}
@@ -1331,12 +1329,17 @@
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result .r-card.result-unified.details-open{max-width:720px;}
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-body{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start;gap:12px;}
       .stage:not(.narrow-hud):not(.mobile-toolbar) .result-unified.details-open .result-detail{margin-top:9px;}
+      .stage:not(.narrow-hud):not(.mobile-toolbar) .details-open .result-stats td{height:42px;}
     }
+    .result .result-unified .winner-grid:has(.winner-cell:nth-child(7)){max-height:min(25dvh,190px);overflow:auto;scrollbar-width:thin;}
     .result-copy-status{font-size:var(--ui-small);color:#fda4af;text-align:center;}
     .result-copy-status[data-tone="info"]{color:#9fb0c8;}
     /* On touch screens the result scrolls as one page; keep the replay/copy row in reach at the bottom while the ranks scroll (-8px covers the overlay padding). */
     .app-wrap.touch-layout .result-unified .r-actions,.stage.mobile-toolbar .result-unified .r-actions{position:sticky;bottom:-8px;z-index:2;padding:10px 0 12px;background:#111827;box-shadow:0 -12px 14px -8px #111827;}
     @media (pointer: coarse) {.result-unified .r-actions{position:sticky;bottom:-8px;z-index:2;padding:10px 0 12px;background:#111827;box-shadow:0 -12px 14px -8px #111827;}}
+    @media (max-width: 600px) {
+      .result-ranks:not(.team-ranks) .rank-note:has(.out-cause){white-space:normal;overflow-wrap:anywhere;line-height:1.35;}
+    }
     .rank-note .out-cause{color:#8b9ab0;font-weight:500;}
     .result-copy-status:empty{display:none;}
     #recordSaveDialog video{display:block;width:100%;max-height:32dvh;background:#05080f;border-radius:8px;margin:8px 0;}
@@ -1435,8 +1438,8 @@
     .sidebar #teamSummaryCards .team-col .names:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
     .sidebar .team-col{min-width:0;padding:8px;}
     .sidebar .team-col h4{display:flex;justify-content:space-between;margin-bottom:5px;}
-    .sidebar .team-col .names{--team-row:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--team-row);gap:4px;max-height:calc(var(--team-row)*2 + 4px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-anchor:none;}
-    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:3px;min-width:0;padding:2px 3px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;justify-content:center;border:1px solid var(--line-2);}
+    .sidebar .team-col .names{--team-row:32px;display:grid;grid-template-columns:repeat(var(--team-cols,4),minmax(0,1fr));grid-auto-rows:var(--team-row);gap:4px;max-height:calc(var(--team-row)*2 + 4px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-anchor:none;}
+    .sidebar .team-col .names .team-member{display:flex;align-items:center;gap:2px;min-width:0;padding:2px 1px;font-size:12px;font-weight:600;line-height:1.25;text-align:center;justify-content:center;border:1px solid var(--line-2);}
     .sidebar .team-col .names::-webkit-scrollbar,.sidebar .rank-picks::-webkit-scrollbar{display:block;width:5px;}
     .sidebar .team-col .names::-webkit-scrollbar-thumb,.sidebar .rank-picks::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;}
     .sidebar .team-col.a .names{scrollbar-color:#5984b8 transparent;}
@@ -1462,6 +1465,35 @@
     .sidebar .guide-link:hover{color:var(--accent);text-decoration:underline;}
     .sidebar .guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
     @media (min-width: 861px) and (max-height: 1000px) {.sidebar .sidebar-main{gap:11px;}.sidebar .settings-section{padding:10px;}.sidebar .seg button{padding-top:8px;padding-bottom:8px;}}
+    @media (min-width: 861px) and (max-width: 1199px), (max-width: 350px) {
+      .sidebar .team-col{--team-cols:3;}
+    }
+    @media (pointer: coarse) {.sidebar .guide-links .guide-link{min-height:40px;}}
+    @media (max-width: 380px) {
+      .stage.mobile-toolbar .hud .hud-status-group .pill{padding-inline:4px;gap:3px;font-size:11px;}
+      .stage.mobile-toolbar .hud .hud-status-group .pill:not([hidden]) ~ .pill:not([hidden])::before{margin-right:2px;}
+      .stage.mobile-toolbar .zone-pill span{display:none;}
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .app-wrap.touch-layout .sidebar,.app-wrap.touch-layout .sidebar:focus-within{max-height:min(99dvh,var(--sheet-height,99dvh));padding-block:4px;gap:4px;}
+      .app-wrap.touch-layout .sidebar>.match-actions{display:flex;align-items:center;gap:10px;padding-top:4px;}
+      .app-wrap.touch-layout .sidebar>.match-actions>*{flex:1;min-width:0;}
+      .app-wrap.touch-layout .sidebar-main{gap:4px;}
+      .app-wrap.touch-layout .sidebar .settings-section{padding:6px 9px;}
+      .stage.mobile-toolbar .result .r-card.result-unified{gap:6px;padding-block:10px;}
+      .stage.mobile-toolbar .result-unified .result-hero.solo-prize{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;padding:0;align-items:center;}
+      .stage.mobile-toolbar .result-unified .solo-prize .avatar{width:30px;height:30px;}
+      .stage.mobile-toolbar .result-unified .solo-prize .result-meta{grid-column:1/-1;}
+      .stage.mobile-toolbar .result .result-unified .r-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-block:6px 9px;}
+      .stage.mobile-toolbar .result .r-actions .btn{font-size:12px;padding-inline:2px;min-height:36px;}
+      .stage.mobile-toolbar .result .r-actions .result-kakao{gap:3px;}
+      .stage.mobile-toolbar .result .r-actions .result-kakao svg{flex-basis:14px;width:14px;}
+      .stage.mobile-combat.short-combat .hud .hud-status-group{max-width:calc((100vw - 100dvh)/2 + 10px);}
+      .stage.mobile-combat.short-combat .hud .hud-status-group .pill{padding-inline:4px;gap:2px;font-size:11px;}
+      .stage.mobile-combat.short-combat .zone-pill span{display:none;}
+      .stage.mobile-combat.short-combat .kill-feed{max-width:calc((100vw - 100dvh)/2 - 12px);bottom:14px;}
+      .stage.mobile-combat.short-combat .combat-announcement.show{top:7px;max-width:36%;padding:3px 9px;}
+    }
     @media (max-height: 500px) {.sidebar .sidebar-main > .sidebar-footer-group{padding-top:8px;gap:4px;}.sidebar .sidebar-footer-group > .support-footer{gap:0;padding-top:3px;}.sidebar #btnSupport{min-height:30px;padding:3px 4px;}.sidebar .support-footer .feedback-row a{padding:2px 6px;}}
     @media (min-width: 861px) and (min-height: 1001px) {.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .sidebar-main{gap:14px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .settings-section{padding:13px;}.sidebar:not([data-mode="team"]):not([data-mode="rank"]) .seg button{padding-top:14px;padding-bottom:14px;}}
     @media (min-width: 861px) and (max-height: 850px) {.sidebar:is([data-mode="team"],[data-mode="rank"]) .sidebar-main{gap:8px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .settings-section{padding:8px;}.sidebar:is([data-mode="team"],[data-mode="rank"]) .map-mechanic-summary{padding:5px 7px;}}
@@ -1597,7 +1629,7 @@
           <div class="hud-status-group">
             <div class="pill phase" id="hudPhasePill"><b id="hudPhase">대기 중</b></div>
             <div class="pill" id="hudStatusPill">샘플 <b>4</b>명</div>
-            <div class="pill zone-pill">안전 구역 <b id="hudZone">100%</b></div>
+            <div class="pill zone-pill"><span>안전 구역</span><b id="hudZone">100%</b></div>
             <div class="pill target-pill" id="hudTarget" hidden></div>
           </div>
         </div>
@@ -1750,10 +1782,10 @@
         <details><summary>꼴찌가 커피를 사기로 했다면 어떻게 설정하나요?</summary><p><b>순위 지정 → 당첨 인원 1명 → 꼴찌(첫 탈락)</b>를 선택하세요. 참가자를 추가해도 꼴찌가 당첨됩니다. 등수를 직접 누르면 그 등수로 고정됩니다.</p></details>
         <details><summary>당첨자가 정해지면 바로 확인할 수 있나요?</summary><p>선택한 등수가 모두 확정되면 경기 중에도 <b>결과 바로 보기</b>로 당첨자를 확인하고 복사할 수 있습니다. 경기는 계속되며 전체 순위는 종료 후에 나옵니다.</p></details>
         <details><summary>내 캐릭터는 어떻게 찾나요?</summary><p>캐릭터나 이름표, 참가자 카드를 누르면 해당 캐릭터가 강조됩니다. 한 번 더 누르면 해제됩니다. 관전 표시라 경기 결과에는 영향을 주지 않습니다.</p></details>
-        <details id="comebackGuide"><summary>왕관은 누구에게 생기나요?</summary><p>개인전에서 체력이 가장 높은 캐릭터에게 왕관이 생깁니다. 왕관을 쓰면 상대에게 받는 공격 피해가 <b>15% 증가</b>합니다. 체력이 35% 미만인 캐릭터는 공격 피해가 <b>1.35배</b>로 늘어납니다.</p></details>
+        <details id="comebackGuide"><summary>왕관은 누구에게 생기나요?</summary><p>개인전에서 체력 선두에게 왕관이 생깁니다. 다른 사람이 체력을 충분히 앞서면 왕관이 옮겨갑니다. 왕관을 쓰면 자기장을 포함해 받는 피해가 <b>15% 증가</b>합니다. 체력이 35% 미만인 캐릭터는 공격 피해가 <b>1.35배</b>로 늘어납니다.</p></details>
         <details><summary>배경음악과 효과음을 따로 조절할 수 있나요?</summary><p>PC에서는 스피커 옆 조절 버튼, 모바일에서는 더보기 메뉴의 <b>소리 설정</b>을 여세요. 음악과 효과음을 각각 조절할 수 있습니다. 스피커 버튼으로 두 소리를 한 번에 끄거나 다시 켤 수 있습니다.</p></details>
         <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원이 적은 팀의 체력과 공격력을 보정합니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
-        <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
+        <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이세요. 반복 횟수를 합쳐 최대 30명까지 참가할 수 있습니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
         <details><summary>같은 참가자로 다시 하려면 어떻게 공유하나요?</summary><p><b>링크 복사</b>로 명단과 설정을 공유하세요. 링크를 열어 새로 대결하면 결과는 달라질 수 있습니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
         <details><summary>휴대폰에서도 되나요?</summary><p>네. 별도 앱 없이 모바일 브라우저에서 그대로 실행됩니다.</p></details>
         <details><summary>최대 몇 명까지 참가할 수 있나요?</summary><p>2~30명이 참가할 수 있습니다. 30명을 넘겨 붙여 넣으면 앞의 30명만 참가합니다. 번호가 붙은 목록은 줄 앞의 ‘1. ’, ‘2) ’ 같은 표시를 자동으로 지웁니다.</p></details>
@@ -1773,6 +1805,7 @@
               <li>소규모 대결 속도와 맵별 음악 개선, 모바일 시작 버튼 고정</li>
               <li>꼴찌 자동 선택과 경기 중 당첨 결과 확인 지원</li>
             </ul></td></tr>
+            <tr><th scope="row"><time datetime="2026-12-15">2026.12.15</time></th><td><ul><li>경기 결과 카카오톡 공유 추가</li></ul></td></tr>
             <tr><th scope="row"><time datetime="2026-12-11">2026.12.11</time></th><td><ul>
               <li>아레나 추가 및 전투 연출 개선</li>
               <li>캐릭터 디자인 및 참가 인원 조정</li>
@@ -1925,7 +1958,7 @@
         const section=el('details'), heading=el('summary'), grid=el('ul','catalog-grid');
         section.style.setProperty('--tier',tier?tier.color:ITEM_TIERS[1].color);
         const count=el('span','catalog-count',items.length+'종');
-        const note=tier?(i===1?'전용 포함 ':'등장 ')+tier.chance+'%':'희귀에 포함';
+        const note=tier?'등장 '+tier.chance+'%'+(i===1?' · 전용 포함':''):'희귀에 포함';
         heading.append(el('span','catalog-tier',label),count,el('span','catalog-odds',note));
         const rows=items.map(it=>{
           const row=el('li','catalog-entry'), copy=el('div'), name=el('span','catalog-name',it.label);
@@ -1937,7 +1970,7 @@
           row.dataset.item=it.type;
           copy.append(name,el('span','catalog-effect',ITEM_GUIDE[it.type]));
           row.append(copy);grid.append(row);
-          const terms=normalize([it.label,ITEM_GUIDE[it.type],label,ITEM_TIERS[it.tier].label,map?.name].join(' '));
+          const terms=normalize([it.label,it.type==='swap'?'운명 교환':'',ITEM_GUIDE[it.type],label,ITEM_TIERS[it.tier].label,map?.name].join(' '));
           return {row,it,terms};
         });
         section.append(heading,grid);
@@ -1952,13 +1985,13 @@
       });
       let saved;
       input.addEventListener('input',()=>{
-        const q=normalize(input.value);
+        const q=normalize(input.value), exact=ITEM_TIERS.findIndex(t=>t.label===q);
         if(q&&!saved)saved=groups.map(g=>g.section.open);
         let total=0;
         groups.forEach(({rows,section,count},i)=>{
           let n=0;
-          for(const {row,terms} of rows){
-            row.hidden=!terms.includes(q);
+          for(const {row,terms,it} of rows){
+            row.hidden=exact>=0?it.tier!==exact:!terms.includes(q);
             if(!row.hidden)n++;
           }
           total+=n;
@@ -2746,6 +2779,9 @@
     // Reserve measured HUD space and a commentary strip; use the stage midpoint whenever it fits.
     function mobileArenaGeometry(w,h,hudBottom){
       const baseRadius=Math.min(w,h)*.45;
+      if(h<420 && w>=h*1.55){
+        return {center:h*.535,radius:baseRadius,top:h*.11,bottom:h*.96,toastBottom:10};
+      }
       const reserve=h<420?48:60;
       const top=Math.min(h*.48,Math.max(0,hudBottom)+reserve);
       const bottom=Math.max(top+2,h-(h<420?44:56));
@@ -2853,16 +2889,20 @@
       const raw = String(rawInput || '').slice(0, 2000).replace(/\s*\*\s*(\d+)/g, '*$1');
       return raw.split(rosterUsesSpaces(raw) ? /\s+/ : /[\n,，]+/).map((s) => s.trim()).filter(Boolean);
     }
+    // Parse a whole roster only once. A space inside a comma/newline entry belongs to the name.
+    function rosterEntries(rawInput) {
+      const raw = typeof rawInput === 'string' ? rawInput : ($('participantsInput')?.value || '');
+      return rosterTokens(raw).map(item=>{
+        const m=item.match(/^(.+?)\*(\d+)$/);
+        const name=Array.from((m?m[1]:item).replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,32).join('');
+        return {name,count:m?Number(m[2]):1};
+      }).filter(e=>e.name);
+    }
+    function invalidCount() {
+      return rosterEntries().some(e=>!Number.isSafeInteger(e.count)||e.count<1);
+    }
     function parsePlayers(rawInput) {
-      const parts = rosterTokens(typeof rawInput === 'string' ? rawInput : ($('participantsInput')?.value || ''));
-      const list = [];
-      parts.forEach((item) => {
-        const m = item.match(/^(.+?)\*(\d+)$/);
-        const name = Array.from((m ? m[1] : item).replace(/[\u0000-\u001f\u007f]/g, '').trim()).slice(0, 32).join('');
-        const cnt = m ? Math.min(Math.max(parseInt(m[2], 10) || 1, 1), 20) : 1;
-        if (name) for (let i = 0; i < cnt; i++) list.push(name);
-      });
-      return list;
+      return rosterEntries(rawInput).flatMap(({name,count})=>Array(Math.min(count,MAX_PLAYERS+1)).fill(name));
     }
 
     let acceptedRosterInput='';
@@ -2875,14 +2915,11 @@
     // A pasted list that runs past the limit keeps the first 30 entries (repeat counts trimmed) and reports how many were left out.
     function truncateRoster(raw) {
       const out=[];let total=0,dropped=0;
-      rosterTokens(raw).forEach((item)=>{
-        const m=item.match(/^(.+?)\*(\d+)$/);
-        const cnt=parsePlayers(item).length;
-        if(!cnt)return;
-        const room=MAX_PLAYERS-total;
-        if(room<=0){dropped+=cnt;return;}
-        const keep=Math.min(cnt,room);dropped+=cnt-keep;total+=keep;
-        out.push(m&&keep>1?m[1].trim()+'*'+keep:m?m[1].trim():item);
+      rosterEntries(raw).forEach(({name,count})=>{
+        const keep=Math.min(count,MAX_PLAYERS-total);
+        dropped+=count-keep;
+        total+=keep;
+        if(keep || !count)out.push(keep===1?name:name+'*'+keep);
       });
       return {text:out.join(', '),dropped};
     }
@@ -2901,7 +2938,7 @@
     }
     function cleanRosterPaste(text){
       // Require a line-start marker followed by whitespace. Keep 007, 1조 and names with spaces.
-      return text.replace(/^[ \t]*(?:\d{1,3}[.)]|[①-⑳•-])[ \t]+(?=\S)/gm,'');
+      return text.replace(/^[ \t]*(?:\d{1,3}[.)]|[①-⑳•*-])[ \t]+(?=\S)/gm,'');
     }
     function onNamesBeforeInput(event) {
       if(!event.cancelable||event.isComposing||!event.inputType?.startsWith('insert'))return;
@@ -2974,13 +3011,18 @@
       const key = namesKey(names);
       if (!teamPreview || teamPreview.key !== key) {
         if (teamPickMode === 'manual' && teamPreview) {
-          // 직접 지정: 기존 지정은 유지하고 새로 추가된 사람만 인원이 적은 팀으로
-          const map = new Map();
-          let ca = 0, cb = 0;
-          for (let i = 0; i < names.length; i++) {
-            const t = teamPreview.map.get(i);
-            if (t) { map.set(i, t); if (t === 'A') ca++; else cb++; }
-          }
+          // Match remaining names before assigning new seats. Duplicate entries keep occurrence order.
+          const map = new Map(), previous=teamPreview.key.split('\u0001');
+          const queues=new Map(),used=new Set();
+          previous.forEach((name,i)=>{
+            if(!queues.has(name))queues.set(name,[]);
+            queues.get(name).push(i);
+          });
+          const assign=(i,j)=>{const team=teamPreview.map.get(j);if(team){map.set(i,team);used.add(j);}};
+          names.forEach((name,i)=>assign(i,queues.get(name)?.shift()));
+          // An in-place edit may rename a player without changing the composition.
+          if(previous.length===names.length)names.forEach((_,i)=>{if(!map.has(i)&&!used.has(i))assign(i,i);});
+          let [ca,cb]=teamCounts(map);
           for (let i = 0; i < names.length; i++) {
             if (map.has(i)) continue;
             const t = ca <= cb ? 'A' : 'B';
@@ -3074,9 +3116,13 @@
       const seen = new Map();
       return list.map((n) => {
         if (total.get(n) < 2) return n;
-        const k = (seen.get(n) || 0) + 1;
-        seen.set(n, k);
-        return n + (k <= 20 ? String.fromCharCode(0x245f + k) : `(${k})`);
+        let k=seen.get(n)||0, label;
+        do {
+          k++;
+          label=n+(k<=20?String.fromCharCode(0x245f+k):'('+k+')');
+        } while(total.has(label));
+        seen.set(n,k);
+        return label;
       });
     }
 
@@ -3255,7 +3301,7 @@
       const count = effectiveNames().length;
       const locked = running || Boolean(pendingResult);
       const validRanks = gameMode !== 'rank' || (selectedRanks.length === winCount && normalizeRanks(selectedRanks,Math.min(MAX_PLAYERS, count),winCount).length === winCount);
-      ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || !gameMode || count < 2 || !validRanks; });
+      ['btnStart','btnStageStart'].forEach((id) => { const b = $(id); if (b) b.disabled = locked || !gameMode || count < 2 || !validRanks || invalidCount(); });
       const shuffle = $('btnShuffle');
       if (shuffle) shuffle.disabled = locked || count < 2;
       for (const id of ['btnStart','btnStageStart']) { const b=$(id); if(b) { const label=b.querySelector('.start-label'); if(label) label.textContent=!gameMode?'게임 모드를 선택하세요':isSampleInput()?'샘플 대결 시작':'대결 시작'; } }
@@ -3272,6 +3318,7 @@
       box.textContent = '';
       box.dataset.blocked = 'false';
       if (locked || !gameMode) return;
+      if (invalidCount()) { box.dataset.blocked='true'; box.textContent='참가 횟수는 1~30으로 입력하세요.'; return; }
       if (count < 2) { box.dataset.blocked = 'true'; box.textContent = `${2 - count}명 더 입력하면 시작할 수 있어요`; return; }
       if (!validRanks) { box.dataset.blocked = 'true'; box.textContent = `당첨 등수를 ${Math.max(1, winCount - selectedRanks.length)}개 더 선택하세요`; return; }
       let goal;
@@ -3689,7 +3736,7 @@
       if (running || pendingResult || (key !== 'random' && !Object.prototype.hasOwnProperty.call(MAP_CONFIGS, key))) return;
       mapChoice = key;
       if (key !== 'random') applyMap(key);
-      setHudMap(key === 'random' ? '🎲 랜덤 맵' : MAP_CONFIGS[key].name, key);
+      setHudMap(key === 'random' ? '🎲 랜덤 아레나' : MAP_CONFIGS[key].name, key);
       renderMapTiles();
       refreshSetupPreview();
     }
@@ -3790,14 +3837,14 @@
         if (color) s.style.color = color;
         pill.appendChild(s);
       };
-      if (!running && !pendingResult) { add(!lastResult && isSampleInput()?'샘플 ':'참가 '); add(String(total), true); add('명'); return; }
+      if (!running && !pendingResult) { add(!lastResult && isSampleInput()?'샘플 ':'참가 '); add(total+'명', true); return; }
       if (gameMode === 'team') {
         const a = fighters.filter((f) => f.alive && f.team === 'A').length;
         const b = fighters.filter((f) => f.alive && f.team === 'B').length;
         add('블루 '); add(String(a), true, '#93c5fd'); add(' : '); add(String(b), true, '#fdba74'); add(' 오렌지');
       } else if (gameMode === 'rank') {
         const confirmed = selectedRanks.filter(r=>r>alive || (r===1 && alive===1)).length;
-        add('당첨 확정 '); add(String(confirmed), true); add(' / '+winCount+'명');
+        add(viewW<=380?'당첨':'당첨 확정'); add(confirmed+'/'+winCount+'명', true);
       } else {
         add('생존 '); add(String(alive), true); add(` / ${total}`);
       }
@@ -5423,6 +5470,7 @@
     function startMatch() {
       if (running || pendingResult || recordState==='picking') return;
       if(!gameMode){setOpenSettingCards(['Mode']);setMobileSettings(true);revealSettingHead('Mode');return;}
+      if(invalidCount()){setOpenSettingCards(['Roster']);return;}
       if(recordSession?.final && recordState==='recording') stopRecording();
       const names = effectiveNames();
       if (names.length < 2) { setOpenSettingCards(['Roster']); setText('noticeMsg', '2명 이상 입력하거나 빈칸으로 샘플 대결을 시작하세요.'); return; }
@@ -5684,6 +5732,7 @@
         if(res.mode==='team'){const blue=f.team==='A';row.style.setProperty('--team-note',blue?'#93c5fd':'#fdba74');row.style.setProperty('--team-border',blue?'#385a80':'#805637');row.style.setProperty('--team-bg',blue?'#192b41':'#38271d');}
         row.setAttribute('role','listitem');const identity=res.mode==='team'?el('div','rank-identity'):row;
         identity.appendChild(el('span','place',(i+1)+'등'));identity.appendChild(avatarEl(f,'sm'));identity.appendChild(el('span','player-name',f.name));
+        identity.lastElementChild.title=f.name;
         if(identity!==row)row.appendChild(identity);
         const note=res.mode==='team'?((TEAM_INFO[f.team]?.name||'')+(win?' · 승리':' · 패배')):win?(res.mode==='champion'?'챔피언':'당첨'):i===list.length-1&&!f.alive?'첫 탈락':'';
         const noteEl=el('span','rank-note',note);
@@ -5715,7 +5764,7 @@
         ['kills','최다 처치',kill?kill.name+' · '+kill.kills+'킬':null],
         ['damage','최대 가한 피해',dmg?dmg.name+' · '+Math.round(dmg.dmgDealt):null],
         ['survival','기적의 생존',survivor?survivor.name+' · 최저 '+Math.max(1,Math.round(ratio(survivor)*100))+'%':null],
-        ['first-out','첫 탈락',first&&!first.alive?first.name:null],
+        ['first-out','첫 탈락',first&&!first.alive?first.name+' · '+survivalSec(first,res).toFixed(1)+'초':null],
         ['items','아이템 수집왕',items?items.name+' · '+items.itemsCollected+'개':null],
         ['resistance','최후의 저항',resistance?resistance.name+' · '+(resistance.lowHpMs<100?'0.1초 미만':(resistance.lowHpMs/1000).toFixed(1)+'초'):null]
       ];
@@ -5740,7 +5789,10 @@
       closeMobileMenu();
       card.textContent='';card.classList.remove('details-open');card.classList.add('result-unified');card.classList.toggle('wide',res.rankingFighters.length>8);card.classList.toggle('rankmode',res.mode==='rank');
       const closeBtn=el('button','r-close','✕');closeBtn.type='button';closeBtn.setAttribute('aria-label','결과 창 닫기');closeBtn.onclick=closeResult;card.appendChild(closeBtn);
-      $('btnReopen')?.classList.remove('show');card.appendChild(el('div','result-title',res.title?'🎯 '+res.title:'경기 결과'));
+      $('btnReopen')?.classList.remove('show');const title=el('div','result-title',res.title?'🎯 '+res.title:'경기 결과');
+      title.tabIndex=-1;card.appendChild(title);
+      clearTimeout(showToast._t);showToast._sticky=false;showToast._until=0;
+      $('toastBanner')?.classList.remove('show');
       const indices=resultWinnerIndices(res);card.appendChild(unifiedResultHero(res,indices));
       const body=el('div','result-body'),rank=el('div','result-rank-section'),heading=el('div','result-list-head');
       heading.appendChild(el('span',null,'최종 순위'));rank.appendChild(heading);rank.appendChild(unifiedResultRanks(res,indices));
@@ -5800,7 +5852,7 @@
         if(row && ranks.scrollHeight>ranks.clientHeight)
           ranks.scrollTop=Math.max(0,row.getBoundingClientRect().bottom-ranks.getBoundingClientRect().bottom);
       }
-      closeBtn.focus({preventScroll:true});
+      title.focus({preventScroll:true});
     }
 
     function closeResult() {
@@ -5864,7 +5916,7 @@
             objectType: 'feed',
             content: { title, description, imageUrl: SITE_URL + 'og-image.png', imageWidth: 1200, imageHeight: 630, link: kakaoLink(res.shareUrl) },
             buttons: [
-              { title: '같은 명단으로 하기', link: kakaoLink(res.shareUrl) },
+              { title: '같은 참가자로 다시 하기', link: kakaoLink(res.shareUrl) },
               { title: '새로 하기', link: kakaoLink(SITE_URL) }
             ]
           });
@@ -9641,7 +9693,7 @@
     renderAboutMaps();
     renderItemGuide();
     restoreSettings();
-    setHudMap(mapChoice==='random'?'🎲 랜덤 맵':MAP_CONFIGS[mapChoice].name, mapChoice);
+    setHudMap(mapChoice==='random'?'🎲 랜덤 아레나':MAP_CONFIGS[mapChoice].name, mapChoice);
     // A fresh visit starts in champion mode with the roster open, so names can go in and the match can start right away.
     const freshVisit=!gameMode;
     if(freshVisit)setGameMode('champion');
