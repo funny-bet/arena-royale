@@ -3032,6 +3032,7 @@
       if(cards)cards.hidden=gameMode==='team'||(focused&&isSampleInput());
     }
     function setOpenSettingCards(keys) {
+      const nextCard=keys.length===1 && !openSettingCards.has(keys[0]) ? keys[0] : null;
       const wasRosterOpen=openSettingCards.has('Roster');
       const rosterScroll=$(wasRosterOpen?'participantOpenChips':'participantChips')?.scrollTop||0;
       openSettingCards=new Set(keys.filter(k=>k!=='Extra'||gameMode==='team'||gameMode==='rank'));
@@ -3048,6 +3049,13 @@
       if(teamSummary)teamSummary.hidden=gameMode!=='team'||openSettingCards.has('Extra');
       if(wasRosterOpen!==rosterOpen){const grid=$(rosterOpen?'participantOpenChips':'participantChips');if(grid)grid.scrollTop=rosterScroll;}
       if(!openSettingCards.has('Roster'))setRosterHelp(false);
+      if((nextCard==='Map'||nextCard==='Extra') && $('gameLayout')?.classList.contains('touch-layout')){
+        const main=$('gameSidebar').querySelector('.sidebar-main');
+        const bounds=main.getBoundingClientRect(),top=$('foldHead'+nextCard).getBoundingClientRect().top;
+        const bottom=$('foldBody'+nextCard).getBoundingClientRect().bottom;
+        if(top<bounds.top || bottom>bounds.bottom)
+          main.scrollTop+=top<bounds.top?top-bounds.top-8:Math.min(top-bounds.top-8,bottom-bounds.bottom+8);
+      }
     }
 
     function toggleSettingCard(key) {
