@@ -348,6 +348,14 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await page.locator('#countMeta').textContent(), '총 30명');
     assert.equal(await page.evaluate(() => parsePlayers().slice(-1)[0]), 'p28');
     assert.equal(await page.locator('#noticeMsg').textContent(), '30명까지만 참가할 수 있어 7명은 제외했어요.');
+    const roster = await page.evaluate(()=>{
+      const pasted=truncateRoster(Array.from({length:31},(_,i)=>'김 민수'+i).join('\n'));
+      return [parsePlayers(pasted.text).length,pasted.dropped,parsePlayers('민수*30').length,
+        new Set(displayNames(['민수','민수','민수①'])).size,cleanRosterPaste('* 지우\n1. 민수*2')];
+    });
+    assert.deepEqual(roster,[30,1,30,3,'지우\n민수*2']);
+    await input.fill('민수*0,지우,준호');
+    assert.equal(await page.locator('#btnStart').isDisabled(),true);
     // Names separated only by spaces count separately; one name says how many more are needed.
     await input.fill('철수 영희 민지');
     assert.equal(await page.locator('#countMeta').textContent(), '총 3명');
@@ -370,6 +378,15 @@ async function checkLayout(browser, url, label, options) {
     assert.equal(await columns('#teamANames'), 4);
     assert.equal(await columns('#teamBNames'), 4);
     await capture('team-settings');
+    assert.deepEqual(await page.evaluate(()=>{
+      const save=teamPreview, mode=teamPickMode;
+      try {
+        teamPickMode='manual';
+        teamPreview={key:namesKey(['민수','지우','아영','찬민']),map:new Map([[0,'A'],[1,'A'],[2,'B'],[3,'B']])};
+        const next=ensureTeamPreview(['지우','아영','찬민']);
+        return [next.get(0),next.get(1),next.get(2)];
+      } finally {teamPreview=save;teamPickMode=mode;}
+    }),['A','B','B']);
 
     // Use the real simulation, not a mock result or hard-coded winner.
     for (const mode of ['champion', 'team', 'rank']) {
