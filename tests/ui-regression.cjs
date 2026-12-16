@@ -113,7 +113,10 @@ async function checkMaps(browser,url) {
       }
       const pair=fighters.slice(0,2);
       pair.forEach((f,i)=>{f.x=i*5;f.y=0;f.name=['민수','지우'][i];});
+      ctx.save();
+      ctx.setTransform(dpr*worldScale,0,0,dpr*worldScale,dpr*viewW/2,dpr*arenaCenterY);
       planNameLabels(pair,simTime);
+      ctx.restore();
       if(Math.abs(pair[1]._nameX-pair[0]._nameX)<(pair[0]._lw+pair[1]._lw)/2)throw Error('duel label overlap');
       for(let i=0;i<100;i++){
         leader.hop=9;
