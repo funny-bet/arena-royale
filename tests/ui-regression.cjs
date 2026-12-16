@@ -510,7 +510,7 @@ async function checkGuide(browser,url) {
       await search.fill('광 폭 화');
       assert.match(await page.locator('.catalog-entry:visible').textContent(),/4\.2초.*1\.5배/);
       await search.fill('회복');
-      assert.equal(await page.locator('.catalog-entry:visible').count(),3);
+      assert.equal(await page.locator('.catalog-entry:visible').count(),6);
       await search.fill('');
       assert.equal(await page.locator('#itemGroups details[open]').count(),1);
       for(let i=1;i<5;i++)await page.locator('#itemGroups summary').nth(i).click();
@@ -588,6 +588,29 @@ async function checkQuickPrize(browser,url) {
     await page.evaluate(()=>$('soundDialog').close());
     await page.waitForFunction(()=>!paused);
     assert.deepEqual(errors,[]);
+    const finish=await page.evaluate(()=>{
+      for(let i=0;i<5000 && running;i++){simTime+=STEP;updateSimulation(simTime);}
+      const rows=Array.from(document.querySelectorAll('.result-rank'));
+      return [lastResult.ranking.slice(-2).join(),[fighters[1].name,fighters[0].name].join(),
+        rows.slice(-2).every(r=>r.classList.contains('same-tick')),
+        document.querySelector('.result-list-head').textContent.includes('처리 순서')];
+    });
+    assert.equal(finish[0],finish[1]);
+    assert.deepEqual(finish.slice(2),[true,true]);
+    const effects=await page.evaluate(()=>{
+      ArenaTest.start({names:['A','B','C','D'],mode:'champion',map:'compress'});
+      simTime=countdownUntil+50;
+      const f=fighters[0];f.hp=40;
+      pickupItem(f,itemById.shield,fighters,simTime);
+      const state=[f.hp,Math.round(f.shieldUntil-simTime)];
+      envDamage(f,6,simTime+1100,'압축벽','#fff');
+      state.push(f.hp);
+      pickupItem(f,itemById.steel,fighters,simTime+1300);
+      return [...state,f.hp,Math.round(f.steelUntil-simTime-1300)];
+    });
+    assert.deepEqual(effects,[43,1200,43,50,6000]);
+    assert.deepEqual(errors,[]);
+    console.log('PASS simultaneous eliminations, shield and steel');
     console.log('PASS paste, shared last place, fixed ranks, quick prize and audio pause');
   } finally { await page.close(); }
 }

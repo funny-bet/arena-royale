@@ -1111,6 +1111,7 @@
     .winner-label small{font-size:var(--ui-small);color:#f6c453;}
     .winner-label strong{word-break:keep-all;font-size:var(--ui-font);line-height:1.4;}
     .result-list-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;border-top:1px solid #344158;font-size:var(--ui-font);font-weight:700;}
+    .result-rank.same-tick .place::after{content:'동시';display:block;color:#a5dcff;font-size:10px;line-height:1.1;}
     .result-list-head small{font-size:var(--ui-small);font-weight:500;color:#bdc9db;}
     .result-ranks{display:grid;gap:5px;max-height:clamp(128px,32vh,282px);overflow-y:auto;overscroll-behavior-y:auto;scrollbar-width:thin;}
     .result-rank{display:grid;grid-template-columns:var(--rk-place) 22px minmax(min(6em,44%),1fr) minmax(0,auto);align-items:center;gap:var(--rk-gap);min-height:36px;padding:7px var(--rk-pad);border:1px solid #2c394e;background:#172133;border-radius:9px;font-size:var(--ui-font);}
@@ -1751,10 +1752,10 @@
         <article class="about-map" data-about-map="lava"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>용암 분화구</h4><p>원형 · 화산 분화</p></div></article>
         <article class="about-map" data-about-map="ice"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>사이버 빙판</h4><p>오각형 · 범퍼와 돌풍</p></div></article>
         <article class="about-map" data-about-map="space"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>우주 중력장</h4><p>원형 · 블랙홀</p></div></article>
-        <article class="about-map" data-about-map="rift"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>차원 균열</h4><p>오각형 · 포털 순간이동</p></div></article>
+        <article class="about-map" data-about-map="rift"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>차원 균열</h4><p>오각형 · 포털 이동과 강화 충돌</p></div></article>
         <article class="about-map" data-about-map="collapse"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>붕괴하는 경기장</h4><p>오각형 · 바닥 붕괴</p></div></article>
         <article class="about-map" data-about-map="prison"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>전자 감옥</h4><p>사각형 · 전기 경계</p></div></article>
-        <article class="about-map" data-about-map="compress"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>압축 박스</h4><p>사각형 · 안전구역 압축</p></div></article>
+        <article class="about-map" data-about-map="compress"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>압축 박스</h4><p>사각형 · 압축벽 충격</p></div></article>
       </div>
 
       <div class="catalog-bar">
@@ -1784,6 +1785,7 @@
         <details><summary>내 캐릭터는 어떻게 찾나요?</summary><p>캐릭터나 이름표, 참가자 카드를 누르면 해당 캐릭터가 강조됩니다. 한 번 더 누르면 해제됩니다. 관전 표시라 경기 결과에는 영향을 주지 않습니다.</p></details>
         <details id="comebackGuide"><summary>왕관은 누구에게 생기나요?</summary><p>개인전에서 체력 선두에게 왕관이 생깁니다. 다른 사람이 체력을 충분히 앞서면 왕관이 옮겨갑니다. 왕관을 쓰면 자기장을 포함해 받는 피해가 <b>15% 증가</b>합니다. 체력이 35% 미만인 캐릭터는 공격 피해가 <b>1.35배</b>로 늘어납니다.</p></details>
         <details><summary>배경음악과 효과음을 따로 조절할 수 있나요?</summary><p>PC에서는 스피커 옆 조절 버튼, 모바일에서는 더보기 메뉴의 <b>소리 설정</b>을 여세요. 음악과 효과음을 각각 조절할 수 있습니다. 스피커 버튼으로 두 소리를 한 번에 끄거나 다시 켤 수 있습니다.</p></details>
+        <details><summary>동시에 탈락하면 순위는 어떻게 정하나요?</summary><p>같은 순간에 여러 명이 탈락하면 게임에서 탈락이 먼저 처리된 사람이 더 낮은 순위가 됩니다. 결과창에 동시 탈락 표시가 나옵니다.</p></details>
         <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원이 적은 팀의 체력과 공격력을 보정합니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
         <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이세요. 반복 횟수를 합쳐 최대 30명까지 참가할 수 있습니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
         <details><summary>같은 참가자로 다시 하려면 어떻게 공유하나요?</summary><p><b>링크 복사</b>로 명단과 설정을 공유하세요. 링크를 열어 새로 대결하면 결과는 달라질 수 있습니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
@@ -1801,6 +1803,8 @@
           <thead><tr><th scope="col">날짜</th><th scope="col">업데이트 내용</th></tr></thead>
           <tbody>
             <tr><th scope="row"><time datetime="2026-12-16">2026.12.16</time></th><td><ul>
+              <li>근접전 이름표, 결승 연출, 모바일 가로 화면과 결과창 개선</li>
+              <li>보호막 등 아이템 효과 조정, 포털 통과 후 충돌 강화와 압축벽 충격 추가</li>
               <li>아이템 도감과 아레나별 전용 아이템 안내 추가</li>
               <li>소규모 대결 속도와 맵별 음악 개선, 모바일 시작 버튼 고정</li>
               <li>꼴찌 자동 선택과 경기 중 당첨 결과 확인 지원</li>
@@ -1840,9 +1844,13 @@
     };
     // Smaller-team boost. Map hazards change how much numbers matter, so the strength is tuned per map
     // with the team simulation (target: larger team wins 45-55% at 2:1, 3:2, 4:3 and 5:4).
-    const TEAM_BALANCE = { neon:1.0, lava:0.65, ice:-0.5, space:0.35, rift:1.3, collapse:1.25, prison:1.4, compress:1.1 };
+    const TEAM_BALANCE = { neon:1.0, lava:0.65, ice:-0.5, space:0.04, rift:1.06, collapse:1.19, prison:1.32, compress:1.33 };
+    const DUO_HANDICAP = { neon:.83, lava:.42, ice:-.69, space:.13, rift:1.05, collapse:1.02, prison:1.20, compress:1.21 };
+    const CLOSE_HANDICAP = { space:.28, compress:1.15, ice:-.39 };
     function teamHandicap(major,minor,map=currentMapKey) {
-      const ratio=Math.max(1,major/Math.max(1,minor)), k=TEAM_BALANCE[map]??1;
+      const ratio=Math.max(1,major/Math.max(1,minor));
+      const small=major===2 && minor===1;
+      const k=(small ? DUO_HANDICAP[map] : minor>=3 && major===minor+1 ? CLOSE_HANDICAP[map] : null) ?? TEAM_BALANCE[map] ?? 1;
       return {hp:Math.min(4,Math.pow(ratio,.7+.3*k)),damage:Math.min(2.6,Math.pow(ratio,.5+.2*k))};
     }
 
@@ -1920,33 +1928,33 @@
       ['overload','과부하','#59ffcf',1,'prison'], ['steel','강철화','#ffc888',1,'compress']
     ].map(([type,label,color,tier,map])=>({ type,label,color,tier,map }));
     const ITEM_GUIDE = {
-      shield:'체력을 최대 15 회복하고 3.5초간 피해를 막습니다.',
+      shield:'체력을 최대 3 회복하고 1.2초간 피해를 막습니다.',
       rage:'4.2초간 공격 피해가 1.5배로 늘고 더 빠르게 움직입니다.',
       bomb:'주변 적에게 피해를 주고 바깥으로 밀어냅니다.',
-      frost:'1.5초간 주변 적의 움직임을 늦춥니다.',
+      frost:'2초간 주변 적의 움직임을 늦춥니다.',
       mystery:'공용 일반·희귀 아이템 중 하나의 효과가 무작위로 발동합니다.',
       chain:'가까운 적부터 최대 2명에게 번개가 이어집니다.',
-      drain:'4초간 가한 피해의 35%만큼 체력을 회복합니다(최대 14).',
-      mirror:'3.2초간 직접 받은 공격 피해의 45%를 상대에게 돌려줍니다.',
+      drain:'4초간 가한 피해의 35%만큼 체력을 회복합니다(최대 16).',
+      mirror:'3.6초간 직접 받은 공격 피해의 55%를 상대에게 돌려줍니다.',
       dash:'가장 가까운 적에게 돌진해 강하게 밀어냅니다.',
       magnet:'4.2초간 주변에서 획득 가능한 아이템을 끌어당깁니다.',
       ghost:'1.9초간 충돌과 상대 공격을 피합니다. 지형 피해는 받습니다.',
-      blink:'가장 가까운 적과 위치를 맞바꿉니다.',
+      blink:'가장 가까운 적과 위치를 바꾸고 체력을 최대 5 회복합니다. 상대는 약 1초간 느려집니다.',
       swap:'남은 체력 비율이 가장 높은 적과 교환합니다. 내가 가장 높으면 가장 낮은 적과 바꿉니다.',
       clone:'분신 둘이 최대 4초간 적을 쫓아 각각 한 번씩 공격합니다.',
-      giant:'4초간 몸이 커져 적을 더 멀리 밀어냅니다. 최고 속도는 낮아집니다.',
+      giant:'4.6초간 몸이 커지고 충돌 피해와 밀어내는 힘이 커집니다. 최고 속도는 낮아집니다.',
       vortex:'주변 적을 중심으로 끌어당긴 뒤 바깥으로 밀어냅니다.',
-      fuse:'부딪힌 적에게 폭탄이 넘어갑니다. 처음 얻은 지 5초 뒤 소지자가 피해를 받습니다.',
+      fuse:'적에게 넘기면 체력을 최대 3 회복합니다. 첫 획득 5초 뒤 소지자에게 폭발합니다.',
       rewind:'3초 전 위치로 돌아가 그동안 잃은 체력을 최대 25 회복합니다.',
       meteor:'적의 이동 경로에 떨어질 곳을 표시한 뒤 운석 3개를 떨어뜨립니다.',
       prism:'가장 가까운 적을 향해 세 갈래 광선을 쏩니다.',
       phoenix:'3.8초간 지나간 자리에 적에게 피해를 주는 불길을 남깁니다.',
-      blizzard:'1.35초간 모든 적의 움직임을 늦춥니다.',
+      blizzard:'적에게 피해를 주고 밀어내며 1.9초간 느려지게 합니다.',
       nova:'모든 적에게 피해를 주고 멀리 밀어냅니다.',
       echo:'두 포털에서 분신이 나와 최대 4초간 적을 추격해 공격합니다.',
       levitate:'5.5초간 무너진 바닥 위를 피해 없이 건넙니다.',
       overload:'5초간 전기 경계에 닿은 적에게 추가 피해를 줍니다.',
-      steel:'5초간 안전 구역 밖에서 받는 피해가 55% 줄고 덜 밀려납니다.'
+      steel:'체력을 최대 7 회복합니다. 6초간 자기장·압축벽 피해가 55% 줄고 덜 밀려납니다.'
     };
     function renderItemGuide(){
       const root=$('itemGroups'), input=$('itemSearch');
@@ -2073,6 +2081,7 @@
     let matchStartSim = 0, countdownUntil = 0, lastItemSpawnSim = 0;
     let zoneRatio = 1, zoneR = WORLD_R;
     let crown = { id: null, since: 0 };
+    let prizeSpotlightUntil=0;
     let pendingResult = null, finishAtSim = 0, slowMoScale = 1, hitstopUntilSim = 0;
     let flash = 0, flashColor = '255,255,255';
     let vignettePulse = 0, rankHotToast = false, gaugeTick = 0;
@@ -2989,7 +2998,7 @@
       const dist = total === 1 ? 0 : total === 2 ? 140 : total <= 12 ? 170 : 205;
       const colorIndex=appearanceIdx+Math.floor(appearanceIdx/SHAPE_ORDER.length);
       const color=team?TEAM_INFO[team].shades[colorIndex%TEAM_INFO[team].shades.length]:COLOR_ORDER[colorIndex%COLOR_ORDER.length];
-      const maxHp = Math.round(100 * power);
+      const maxHp = Math.round((gameMode!=='team' && total>=3 && total<=9 ? 105 : 100) * power);
       return {
         id: slotIdx + 1, origIdx, name, team, color,
         x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, vx: 0, vy: 0, r,
@@ -3000,7 +3009,7 @@
         baseR:r, giantUntil:0, steelUntil:0, ghostUntil:0, magnetUntil:0, mirrorUntil:0,
         hoverUntil:0, overloadUntil:0, fireUntil:0, burnAt:0, dash:null, history:[], hpChange:null,
         shape: SHAPE_ORDER[appearanceIdx % SHAPE_ORDER.length], spin: ang,
-        bumperAt: -1e9, coreAt: -1e9, portalAt: -1e9, minHp: maxHp,
+        bumperAt: -1e9, coreAt: -1e9, portalAt: -1e9, portalStrike:0, minHp: maxHp,
         flash: 0, squash: 0, sqAng: 0, bob: slotIdx * 0.9,
         z: 0, zv: 0, hop: 0, crownHit: 0,
         trail: []
@@ -3558,10 +3567,10 @@
       lava: { headline: '1.3초 후 화산 분화', detail: '분화 뒤 용암 웅덩이가 남습니다. 중앙 코어에 부딪히면 튕겨납니다.' },
       ice: { headline: '미끄러운 바닥과 범퍼', detail: '핀볼 범퍼와 돌풍에 한 번 튕기면 장외까지 날아갈 수 있습니다.' },
       space: { headline: '2초간 블랙홀 흡입', detail: '주변을 빨아들이고 붕괴하면서 바깥으로 폭발합니다.' },
-      rift: { headline: '포털 순간이동', detail: '연결된 포털의 반대편으로 이동합니다. 포털은 주기적으로 자리를 옮깁니다.' },
+      rift: { headline: '포털 순간이동', detail: '반대편 포털로 이동합니다. 1.1초 안에 처음 부딪힌 적을 더 강하게 칩니다.' },
       collapse: { headline: '1.5초 후 바닥 붕괴', detail: '금이 간 구역이 무너지고 그 위에 있으면 큰 피해를 입습니다.' },
       prison:{headline:'1.4초 후 전기 감옥',detail:'전기 경계에 닿으면 피해를 입고 안쪽으로 튕겨납니다.'},
-      compress:{headline:'2초마다 사각 구역 압축',detail:'안전 구역이 단계적으로 좁아집니다. 바깥은 지속 피해를 받습니다.'},
+      compress:{headline:'2초마다 사각 구역 압축',detail:'벽이 좁아질 때 경계에 걸리거나 밖에 있으면 피해를 받고 안쪽으로 밀립니다.'},
       random: { detail: '경기마다 8개 아레나 중 하나를 무작위로 선택합니다.' }
     };
 
@@ -3786,6 +3795,11 @@
       const d2 = document.createElement('span'); d2.className = 'dot'; d2.style.background = victim.color;
       const v = document.createElement('span'); v.className = 'victim'; v.textContent = victim.name;
       [d1, by, arrow, d2, v].forEach((n) => item.appendChild(n));
+      if(victim.sameTick){
+        item.appendChild(el('small',null,'동시 탈락'));
+        const prior=box.firstElementChild;
+        if(prior && !prior.querySelector('small'))prior.appendChild(el('small',null,'동시 탈락'));
+      }
       box.prepend(item);
       const limit = isMobileCombat() ? 2 : 4;
       while (box.children.length > limit) box.removeChild(box.lastChild);
@@ -3990,7 +4004,7 @@
             f.x = to.x + ux * (f.r + 26); f.y = to.y + uy * (f.r + 26);
             if(pentagonMap())fitPentagon(f,zoneR,f.r);
             f.vx = ux * sp; f.vy = uy * sp;
-            f.portalAt = now; f.trail = [];
+            f.portalAt = now; f.portalStrike=now+1100; f.trail = [];
             if (!headlessMode) {
               f.warpExit={x:to.x,y:to.y,fromX:from.x,fromY:from.y,at:now};
               sparks(f.x,f.y,'#e879f9',8,4);
@@ -4233,7 +4247,7 @@
       } else if (!reflected && attacker?.alive && now < target.mirrorUntil) {
         // Reflect only direct damage, once. Do not apply rage, critical or duel multipliers twice.
         vfxLink('chain',target,attacker,now);
-        applyDamage(target, attacker, dmg*0.45, -kx*0.42, -ky*0.42, now, null, null, undefined, true);
+        applyDamage(target, attacker, dmg*0.55, -kx*0.42, -ky*0.42, now, null, null, undefined, true);
       }
     }
 
@@ -4243,6 +4257,8 @@
       f.hp = 0;
       f.outAt = now;
       f.outBy = byName;
+      const prev=eliminatedOrder[eliminatedOrder.length-1];
+      if(prev && prev.outAt===now)prev.sameTick=f.sameTick=true;
       eliminatedOrder.push(f);
       if(watched===f)watched=null;
       syncWatchCards();
@@ -4276,6 +4292,7 @@
       }
       const remaining = fighters.filter((x) => x.alive).length;
       if (gameMode === 'rank' && selectedRanks.includes(remaining + 1) && !headlessMode) {
+        if(!calmMotion())prizeSpotlightUntil=now+360;
         showToast(`✓ ${prizeLabel([remaining+1],fighters.length)} · ${f.name}`, 2500);
       }
       sfx(remaining === 1 || (gameMode === 'team' && !fighters.some(o => o.alive && o.team === f.team)) ? 'finish' : 'out',f.x);
@@ -4832,6 +4849,7 @@
       // Reserve part of the rare pool for this arena, without adding extra drops.
       if (tier === 1 && secureRandomInt(3) === 0) return mapDrops[currentMapKey];
       const choices = tierPools[tier].filter(s => {
+        if (s.type === 'shield' && (fieldItems.some(it=>it.type==='shield') || secureRandomInt(3)===0)) return false;
         if (s.type === 'swap') return !supply && currentPhase >= 2 && fighters.length - eliminatedOrder.length >= 3;
         if (s.type === 'rewind') return now - matchStartSim >= 3000;
         if (s.type === 'fuse') return !fuse && !fieldItems.some(it=>it.type === 'fuse');
@@ -4885,13 +4903,19 @@
       }
     }
 
+    function healItem(f,amount,now){
+      const before=f.hp;
+      f.hp=Math.min(f.maxHp,before+amount);
+      if(f.hp>before)showHealthChange(f,before,now,false);
+    }
+
     function castPower(f,it,now) {
       const id=it.type;
       const target=closestFoe(f);
       switch(id) {
-        case 'mirror': f.mirrorUntil=now+3200; break;
+        case 'mirror': f.mirrorUntil=now+3600; break;
         case 'giant':
-          f.giantUntil=now+4000; f.r=f.baseR*1.6;
+          f.giantUntil=now+4600; f.r=f.baseR*1.6;
           fitPentagon(f,WORLD_R*1.08,f.r);
           if(!headlessMode) vfxBurst('impact',f.x,f.y,now,0,it.color,110);
           break;
@@ -4900,7 +4924,7 @@
           break;
         case 'ghost': f.ghostUntil=now+1900; break;
         case 'magnet': f.magnetUntil=now+4200; break;
-        case 'steel': f.steelUntil=now+5000; break;
+        case 'steel': f.steelUntil=now+6000; healItem(f,7,now); break;
         case 'levitate': f.hoverUntil=now+5500; break;
         case 'clone': case 'echo': makeEchoes(f,now,id==='echo'); break;
         case 'phoenix': f.fireUntil=now+3800; f.nextFire=now; break;
@@ -4915,6 +4939,8 @@
           if (target) {
             const p={x:f.x,y:f.y};
             resetPosition(f,target,now); resetPosition(target,p,now);
+            if(now>=target.shieldUntil)target.frostUntil=Math.max(target.frostUntil,now+1050);
+            healItem(f,5,now);
             if(!headlessMode) {
               vfxWarp(p.x,p.y,it.color,true); vfxWarp(f.x,f.y,it.color,false);
               itemFlash(id,f,now,420,{to:p});
@@ -4945,7 +4971,7 @@
         case 'blizzard': {
           itemFlash(id,f,now,1550);
           for (const o of fighters) if(opponent(f,o) && now>=o.shieldUntil && now>=o.ghostUntil)
-            o.frostUntil=Math.max(o.frostUntil,now+1350);
+            { o.frostUntil=Math.max(o.frostUntil,now+1900);impulseHit(f,o,f,3,1.5,now); }
           break;
         }
         case 'nova':
@@ -4998,7 +5024,7 @@
           fuse=null;
           if(!headlessMode){ vfxBlast(f.x,f.y,'#ff4158',108);vfxKick(f.x,f.y,0,now,1.2); }
           sfx('erupt',f.x);
-          applyDamage(null,f,18,0,0,now,'시한폭탄','#ff516e');
+          applyDamage(null,f,23,0,0,now,'시한폭탄','#ff516e');
         }else if(now>=fuse.nextTick){
           fuse.nextTick=now+Math.max(125,(fuse.end-now)*0.16);
           sfx('tick',f.x);
@@ -5010,7 +5036,7 @@
         if(!o)continue;
         const dx=o.x-q.x,dy=o.y-q.y,d=Math.max(1,Math.hypot(dx,dy));
         if(d<q.r+o.r && now>=q.ready){
-          impulseHit(f,o,q,4,3,now);echoes.splice(i,1);continue;
+          impulseHit(f,o,q,8,4,now);echoes.splice(i,1);continue;
         }
         const drift=q.side*Math.min(2,d/52);
         q.x+=(dx*4.8-dy*drift)/d;q.y+=(dy*4.8+dx*drift)/d;
@@ -5099,10 +5125,8 @@
         if(it.tier>=2) vfxStreaks(it.x,it.y,10,tier.color,6,18,17);
       }
       if (it.type === 'shield') {
-        f.shieldUntil = now + 3500;
-        const before = f.hp;
-        f.hp = Math.min(f.maxHp, f.hp+15);
-        if (f.hp>before) showHealthChange(f,before,now,false);
+        f.shieldUntil = now + 1200;
+        healItem(f,3,now);
       } else if (it.type === 'rage') {
         f.rageUntil = now + 4200;
       } else if (it.type === 'bomb') {
@@ -5115,7 +5139,7 @@
       } else if (it.type === 'frost') {
         for (const o of alive) {
           if (!opponent(f, o) || now < o.ghostUntil || now < o.shieldUntil || Math.hypot(f.x - o.x, f.y - o.y) > 155) continue;
-          o.frostUntil = now + 1500;
+          o.frostUntil = Math.max(o.frostUntil,now+2000);
         }
         if (!headlessMode) {
           vfxShock(f.x, f.y, 12, 155, it.color, 23, 20);
@@ -5123,7 +5147,7 @@
         }
       } else if (it.type === 'drain') {
         f.drainUntil = now + 4000;
-        f.drainLeft = 14;
+        f.drainLeft = 16;
       } else if (it.type === 'chain') {
         let source = f;
         const struck = new Set();
@@ -5513,6 +5537,7 @@
       clearWatch();
       resetPowers();
       zoneRatio = 1; zoneR = WORLD_R;
+      prizeSpotlightUntil=0;
       currentPhase = 0; slowMoScale = 1; announce = null; cam = { x: 0, y: 0, z: 1 };
       crown = { id: null, since: 0 };
       resetHazards();
@@ -5733,6 +5758,7 @@
         row.setAttribute('role','listitem');const identity=res.mode==='team'?el('div','rank-identity'):row;
         identity.appendChild(el('span','place',(i+1)+'등'));identity.appendChild(avatarEl(f,'sm'));identity.appendChild(el('span','player-name',f.name));
         identity.lastElementChild.title=f.name;
+        if(f.sameTick)row.classList.add('same-tick');
         if(identity!==row)row.appendChild(identity);
         const note=res.mode==='team'?((TEAM_INFO[f.team]?.name||'')+(win?' · 승리':' · 패배')):win?(res.mode==='champion'?'챔피언':'당첨'):i===list.length-1&&!f.alive?'첫 탈락':'';
         const noteEl=el('span','rank-note',note);
@@ -5795,7 +5821,9 @@
       $('toastBanner')?.classList.remove('show');
       const indices=resultWinnerIndices(res);card.appendChild(unifiedResultHero(res,indices));
       const body=el('div','result-body'),rank=el('div','result-rank-section'),heading=el('div','result-list-head');
-      heading.appendChild(el('span',null,'최종 순위'));rank.appendChild(heading);rank.appendChild(unifiedResultRanks(res,indices));
+      heading.appendChild(el('span',null,'최종 순위'));
+      if(res.rankingFighters.some(f=>f.sameTick))heading.appendChild(el('small',null,'동시 탈락 · 처리 순서로 결정'));
+      rank.appendChild(heading);rank.appendChild(unifiedResultRanks(res,indices));
       const detail=unifiedResultDetails(res);body.appendChild(rank);body.appendChild(detail);card.appendChild(body);
       const detailBtn=el('button','result-detail-toggle');detailBtn.type='button';detailBtn.setAttribute('aria-controls','resultDetailsPanel');detailBtn.setAttribute('aria-expanded','false');
       detailBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg><span>상세정보 보기</span><svg class="detail-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -6072,6 +6100,12 @@
         if(now>=hz.compressAt){
           const prev=zoneRatio;
           zoneRatio=Math.max(target,zoneRatio-rate*2); hz.compressAt=now+2000;
+          if(zoneRatio<prev)for(const f of alive){
+            if(!f.alive || pendingResult || now<f.shieldUntil || arenaDistance(f.x,f.y)+f.r<=zoneRatio*WORLD_R)continue;
+            const dist=Math.max(1,Math.hypot(f.x,f.y)),push=now<f.steelUntil?1:4;
+            f.vx-=f.x/dist*push; f.vy-=f.y/dist*push;
+            envDamage(f,now<f.steelUntil?2.7:6,now,'압축벽','#fb7185');
+          }
           if(zoneRatio<prev&&!headlessMode){vfxPush({kind:'sqshock',r0:WORLD_R*prev,r1:WORLD_R*zoneRatio,color:'#fb7185',life:30,max:30});}
           if(zoneRatio<prev&&!headlessMode&&hz.compressToastPhase!==currentPhase){hz.compressToastPhase=currentPhase;sfx('compress');}
         }
@@ -6268,6 +6302,7 @@
           if (a.team && a.team === b.team) continue;
           if (fuse && now>=fuse.passAt && (fuse.holder===a || fuse.holder===b)) {
             const from=fuse.holder;
+            healItem(from,3,now); fuse.passedAt=now;
             fuse.holder=from===a?b:a; fuse.passAt=now+420;
             vfxLink('chain',from,fuse.holder,now); sfx('tick',fuse.holder.x);
           }
@@ -6277,7 +6312,12 @@
             const rush=att.dash && now>=att.dash.launch;
             if (!rush && now-att.lastHitAt < MELEE_CD) continue;
             att.lastHitAt=now;
-            const power=rush?13:now<att.giantUntil?9.5:4.6;
+            const warp=now<att.portalStrike;
+            if(warp) {
+              att.portalStrike=0;
+              if(!headlessMode)vfxShock(def.x,def.y,8,58,'#67e8f9',15,12);
+            }
+            const power=rush?13:warp?10:now<att.giantUntil?9.5:4.6;
             const phaseMult=currentPhase===3?1.25:1;
             if (rush) {
               att.dash=null;
@@ -6286,7 +6326,7 @@
                 vfxKick(def.x,def.y,Math.atan2(ny*s,nx*s),now,1.24);
               }
             }
-            applyDamage(att,def,(rush?10:MELEE_DMG)*phaseMult,nx*s*power,ny*s*power,now,null,null,Math.max(0,-rv));
+            applyDamage(att,def,((rush?10:now<att.giantUntil?5:MELEE_DMG)+(warp?4:0))*phaseMult,nx*s*power,ny*s*power,now,null,null,Math.max(0,-rv));
           }
         }
       }
@@ -8043,6 +8083,11 @@
       }
       if(fuse?.holder===f) {
         const left=Math.max(0,(fuse.end-now)/5000), pulse=moving?0.65+0.35*Math.cos(85*(1-left)**2):0.7;
+        const pass=(now-fuse.passedAt)/320;
+        if(moving && pass>=0 && pass<1){
+          ctx.strokeStyle='rgba(255,224,188,'+(1-pass)+')';ctx.lineWidth=3;
+          ctx.beginPath();ctx.arc(0,0,r+7+pass*21,0,Math.PI*2);ctx.stroke();
+        }
         lightAt(0,0,r*5,r*5,'#ff173e',pulse);
         ctx.lineWidth=6;ctx.strokeStyle='#490319';ctx.beginPath();ctx.arc(0,0,r+6,0,Math.PI*2);ctx.stroke();
         ctx.lineWidth=3;ctx.strokeStyle='#ffb1ae';ctx.beginPath();ctx.arc(0,0,r+6,-Math.PI/2,2*Math.PI*left-Math.PI/2);ctx.stroke();
@@ -9644,7 +9689,8 @@
       const delta=Math.min(Math.max(0,cur-(lastReal||cur)),250);
       lastReal=cur;
       if (!paused) {
-        acc+=delta;
+        // Only slow presentation. Each fixed simulation step keeps its normal duration.
+        acc+=delta*(running && !pendingResult && simTime<prizeSpotlightUntil ? .6 : 1);
         while (acc>=STEP) {
           simTime+=STEP;
           updateSimulation(simTime);
