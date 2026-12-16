@@ -452,6 +452,64 @@ async function checkLayout(browser, url, label, options) {
   } finally { await context.close(); }
 }
 
+async function checkGuide(browser,url) {
+  for(const options of [{viewport:{width:1440,height:900}},devices['iPhone 13']]){
+    const page=await browser.newPage({...options,reducedMotion:'reduce'});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    try{
+      await page.goto(url);
+      await page.click('#foldHeadMap');
+      await page.click('#btnMapPicker');
+      assert.equal(await page.locator('#mapTiles .map-exclusive canvas').count(),8);
+      assert.ok(await page.evaluate(()=>MAP_ORDER.every(key=>{
+        const badge=document.querySelector('#mapTiles [data-map="'+key+'"] .map-exclusive');
+        return badge?.textContent.includes(mapDrops[key].label) && badge.scrollWidth<=badge.clientWidth+1;
+      })));
+      await page.click('#mapTiles [data-map="lava"]');
+      await page.click('.guide-links button:first-child');
+      await page.click('.about-facts .catalog-link');
+      await page.waitForFunction(()=>document.activeElement.id==='itemsTitle');
+      const search=page.locator('#itemSearch');
+      await search.fill('용암');
+      await page.waitForSelector('[data-item="phoenix"] canvas');
+      assert.equal(await page.locator('.catalog-entry:visible').count(),1);
+      assert.match(await page.locator('.catalog-entry:visible').textContent(),/불사조.*용암 분화구.*불길/);
+      await search.fill('체력회복없는검색');
+      assert.ok(await page.locator('#itemNotice').isVisible());
+      await search.fill('광 폭 화');
+      assert.match(await page.locator('.catalog-entry:visible').textContent(),/4\.2초.*1\.5배/);
+      await search.fill('회복');
+      assert.equal(await page.locator('.catalog-entry:visible').count(),3);
+      await search.fill('');
+      assert.equal(await page.locator('#itemGroups details[open]').count(),1);
+      for(let i=1;i<5;i++)await page.locator('#itemGroups summary').nth(i).click();
+      await page.waitForFunction(()=>document.querySelectorAll('.catalog-entry canvas').length===ITEM_TYPES.length);
+      const guide=await page.evaluate(()=>{
+        const rows=[...document.querySelectorAll('.catalog-entry')];
+        return [
+          [...document.querySelectorAll('.catalog-grid')].map(group=>group.children.length),
+          ITEM_TYPES.every(it=>{
+            const card=rows.find(row=>row.dataset.item===it.type);
+            const icon=card?.querySelector('canvas');
+            return card?.textContent.includes(it.label) && (!it.map||card.textContent.includes(MAP_CONFIGS[it.map].name))
+              && card.querySelector('.catalog-effect').textContent.length>0 && card.scrollWidth<=card.clientWidth+1
+              && icon?.getContext('2d').getImageData(0,0,128,128).data.some(x=>x!==0);
+          }),
+          mapChoice, running
+        ];
+      });
+      assert.deepEqual(guide,[[5,7,5,2,8],true,'lava',false]);
+      await page.locator('.about-faq details').filter({has:page.locator('.catalog-link')}).locator('summary').click();
+      await page.click('.about-faq .catalog-link');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'itemsTitle');
+      assert.deepEqual(errors,[]);
+    }finally{await page.close();}
+  }
+  console.log('PASS item guide and map exclusives');
+}
+
 async function checkQuickPrize(browser,url) {
   const page=await browser.newPage();
   const errors=[];
@@ -605,6 +663,7 @@ async function checkRules(browser, url) {
   try {
     browser = await chromium.launch({ headless: true });
     for (const [label, options] of layouts) await checkLayout(browser, url, label, options);
+    await checkGuide(browser,url);
     await checkQuickPrize(browser,url);
     await checkRules(browser, url);
     await checkSound(browser,url);

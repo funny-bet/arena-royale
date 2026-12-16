@@ -470,6 +470,32 @@
     .about-steps li{counter-increment:guide-step;}
     .about-steps h4::before{content:"0" counter(guide-step);font-size:.74rem;font-weight:800;color:var(--accent);border:1px solid var(--line-2);border-radius:6px;padding:2px 6px;flex:none;}
 
+    .catalog-link{padding:0;font:inherit;font-weight:650;color:var(--accent);background:none;border:0;cursor:pointer;}
+    .catalog-link:hover{text-decoration:underline;}
+    .about-facts .catalog-link{border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;font-size:.82rem;background:var(--panel-2);}
+    .catalog-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:30px 0 8px;}
+    .catalog-bar h3{margin:0;scroll-margin-top:20px;}
+    #itemsTitle:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
+    #itemTotal{color:var(--accent);font-size:.88rem;margin-left:4px;}
+    .catalog-search{position:relative;display:block;width:260px;max-width:100%;}
+    .catalog-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;fill:none;stroke:var(--muted);stroke-width:2;pointer-events:none;}
+    .catalog-search input{width:100%;appearance:none;font:inherit;font-size:16px;min-height:42px;padding:6px 10px 6px 38px;color:var(--text);background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;}
+    .catalog-search input::placeholder{color:var(--muted);font-size:.86rem;}
+    .catalog-note{font-size:.86rem;margin-bottom:14px;}
+    #itemGroups{display:grid;gap:8px;}
+    #itemGroups summary{gap:9px;min-height:50px;}
+    .catalog-tier{color:var(--tier);font-weight:750;}
+    .catalog-count,.catalog-odds{font-weight:500;font-size:.8rem;color:var(--ui-secondary);}
+    .catalog-odds{margin-left:auto;}
+    .catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0 10px 10px;}
+    .catalog-entry:not([hidden]){display:flex;gap:9px;align-items:center;padding:12px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);}
+    .catalog-icon{width:48px;height:48px;flex:none;}
+    .catalog-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;color:var(--text);font-weight:750;font-size:.94rem;}
+    .catalog-map{font-size:.76rem;color:var(--map-tint);font-weight:600;}
+    .catalog-effect{display:block;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;font-size:.84rem;margin-top:2px;}
+    #itemNotice:not(:empty){padding:22px 10px;text-align:center;}
+    @media (max-width: 860px) {.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media (max-width: 600px) {.catalog-grid{grid-template-columns:minmax(0,1fr);}.catalog-search{width:100%;}.catalog-odds{font-size:.76rem;}}
     .about-faq{display:grid;gap:7px;}
     .about details{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;min-width:0;}
     .about summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:var(--text);font-weight:650;padding:12px 15px;line-height:1.45;word-break:keep-all;}
@@ -639,6 +665,9 @@
     .map-dialog .map-choice-text { display: flex; justify-content: space-between; align-items: center; gap: 4px; color: var(--map-color); }
     .map-dialog .map-choice-text strong { font-weight: 700; }
     .map-dialog .map-check { flex: none; color: var(--map-color); }
+    .map-exclusive{display:flex;align-items:center;gap:5px;margin-top:auto;color:var(--map-color);font-weight:650;font-size:var(--ui-small);line-height:1.35;word-break:keep-all;flex-wrap:wrap;}
+    .map-exclusive .catalog-icon{width:28px;height:28px;}
+    .map-exclusive small{color:var(--ui-secondary);font-size:.75rem;font-weight:500;}
     .map-dialog .map-mechanic { border-top: 1px solid var(--line); color: var(--text); }
     .map-dialog .map-detail { display: block; font-weight: 400; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
 
@@ -684,7 +713,7 @@
     .sidebar .support-note,.support-footer .feedback-row { font-size:.78rem; color:var(--ui-secondary); }
 
     .map-dialog-head h2 { font-size:1.3rem; letter-spacing:-.015em; }
-    .map-dialog-head p { margin-top: 3px;font-size:.875rem; color:var(--ui-secondary); }
+    .map-dialog-head p { margin-top:3px;font-size:.875rem;color:var(--ui-secondary);word-break:keep-all; }
     .map-dialog .map-close { width:40px; height:40px; flex:none; }
     .map-dialog .maps { grid-template-columns: repeat(2,minmax(0,1fr));gap:12px; }
     .map-dialog .map-card { border-color:var(--line-2); }
@@ -1031,10 +1060,10 @@
     .stage .reopen-btn,.stage .toast{font-size:var(--ui-small);}
     .stage .reopen-btn{padding:8px 13px;max-width:calc(100% - 16px);}
     .map-dialog,.record-dialog{padding:var(--ui-dialog-pad);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;}
-    .map-dialog .map-card{padding:var(--ui-gap);gap:var(--ui-gap);min-width:0;}
+    .map-dialog .map-card{padding:var(--ui-gap);gap:clamp(5px,1vh,8px);min-width:0;}
     .map-dialog .map-detail,.map-dialog .map-mechanic{font-size:var(--ui-small);line-height:1.55;overflow-wrap:anywhere;}
     .map-dialog .map-choice-text,.record-mode strong{font-size:var(--ui-font);}
-    .map-dialog .map-preview{height:clamp(54px,10vh,84px);}
+    .map-dialog .map-preview{height:clamp(50px,8vh,80px);}
     .map-dialog .map-card[data-map="random"] .map-preview{height:42px;}
     .map-dialog .map-close,.record-heading .icon-btn{width:var(--ui-control);height:var(--ui-control);}
     .record-mode{padding:var(--ui-gap);gap:var(--ui-gap);}
@@ -1555,7 +1584,7 @@
       </div>
       </div>
       <dialog id="mapDialog" class="map-dialog" aria-labelledby="mapDialogTitle">
-        <div class="map-dialog-head"><div><h2 id="mapDialogTitle">아레나 선택</h2><p>전장마다 다른 위험과 역전의 기회가 있습니다.</p></div><button type="button" class="icon-btn map-close" aria-label="아레나 선택 닫기" onclick="closeMapPicker()">×</button></div>
+        <div class="map-dialog-head"><div><h2 id="mapDialogTitle">아레나 선택</h2><p>위험 요소와 전용 아이템을 확인하세요.</p></div><button type="button" class="icon-btn map-close" aria-label="아레나 선택 닫기" onclick="closeMapPicker()">×</button></div>
         <div class="maps" id="mapTiles"></div>
       </dialog>
     </aside>
@@ -1664,7 +1693,7 @@
     <div class="about-in">
       <h2 id="aboutTitle" tabindex="-1">아레나 배틀로얄 — 이름만 넣으면 끝나는 내기·추첨 게임</h2>
       <p class="about-lead">커피 내기, 점심 내기, 발표 순서 정하기, 청소 당번 뽑기, 경품 추첨, 팀 나누기까지. 이름을 입력하고 <b>대결 시작</b>을 누르면 캐릭터들이 아레나에서 싸우고, 탈락 순서대로 순위가 정해집니다. 설치나 로그인 없이 무료로 즐겨 보세요.</p>
-      <div class="about-facts"><span>2~30명 참가</span><span>8개 아레나</span><span>3가지 당첨 방식</span><span>12종 캐릭터 도형</span></div>
+      <div class="about-facts"><span>2~30명 참가</span><span>8개 아레나</span><button type="button" class="catalog-link" onclick="openGuideSection('itemsTitle')">아이템 도감 ↓</button><span>3가지 당첨 방식</span><span>12종 캐릭터 도형</span></div>
 
       <h3>이럴 때 쓰세요</h3>
       <div class="about-grid">
@@ -1680,7 +1709,7 @@
       <div class="about-grid">
         <article class="about-card about-mode-champion"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 4 5 5-7 5 7 4-5-2 13H5z"/></svg>챔피언</h4><p>끝까지 살아남은 1명이 승리합니다. 한턱 쏘기나 1등 상품을 정할 때 좋습니다.</p></article>
         <article class="about-card about-mode-team"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>팀전</h4><p>랜덤 또는 직접 지정으로 두 팀을 편성합니다. 인원이 적은 팀은 체력·공격력 보정을 받습니다.</p></article>
-        <article class="about-card about-mode-rank"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>순위 지정</h4><p>당첨 인원과 원하는 등수를 각각 선택합니다. 예: 1등·3등·5등 동시 당첨.</p></article>
+        <article class="about-card about-mode-rank"><h4><svg class="about-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>순위 지정</h4><p>첫 탈락자를 뽑거나 1등·3등·5등처럼 여러 등수를 함께 선택할 수 있습니다.</p></article>
       </div>
 
       <h3>8개의 개성 있는 아레나</h3>
@@ -1696,29 +1725,38 @@
         <article class="about-map" data-about-map="compress"><div class="about-map-art" aria-hidden="true"></div><div class="about-map-copy"><h4>압축 박스</h4><p>사각형 · 안전구역 압축</p></div></article>
       </div>
 
+      <div class="catalog-bar">
+        <h3 id="itemsTitle" tabindex="-1">아이템 도감 <span id="itemTotal"></span></h3>
+        <label class="catalog-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="itemSearch" aria-label="아이템 이름, 효과, 아레나 검색" placeholder="이름, 효과, 아레나 검색" autocomplete="off" maxlength="48" aria-controls="itemGroups">
+        </label>
+      </div>
+      <p class="catalog-note">먼저 닿은 캐릭터가 아이템을 얻습니다. 보석 수는 등급을, 날개는 아레나 전용 아이템을 뜻합니다.</p>
+      <div id="itemGroups"></div>
+      <div id="itemNotice" role="status"></div>
+
       <h3 id="gameGuideTitle" tabindex="-1">사용 방법</h3>
       <ol class="about-grid about-steps">
-        <li class="about-card"><h4>참가자 입력</h4><p>2~30명의 이름을 쉼표, 줄바꿈 또는 띄어쓰기로 구분해 입력합니다. 30명이 넘는 명단을 붙여 넣으면 앞의 30명만 들어갑니다. 빈칸이면 샘플 4명으로 체험할 수 있습니다.</p></li>
+        <li class="about-card"><h4>참가자 입력</h4><p>이름은 쉼표나 줄바꿈으로 구분하세요. 둘 다 없으면 띄어쓰기로 나눕니다. 빈칸으로 시작하면 샘플 4명이 대결합니다.</p></li>
         <li class="about-card"><h4>게임 설정</h4><p>당첨 방식과 아레나를 선택합니다. 순위 지정은 당첨 인원을 먼저 정한 후 등수를 선택하세요.</p></li>
-        <li class="about-card"><h4>대결 시작</h4><p>경기 중 캐릭터나 참가자 카드를 누르면 강조되고, 다시 누르면 해제됩니다. 결과는 글이나 이미지로 공유할 수 있습니다. PC에서는 Enter로 시작, Space로 일시정지, 결과 화면에서 R로 다시 대결합니다.</p></li>
+        <li class="about-card"><h4>대결 시작</h4><p>대결 시작을 누르면 자동으로 전투가 진행됩니다. 결과는 글이나 이미지로 공유할 수 있습니다. PC에서는 Enter로 시작, Space로 일시정지, 결과 화면에서 R로 다시 대결합니다.</p></li>
       </ol>
 
       <h3 id="faqTitle" tabindex="-1">자주 묻는 질문</h3>
       <div class="about-faq">
-        <details id="comebackGuide"><summary>역전 규칙은 어떻게 적용되나요?</summary><p>개인전 기준 체력 1위는 받는 피해 <b>+15%</b>, 체력 35% 미만은 공격 피해 <b>1.35배</b>가 적용됩니다. 마지막 1:1에서는 받는 피해가 줄어 결투가 몇 초 더 이어집니다. 팀전은 인원이 적은 팀의 체력·공격력을 맵별로 보정해 두 팀의 승률을 맞춥니다. </p></details>
-        <details><summary>아이템은 어떤 효과가 있나요?</summary>
-          <p>테두리 색과 아래 보석 수로 등급을 구분합니다. 날개가 달리면 그 맵에서만 나오는 아이템입니다.</p>
-          <p><b>일반 · 초록 1개 (55%)</b><br>보호막은 체력 회복과 피해 방어, 광폭화는 공격과 이동 강화, 충격파는 주변 적 밀어내기, 서리는 감속 효과입니다. 미스터리는 공용 일반·희귀 효과 중 하나를 발동합니다.</p>
-          <p><b>희귀 · 파랑 2개 (30%)</b><br>번개는 적 두 명까지 이어지고 흡혈은 가한 피해의 일부를 회복합니다. 반사막은 피해 일부를 돌려주고 혜성 돌진은 상대를 향해 돌진합니다. 자석은 아이템을 끌어당기고 유령화는 잠시 충돌과 공격을 피합니다. 위치 교환은 적과 자리를 바꿉니다.</p>
-          <p><b>영웅 · 보라 3개 (12%)</b><br>체력 교환은 남은 체력 비율을 맞바꿉니다. 분신은 두 개의 잔상으로 공격하고 거대화는 밀어내는 힘을 높입니다. 회오리는 끌어당긴 뒤 밀어냅니다. 시한폭탄은 부딪힌 적에게 넘어가며 최초 획득 5초 뒤에 터집니다.</p>
-          <p><b>전설 · 금색 4개 (3%)</b><br>시간 역행은 3초 전 위치로 돌아가 잃은 체력을 최대 25까지 회복합니다. 유성우는 예고 지점에 운석 3개를 떨어뜨립니다.</p>
-          <p><b>맵 전용 · 희귀의 1/3</b><br>네온의 프리즘은 세 갈래 광선, 용암의 불사조는 불길, 빙판의 빙결 폭풍은 전체 적 감속, 우주의 초신성은 적 전체 밀어내기 효과입니다. 차원 분신은 포털에서 나타나고 공중 부양은 무너진 발판을 건넙니다. 과부하는 전기 감옥에 닿은 적에게 추가 피해를 주고 강철화는 압축 박스의 장외 피해와 밀림을 줄입니다.</p>
-        </details>
-        <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원 차이에 따른 보정이 적용됩니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
+        <details><summary>아이템은 언제 얻고, 효과는 어디서 보나요?</summary><p>등장 예고가 끝나면 먼저 닿은 캐릭터가 획득합니다. 평소에는 0.9초, 중앙 보급 때는 1.3초 후부터 획득할 수 있습니다. <button type="button" class="catalog-link" onclick="openGuideSection('itemsTitle')">아이템 도감 보기 ↑</button></p></details>
+        <details><summary>아레나 전용 아이템도 희귀 등급인가요?</summary><p>네. 희귀 등급이 뽑히면 1/3 확률로 현재 아레나의 전용 아이템이 나옵니다. 어떤 아이템이 나오는지는 아레나 선택 화면에서 확인하세요.</p></details>
+        <details><summary>꼴찌가 커피를 사기로 했다면 어떻게 설정하나요?</summary><p><b>순위 지정 → 당첨 인원 1명 → 꼴찌(첫 탈락)</b>를 선택하세요. 참가자를 추가해도 꼴찌가 당첨됩니다. 등수를 직접 누르면 그 등수로 고정됩니다.</p></details>
+        <details><summary>당첨자가 정해지면 바로 확인할 수 있나요?</summary><p>선택한 등수가 모두 확정되면 경기 중에도 <b>결과 바로 보기</b>로 당첨자를 확인하고 복사할 수 있습니다. 경기는 계속되며 전체 순위는 종료 후에 나옵니다.</p></details>
+        <details><summary>내 캐릭터는 어떻게 찾나요?</summary><p>캐릭터나 이름표, 참가자 카드를 누르면 해당 캐릭터가 강조됩니다. 한 번 더 누르면 해제됩니다. 관전 표시라 경기 결과에는 영향을 주지 않습니다.</p></details>
+        <details id="comebackGuide"><summary>왕관은 누구에게 생기나요?</summary><p>개인전에서 체력이 가장 높은 캐릭터에게 왕관이 생깁니다. 왕관을 쓰면 상대에게 받는 공격 피해가 <b>15% 증가</b>합니다. 체력이 35% 미만인 캐릭터는 공격 피해가 <b>1.35배</b>로 늘어납니다.</p></details>
+        <details><summary>배경음악과 효과음을 따로 조절할 수 있나요?</summary><p>PC에서는 스피커 옆 조절 버튼, 모바일에서는 더보기 메뉴의 <b>소리 설정</b>을 여세요. 음악과 효과음을 각각 조절할 수 있습니다. 스피커 버튼으로 두 소리를 한 번에 끄거나 다시 켤 수 있습니다.</p></details>
+        <details><summary>결과는 공정한가요?</summary><p>시작 위치와 경기 진행 요소는 무작위로 결정되며 당첨자는 경기 결과에 따라 정해집니다. 팀전에서는 인원이 적은 팀의 체력과 공격력을 보정합니다. 참가자별 당첨 확률이 동일하다고 보증하지 않습니다.</p></details>
         <details><summary>한 사람이 여러 번 참가할 수 있나요?</summary><p>이름 뒤에 *숫자를 붙이면 됩니다. 예를 들어 <b>민수*2</b>라고 쓰면 민수가 두 번 참가합니다.</p></details>
-        <details><summary>같은 참가자로 다시 하려면 어떻게 공유하나요?</summary><p>링크 복사 버튼을 누르면 명단과 설정이 포함된 링크가 복사됩니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
+        <details><summary>같은 참가자로 다시 하려면 어떻게 공유하나요?</summary><p><b>링크 복사</b>로 명단과 설정을 공유하세요. 링크를 열어 새로 대결하면 결과는 달라질 수 있습니다. 링크를 받은 사람이 명단을 볼 수 있으며, 공유 링크는 암호화되지 않습니다.</p></details>
         <details><summary>휴대폰에서도 되나요?</summary><p>네. 별도 앱 없이 모바일 브라우저에서 그대로 실행됩니다.</p></details>
-        <details><summary>최대 몇 명까지 참가할 수 있나요?</summary><p>최대 30명까지 참가할 수 있습니다. 경기 시작 시 참가 인원에 따라 캐릭터 크기가 자동으로 조절됩니다.</p></details>
+        <details><summary>최대 몇 명까지 참가할 수 있나요?</summary><p>2~30명이 참가할 수 있습니다. 30명을 넘겨 붙여 넣으면 앞의 30명만 참가합니다. 번호가 붙은 목록은 줄 앞의 ‘1. ’, ‘2) ’ 같은 표시를 자동으로 지웁니다.</p></details>
         <details><summary>캐릭터 색상이나 도형에 따라 유리한가요?</summary><p>아니요. 12가지 도형과 색상은 시각적인 구분 용도이며, 도형이나 색상에 따른 능력치 차이는 없습니다.</p></details>
         <details><summary>대결 영상을 저장할 수 있나요?</summary><p>녹화를 지원하는 브라우저에서 경기 영상을 녹화하고 파일로 저장할 수 있습니다. 지원되는 녹화 방식과 파일 형식은 브라우저에 따라 다릅니다.</p></details>
         <details><summary>참가자 명단은 서버에 저장되나요?</summary><p>게임 전용 서버에 명단을 업로드하지 않습니다. 명단은 브라우저에 저장될 수 있으며 공유 링크에 포함될 수 있으니 닉네임 사용을 권장합니다.</p></details>
@@ -1730,6 +1768,11 @@
         <table aria-labelledby="updateGuideTitle">
           <thead><tr><th scope="col">날짜</th><th scope="col">업데이트 내용</th></tr></thead>
           <tbody>
+            <tr><th scope="row"><time datetime="2026-12-16">2026.12.16</time></th><td><ul>
+              <li>아이템 도감과 아레나별 전용 아이템 안내 추가</li>
+              <li>소규모 대결 속도와 맵별 음악 개선, 모바일 시작 버튼 고정</li>
+              <li>꼴찌 자동 선택과 경기 중 당첨 결과 확인 지원</li>
+            </ul></td></tr>
             <tr><th scope="row"><time datetime="2026-12-11">2026.12.11</time></th><td><ul>
               <li>아레나 추가 및 전투 연출 개선</li>
               <li>캐릭터 디자인 및 참가 인원 조정</li>
@@ -1843,6 +1886,92 @@
       ['echo','차원 분신','#ee93ff',1,'rift'], ['levitate','공중 부양','#ffda82',1,'collapse'],
       ['overload','과부하','#59ffcf',1,'prison'], ['steel','강철화','#ffc888',1,'compress']
     ].map(([type,label,color,tier,map])=>({ type,label,color,tier,map }));
+    const ITEM_GUIDE = {
+      shield:'체력을 최대 15 회복하고 3.5초간 피해를 막습니다.',
+      rage:'4.2초간 공격 피해가 1.5배로 늘고 더 빠르게 움직입니다.',
+      bomb:'주변 적에게 피해를 주고 바깥으로 밀어냅니다.',
+      frost:'1.5초간 주변 적의 움직임을 늦춥니다.',
+      mystery:'공용 일반·희귀 아이템 중 하나의 효과가 무작위로 발동합니다.',
+      chain:'가까운 적부터 최대 2명에게 번개가 이어집니다.',
+      drain:'4초간 가한 피해의 35%만큼 체력을 회복합니다(최대 14).',
+      mirror:'3.2초간 직접 받은 공격 피해의 45%를 상대에게 돌려줍니다.',
+      dash:'가장 가까운 적에게 돌진해 강하게 밀어냅니다.',
+      magnet:'4.2초간 주변에서 획득 가능한 아이템을 끌어당깁니다.',
+      ghost:'1.9초간 충돌과 상대 공격을 피합니다. 지형 피해는 받습니다.',
+      blink:'가장 가까운 적과 위치를 맞바꿉니다.',
+      swap:'남은 체력 비율이 가장 높은 적과 교환합니다. 내가 가장 높으면 가장 낮은 적과 바꿉니다.',
+      clone:'분신 둘이 최대 4초간 적을 쫓아 각각 한 번씩 공격합니다.',
+      giant:'4초간 몸이 커져 적을 더 멀리 밀어냅니다. 최고 속도는 낮아집니다.',
+      vortex:'주변 적을 중심으로 끌어당긴 뒤 바깥으로 밀어냅니다.',
+      fuse:'부딪힌 적에게 폭탄이 넘어갑니다. 처음 얻은 지 5초 뒤 소지자가 피해를 받습니다.',
+      rewind:'3초 전 위치로 돌아가 그동안 잃은 체력을 최대 25 회복합니다.',
+      meteor:'적의 이동 경로에 떨어질 곳을 표시한 뒤 운석 3개를 떨어뜨립니다.',
+      prism:'가장 가까운 적을 향해 세 갈래 광선을 쏩니다.',
+      phoenix:'3.8초간 지나간 자리에 적에게 피해를 주는 불길을 남깁니다.',
+      blizzard:'1.35초간 모든 적의 움직임을 늦춥니다.',
+      nova:'모든 적에게 피해를 주고 멀리 밀어냅니다.',
+      echo:'두 포털에서 분신이 나와 최대 4초간 적을 추격해 공격합니다.',
+      levitate:'5.5초간 무너진 바닥 위를 피해 없이 건넙니다.',
+      overload:'5초간 전기 경계에 닿은 적에게 추가 피해를 줍니다.',
+      steel:'5초간 안전 구역 밖에서 받는 피해가 55% 줄고 덜 밀려납니다.'
+    };
+    function renderItemGuide(){
+      const root=$('itemGroups'), input=$('itemSearch');
+      if(!root||!input)return;
+      setText('itemTotal',ITEM_TYPES.length+'종');
+      const normalize=s=>s.replace(/\s/g,'').toLowerCase();
+      const groups=[...tierPools,MAP_ORDER.map(key=>mapDrops[key])].map((items,i)=>{
+        const tier=ITEM_TIERS[i], label=tier?tier.label:'아레나 전용';
+        const section=el('details'), heading=el('summary'), grid=el('ul','catalog-grid');
+        section.style.setProperty('--tier',tier?tier.color:ITEM_TIERS[1].color);
+        const count=el('span','catalog-count',items.length+'종');
+        const note=tier?(i===1?'전용 포함 ':'등장 ')+tier.chance+'%':'희귀에 포함';
+        heading.append(el('span','catalog-tier',label),count,el('span','catalog-odds',note));
+        const rows=items.map(it=>{
+          const row=el('li','catalog-entry'), copy=el('div'), name=el('span','catalog-name',it.label);
+          const map=MAP_CONFIGS[it.map];
+          if(map){
+            name.style.setProperty('--map-tint',map.ring);
+            name.append(el('span','catalog-map',map.name));
+          }
+          row.dataset.item=it.type;
+          copy.append(name,el('span','catalog-effect',ITEM_GUIDE[it.type]));
+          row.append(copy);grid.append(row);
+          const terms=normalize([it.label,ITEM_GUIDE[it.type],label,ITEM_TIERS[it.tier].label,map?.name].join(' '));
+          return {row,it,terms};
+        });
+        section.append(heading,grid);
+        section.addEventListener('toggle',function paint(){
+          if(!section.open)return;
+          for(const {row,it} of rows)row.prepend(guideIcon(it));
+          section.removeEventListener('toggle',paint);
+        });
+        section.open=i===0;
+        root.append(section);
+        return {section,rows,count};
+      });
+      let saved;
+      input.addEventListener('input',()=>{
+        const q=normalize(input.value);
+        if(q&&!saved)saved=groups.map(g=>g.section.open);
+        let total=0;
+        groups.forEach(({rows,section,count},i)=>{
+          let n=0;
+          for(const {row,terms} of rows){
+            row.hidden=!terms.includes(q);
+            if(!row.hidden)n++;
+          }
+          total+=n;
+          count.textContent=n+'종';
+          section.hidden=!n;
+          if(q)section.open=n>0;
+          else if(saved)section.open=saved[i];
+        });
+        if(!q)saved=null;
+        setText('itemNotice',total?'':'일치하는 아이템이 없습니다. 다른 이름이나 효과로 검색해 보세요.');
+      });
+    }
+
     const itemById = Object.fromEntries(ITEM_TYPES.map(s=>[s.type,s]));
     const tierPools = ITEM_TIERS.map((_,i)=>ITEM_TYPES.filter(s=>!s.map && s.tier===i));
     const mapDrops = Object.fromEntries(ITEM_TYPES.filter(s=>s.map).map(s=>[s.map,s]));
@@ -3463,7 +3592,7 @@
       return icon;
     }
 
-    function renderMapTiles() {
+    function renderMapTiles(showDrops=false) {
       const picker = $('btnMapPicker');
       if (picker) picker.dataset.map = mapChoice;
       setText('mapPickerName', mapChoice === 'random' ? '랜덤 아레나' : MAP_CONFIGS[mapChoice].name);
@@ -3505,6 +3634,11 @@
           mechanic.appendChild(el('span', '', details.headline));
           b.appendChild(mechanic);
           b.appendChild(el('span', 'map-detail', details.detail));
+          if(showDrops){
+            const it=mapDrops[k], label=el('span','map-exclusive');
+            label.append(guideIcon(it),el('small',null,'전용'),el('span',null,it.label));
+            b.append(label);
+          }
         }
         b.addEventListener('click', () => { selectMap(k); closeMapPicker(); setOpenSettingCards(['Map']); $('foldHeadMap')?.focus?.({preventScroll:true}); });
         box.appendChild(b);
@@ -3515,7 +3649,7 @@
       if (running || pendingResult) return;
       const dialog = $('mapDialog');
       if (!dialog || dialog.open) return;
-      renderMapTiles();
+      renderMapTiles(true);
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open','');
       $('btnMapPicker')?.setAttribute('aria-expanded','true');
@@ -7919,10 +8053,36 @@
       }
       badgeCache.set(id,c);return c;
     }
+    function guideIcon(it){
+      const canvas=el('canvas','catalog-icon');
+      canvas.setAttribute('aria-hidden','true');
+      canvas.width=canvas.height=128;
+      const g=canvas.getContext('2d');
+      if(g){
+        g.translate(64,64);
+        const scale=it.map?1.96:2.55;
+        g.scale(scale,scale);
+        drawDropIcon(g,it);
+      }
+      return canvas;
+    }
+    function drawDropIcon(g,it){
+      const tier=it.tier, col=ITEM_TIERS[tier].color, s=43+tier*2;
+      if(it.map){
+        const hue=MAP_CONFIGS[it.map].ring;
+        for(const d of [-1,1])facet(g,[d*16,4,d*31,-9,d*27,2,d*17,9],hue,'#eaffff',0.8);
+      }
+      const icon=itemGlyph(it);
+      if(icon)g.drawImage(icon,-s/2,-s/2,s,s);
+      for(let k=0;k<tier+1;k++){
+        const dx=(k-tier/2)*6;
+        facet(g,[dx,17,dx+2.3,20,dx,23,dx-2.3,20],col,'#111426',0.6);
+      }
+    }
     function drawDrop(it,x,y,now) {
       const tier=it.tier, col=ITEM_TIERS[tier].color;
       const moving=!calmMotion() && !stageArea.classList.contains('visual-lite');
-      const t=moving?now/540:0, s=43+tier*2;
+      const t=moving?now/540:0;
       ctx.save();ctx.translate(x,y);
       lightAt(0,0,67+tier*13,67+tier*13,col,tier>=2?0.72:tier===1?0.31:0.14);
       if(tier>=2){
@@ -7936,16 +8096,7 @@
           ctx.fillRect(Math.sin(k*2+t)*17,-h*a,1.8,5);
         }
       }
-      if(it.map){
-        const hue=MAP_CONFIGS[it.map].ring;
-        for(const d of [-1,1])facet(ctx,[d*16,4,d*31,-9,d*27,2,d*17,9],hue,'#eaffff',0.8);
-      }
-      const icon=itemGlyph(it);
-      if(icon)ctx.drawImage(icon,-s/2,-s/2,s,s);
-      for(let k=0;k<tier+1;k++){
-        const dx=(k-tier/2)*6;
-        facet(ctx,[dx,17,dx+2.3,20,dx,23,dx-2.3,20],col,'#111426',0.6);
-      }
+      drawDropIcon(ctx,it);
       if(tier===3)drawGlint(0,-16,col,48,0.72+Math.sin(t)*0.23);
       ctx.restore();
     }
@@ -9488,6 +9639,7 @@
     if (typeof ResizeObserver==='function' && $('matchHud')) new ResizeObserver(updateHudSpacing).observe($('matchHud'));
     renderMapTiles();
     renderAboutMaps();
+    renderItemGuide();
     restoreSettings();
     setHudMap(mapChoice==='random'?'🎲 랜덤 맵':MAP_CONFIGS[mapChoice].name, mapChoice);
     // A fresh visit starts in champion mode with the roster open, so names can go in and the match can start right away.
