@@ -111,6 +111,15 @@ async function checkMaps(browser,url) {
         if(labels.join()!==fieldItems.map(it=>it.label).join() || icons!==fieldItems.length)throw Error('missing item label at '+age);
         if(crowns!==1 || watchTargets.length!==12 || watchTargets.some(t=>t.ty>=t.y-t.r))throw Error('fighter label flipped at '+age);
       }
+      const pair=fighters.slice(0,2);
+      pair.forEach((f,i)=>{f.x=i*5;f.y=0;f.name=['민수','지우'][i];});
+      planNameLabels(pair,simTime);
+      if(Math.abs(pair[1]._nameX-pair[0]._nameX)<(pair[0]._lw+pair[1]._lw)/2)throw Error('duel label overlap');
+      for(let i=0;i<100;i++){
+        leader.hop=9;
+        updateHop(leader,simTime+i*STEP,-WORLD_R);
+        if(!Number.isFinite(leader.z)||leader.z>59)throw Error('stacked hop');
+      }
       return [fighters.length,writes,labels];
     });
     assert.deepEqual(results,[12,0,['불사조','시한폭탄','유성우']],'stable toast and persistent item labels');

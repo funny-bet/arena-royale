@@ -8207,7 +8207,9 @@
       ctx.font=`800 ${11.5*lab}px 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
       ctx.textAlign='center';ctx.textBaseline='middle';
       for(const {it,x,y,w,h} of tags){
-        roundRect(x-w/2,y-h/2,w,h,h/2);
+        ctx.fillStyle=ITEM_TIERS[it.tier].color;
+        ctx.beginPath();ctx.moveTo(x,y-h/2-4*lab);ctx.lineTo(x-4*lab,y-h/2);ctx.lineTo(x+4*lab,y-h/2);ctx.fill();
+        roundRect(x-w/2,y-h/2,w,h,4*lab);
         ctx.fillStyle='rgba(3,6,14,0.93)';ctx.fill();
         ctx.lineWidth=1.2*lab;ctx.strokeStyle=ITEM_TIERS[it.tier].color;ctx.stroke();
         ctx.fillStyle='#f8fafc';ctx.fillText(it.label,x,y+0.5*lab,w-8*lab);
@@ -8334,16 +8336,43 @@
       const priority=f=>f===watched?2:f.id===crown.id?1:0;
       // Resolve the selected fighter first, then the leader and stable spawn order.
       const order=list.slice().sort((a,b)=>priority(b)-priority(a)||a.id-b.id);
-      for(const f of order){
+      const rows=order.map(f=>{
         const key=f.name+'|'+fontKey;
         if(f._lwKey!==key){f._lw=ctx.measureText(f.name).width;f._lwKey=key;}
-        const r=f.r, w=Math.max(r*2.3,(small?34:28)*lab,Math.min(108*lab,f._lw))+4*lab;
-        const x=Math.max(left+w/2,Math.min(right-w/2,f.x)), y=fighterScreenY(f,now);
-        f._nameX=x;
+        const r=f.r,w=Math.max(r*2.3,(small?34:28)*lab,Math.min(108*lab,f._lw))+4*lab;
+        const y=fighterScreenY(f,now),x=Math.max(left+w/2,Math.min(right-w/2,f.x));
+        return {f,r,w,x,y,anchor:x,base:y-r,half:Math.min(54*lab,f._lw/2)+3*lab};
+      });
+      // Keep the vertical anchor fixed. Separate close labels sideways, sharing
+      // the minimum displacement and returning smoothly after contact.
+      if(running && !pendingResult && list.length<=15){
+        const sorted=rows.slice().sort((a,b)=>a.anchor-b.anchor||a.f.id-b.f.id);
+        for(const a of rows){
+          const reach=Math.min(30*lab,a.half+8*lab);
+          a.lo=Math.max(left+a.w/2,a.anchor-reach);
+          a.hi=Math.min(right-a.w/2,a.anchor+reach);
+          a.x=Math.max(a.lo,Math.min(a.hi,a.anchor+(a.f._shift||0)*.70));
+        }
+        for(let pass=0;pass<4;pass++){
+          let changed=false;
+          for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length;j++){
+            const a=sorted[i],b=sorted[j],dy=Math.abs(a.base-b.base);
+            if(dy>=25*lab)continue;
+            const span=(a.half+b.half)*Math.min(1,(25-dy/lab)/7);
+            const need=span-(b.x-a.x);
+            if(need<=.01)continue;
+            const dx=Math.min(a.x-a.lo,Math.max(need/2,need-(b.hi-b.x)));
+            a.x-=dx;b.x=Math.min(b.hi,b.x+need-dx);changed=true;
+          }
+          if(!changed)break;
+        }
+      }
+      for(const {f,r,w,x,y,anchor} of rows){
+        f._nameX=x; f._shift=x-anchor;
         // Names, bars and crowns stay above the fighter, including at the edge of the arena.
         const crownPad=crown.id===f.id?16*lab:0;
         const box={x0:x-w/2,x1:x+w/2,y0:y-r-28*lab-crownPad,y1:y-r-3*lab};
-        f._labelDim=f!==watched && placed.some(b=>box.x0<b.x1 && box.x1>b.x0 && box.y0<b.y1 && box.y1>b.y0);
+        f._labelDim=list.length>15 && f!==watched && placed.some(b=>box.x0<b.x1 && box.x1>b.x0 && box.y0<b.y1 && box.y1>b.y0);
         if(!f._labelDim)placed.push(box);
         if(occupied){
           const pad=(f===watched?9:3)*lab+r*0.2;
@@ -8459,16 +8488,22 @@
       ctx.restore();
     }
 
+    // Derive one hop from match time. Repeated contacts cannot stack height.
+    function updateHop(f, now, top) {
+      if(f.hop>0 && f.hopAt==null && !calmMotion()){
+        f.hopAt=now; f.zv=Math.min(9,f.hop);
+      }
+      f.hop=0;
+      if(f.hopAt==null)return;
+      const t=(now-f.hopAt)/STEP+1, z=t*(f.zv-.375*(t-1));
+      f.z=Math.max(0,Math.min(z,f.y-f.r-top));
+      if(z<=0 || pendingResult || calmMotion()){
+        f.z=0; f.zv=0; f.hopAt=null;
+        if(!pendingResult && !calmMotion())rings.push({x:f.x,y:f.y+f.r*.6,r:f.r*.6,max:f.r*1.6,life:.7,color:'rgba(255,255,255,0.5)',w:3});
+      }
+    }
     function drawFighter(f, now) {
       const r = f.r;
-      if (f.hop > 0) { f.zv = Math.max(f.zv, f.hop); f.hop = 0; }
-      if (f.z > 0 || f.zv > 0) {
-        f.z += f.zv; f.zv -= 0.75;
-        if (f.z <= 0) {
-          f.z = 0; f.zv = 0;
-          if (!headlessMode) rings.push({ x: f.x, y: f.y + r * 0.6, r: r * 0.6, max: r * 1.6, life: 0.7, color: 'rgba(255,255,255,0.5)', w: 3 });
-        }
-      }
       const x = f.x, y = fighterScreenY(f, now);
       // 그림자 (공중에 뜨면 작고 옅어짐)
       const hk = Math.min(1, f.z / 40);
@@ -8643,6 +8678,11 @@
         watchTargets.push({f,x:(m.a*f.x+m.e)/dpr,y:(m.d*y+m.f)/dpr,r:r*m.a/dpr,
           tx:(m.a*x+m.e)/dpr,ty:(m.d*(ny-5*lab)+m.f)/dpr,w:Math.min(f._lw||bw,108*lab)*m.a/dpr+8});
       }
+      if(Math.abs(x-f.x)>r*.55){
+        ctx.save();ctx.beginPath();ctx.moveTo(x,by+bh);ctx.lineTo(f.x,y-r*.88);
+        ctx.strokeStyle='rgba(5,10,18,.95)';ctx.lineWidth=3*lab;ctx.stroke();
+        ctx.strokeStyle=f.color;ctx.lineWidth=1.4*lab;ctx.stroke();ctx.restore();
+      }
       ctx.fillStyle = 'rgba(3,6,14,0.94)';
       roundRect(x - bw / 2 - 1.5 * lab, by - 1.5 * lab, bw + 3 * lab, bh + 3 * lab, 3 * lab); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
@@ -8662,7 +8702,7 @@
       if(dimName)ctx.globalAlpha*=0.68;
       if(selected || running){
         roundRect(x-width/2-3*lab,ny-13.5*lab,width+6*lab,16*lab,4*lab);
-        ctx.fillStyle=selected?'#062639':small?'rgba(3,7,22,0.42)':'rgba(3,7,22,0.57)';ctx.fill();
+        ctx.fillStyle=selected?'#062639':small?'rgba(3,7,22,0.73)':'rgba(3,7,22,0.57)';ctx.fill();
         if(selected){ctx.strokeStyle='#9ffaff';ctx.lineWidth=1.15*lab;ctx.stroke();}
       }
       ctx.strokeStyle='rgba(3,6,14,0.94)';ctx.lineWidth=3.5*lab;
@@ -8678,7 +8718,7 @@
           ctx.save();
           ctx.strokeStyle = `rgba(244,63,94,${0.8 * (1 - t)})`;
           ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(x, y, r + 6 + t * 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(f.x, y, r + 6 + t * 22, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
         const crownY=ny-22*lab;
@@ -8996,6 +9036,11 @@
       ctx.textBaseline = 'middle';
       ctx.font = `800 ${base}px 'Pretendard', 'Apple SD Gothic Neo', sans-serif`;
       ctx.lineJoin = 'round';
+      if(hero && !countdown){
+        const w=Math.min(viewW*.76,ctx.measureText(text).width)+base*.85;
+        ctx.fillStyle='rgba(3,7,19,.79)';
+        roundRect(-w/2,-base*.78,w,base*(sub?1.98:1.56),base*.32);ctx.fill();
+      }
       ctx.lineWidth = base * 0.14;
       ctx.strokeStyle = 'rgba(3,6,14,0.85)';
       ctx.strokeText(text, 0, 0, viewW * 0.76);
@@ -9077,6 +9122,8 @@
       }
       ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * centerX, dpr * centerY);
 
+      const hopTop=((mobileArenaBounds?.top ?? labelTopPx)-centerY)/s+48/Math.max(worldScale,.45);
+      for(const f of alive)updateHop(f,now,hopTop);
       drawZone(now);
       drawFinalLighting(alive, now);
       if (!pendingResult) {
@@ -9094,6 +9141,8 @@
       if (pendingResult) drawFinish(alive, finish, now);
       const list=alive.slice().sort((a,b)=>a.y-b.y);
       if (!pendingResult) drawPowerActors(now);
+      const duel=running && !pendingResult && now>=countdownUntil && list.length===2;
+      if(duel)drawParticles();
       list.forEach((f) => drawFighter(f, now));
       watchTargets.length=0;
       // Example pieces are render-only: never part of fighters, rankings or matches.
@@ -9107,12 +9156,12 @@
         });
         ctx.restore();
       }
-      drawParticles();
+      if(!duel)drawParticles();
       drawFloatTexts();
       healthTags.length=0;
       const layout=planNameLabels(list,now);
       if(!pendingResult)drawItemLabels(layout.tags);
-      const duel=running && !pendingResult && now>=countdownUntil && list.length===2;
+
       if(duel || watched)list.forEach(f=>drawFocus(f,now,duel));
       for(const f of list)if(f!==watched)drawFighterLabel(f,now);
       if(watched)drawFighterLabel(watched,now);
