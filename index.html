@@ -237,11 +237,6 @@
     .names-meta { display: flex; justify-content: space-between; margin-top: 4px; color: var(--muted); }
     .notice-msg { color: var(--danger); }
     .notice-info { color: var(--muted); }
-    .bet-title-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
-    .bet-title-row label { flex:none; font-size:.78rem; font-weight:650; color:var(--text); }
-    .bet-title-row label small { font-size:11.5px; color:var(--muted); font-weight:500; }
-    .bet-title-row input { flex:1; min-width:0; min-height:34px; padding:6px 10px; border:1px solid var(--line-2); border-radius:9px; background:#070b16; color:var(--text); font:inherit; font-size:.82rem; }
-    .bet-title-row input:focus { outline:none; border-color:var(--accent); }
     .notice-undo { border: 0; padding: 0 2px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
     /* Input rule stays visible whenever there is no warning to show. */
 
@@ -1237,8 +1232,9 @@
     .app-wrap.touch-layout .sidebar .brand h1{font-size:18px;}
     .app-wrap.touch-layout .sidebar .brand-actions #btnSound,.app-wrap.touch-layout .sidebar .brand-actions #btnHideSidebar{display:none;}
     .sheet-top,.mobile-sheet-head{display:none;}
-    .app-wrap.touch-layout .sheet-top{display:flex;align-items:center;position:relative;flex:none;}
-    #sheetMute{position:absolute;right:0;width:44px;height:44px;display:grid;place-items:center;}
+    .app-wrap.touch-layout .sheet-top{display:flex;align-items:center;gap:6px;position:relative;flex:none;}
+    .sheet-top .icon-btn{width:40px;height:40px;display:grid;place-items:center;padding:0;}
+    .sheet-top svg{width:19px;height:19px;}
     #sheetMute.on{color:#79baff;}
     #sheetMute:not(.on){color:#fda4af;}
     #sheetMute.on .sound-cross{display:none;}
@@ -1247,10 +1243,7 @@
     .app-wrap.touch-layout .names-help{height:44px;width:44px;margin:-5px 0;}
     .app-wrap.touch-layout .sidebar:focus-within{max-height:min(88dvh,var(--sheet-height,88dvh));bottom:var(--keyboard-inset,0px);}
     .app-wrap.touch-layout .sidebar .brand{display:none;}
-    .app-wrap.touch-layout #btnCloseMobileSettings{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 0;color:var(--text);font:inherit;font-weight:700;}
-    .sheet-head-label{display:flex;align-items:center;gap:8px;min-height:26px;}
-    .sheet-head-label svg:first-child{color:var(--mode-rank);}
-    .sheet-head-label svg:last-child{color:var(--mode-team);}
+    .sheet-head-label{font-weight:700;margin-right:auto;}
     .app-wrap.touch-layout:has(#resultModal.show) .mobile-dock{visibility:hidden;pointer-events:none;}
     .app-wrap.touch-layout #btnShowSidebar{display:none;}
     .app-wrap.touch-layout .sidebar textarea{font-size:16px;}
@@ -1337,9 +1330,15 @@
     .result .result-unified .winner-grid:has(.winner-cell:nth-child(7)){max-height:min(25dvh,190px);overflow:auto;scrollbar-width:thin;}
     .result-copy-status{font-size:var(--ui-small);color:#fda4af;text-align:center;}
     .result-copy-status[data-tone="info"]{color:#9fb0c8;}
-    /* On touch screens the result scrolls as one page; keep the replay/copy row in reach at the bottom while the ranks scroll (-8px covers the overlay padding). */
-    .app-wrap.touch-layout .result-unified .r-actions,.stage.mobile-toolbar .result-unified .r-actions{position:sticky;bottom:-8px;z-index:2;padding:10px 0 12px;background:#111827;box-shadow:0 -12px 14px -8px #111827;}
-    @media (pointer: coarse) {.result-unified .r-actions{position:sticky;bottom:-8px;z-index:2;padding:10px 0 12px;background:#111827;box-shadow:0 -12px 14px -8px #111827;}}
+    /* Keep shortcuts visible in the compact view. Expanded results read top to bottom. */
+    :is(.app-wrap.touch-layout,.stage.mobile-toolbar) .result-unified .r-actions{padding:10px 0 12px;}
+    :is(.app-wrap.touch-layout,.stage.mobile-toolbar) .result-unified:not(.details-open) .r-actions{position:sticky;bottom:-8px;z-index:2;background:#111827;box-shadow:0 -12px 14px -8px #111827;}
+    :is(.app-wrap.touch-layout,.stage.mobile-toolbar) .result-unified.details-open :is(.r-actions,.result-copy-status){order:1;}
+    @media (pointer: coarse),(max-width:860px) {
+      .result-unified .r-actions{padding:10px 0 12px;}
+      .result-unified:not(.details-open) .r-actions{position:sticky;bottom:-8px;z-index:2;background:#111827;box-shadow:0 -12px 14px -8px #111827;}
+      .result-unified.details-open :is(.r-actions,.result-copy-status){order:1;}
+    }
     @media (max-width: 600px) {
       .result-ranks:not(.team-ranks) .rank-note:has(.out-cause){white-space:normal;overflow-wrap:anywhere;line-height:1.35;}
     }
@@ -1355,7 +1354,7 @@
     @media (prefers-reduced-motion: reduce) {.result .r-card,.toast,.result-detail-toggle{animation:none;transition:none;}}
     /* Only show the settings-sheet close control on the touch layout. */
     #btnCloseMobileSettings{display:none;}
-    .app-wrap.touch-layout.settings-open #btnCloseMobileSettings{display:flex;}
+    .app-wrap.touch-layout.settings-open #btnCloseMobileSettings{display:flex;align-items:center;justify-content:center;}
     .stage .record-save-actions a{background:#263449;color:#f1f5fb;border-color:#465570;}
     /* Reserve a footer outside the scrollable settings on desktop and touch. */
     .sidebar .sidebar-main > .sidebar-footer-group{display:flex;flex-direction:column;flex:0 0 auto;gap:6px;margin-top:auto;padding-top:12px;min-width:0;}
@@ -1514,14 +1513,15 @@
   <div class="app-wrap" id="gameLayout">
     <div id="settingsBackdrop" class="settings-backdrop" onclick="setMobileSettings(false)" hidden></div>
     <aside class="sidebar" id="gameSidebar" data-mode="none" aria-label="게임 설정">
-      <div class="sheet-top"><button type="button" class="mobile-sheet-head" id="btnCloseMobileSettings" aria-label="게임 설정 접기" aria-controls="gameSidebar" onclick="setMobileSettings(false)"><span class="sheet-head-label"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>게임 설정<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
-          <button type="button" id="sheetMute" class="icon-btn on" title="전체 음소거" aria-label="전체 음소거" onclick="toggleSound()"><svg class="ico-volume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><g class="sound-cross"><path d="M4 4l16 16M20 4 4 20" stroke="var(--panel-2)" stroke-width="4"/><path d="M4 4l16 16M20 4 4 20" stroke="currentColor" stroke-width="2"/></g></svg></button>
+      <div class="sheet-top"><span class="sheet-head-label">게임 설정</span><a class="icon-btn" href="../" aria-label="홈" title="게임 목록" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg></a>
+          <button type="button" id="sheetMute" class="icon-btn on" title="전체 음소거" aria-label="전체 음소거" onclick="toggleSound()" oncontextmenu="event.preventDefault();openSoundDialog()"><svg class="ico-volume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><g class="sound-cross"><path d="M4 4l16 16M20 4 4 20" stroke="var(--panel-2)" stroke-width="4"/><path d="M4 4l16 16M20 4 4 20" stroke="currentColor" stroke-width="2"/></g></svg></button>
+          <button type="button" class="icon-btn" id="btnCloseMobileSettings" aria-label="게임 설정 접기" aria-controls="gameSidebar" onclick="setMobileSettings(false)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       <div class="brand">
         <h1>⚔️ 아레나 배틀로얄</h1>
         <div class="brand-actions">
-          <button type="button" id="btnSound" class="icon-btn on" title="전체 음소거" aria-label="전체 음소거" onclick="toggleSound()"><svg class="ico-volume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><g class="sound-cross"><path d="M4 4l16 16M20 4 4 20" stroke="var(--panel-2)" stroke-width="4"/><path d="M4 4l16 16M20 4 4 20" stroke="currentColor" stroke-width="2"/></g></svg></button>
-          <button type="button" id="btnMix" class="icon-btn" title="소리 설정" aria-label="소리 설정" aria-controls="soundDialog" aria-haspopup="dialog" onclick="openSoundDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
+          <a class="icon-btn" href="../" aria-label="홈" title="게임 목록" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg></a>
+          <button type="button" id="btnSound" class="icon-btn on" title="전체 음소거" aria-label="전체 음소거" onclick="toggleSound()" oncontextmenu="event.preventDefault();openSoundDialog()"><svg class="ico-volume" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><g class="sound-cross"><path d="M4 4l16 16M20 4 4 20" stroke="var(--panel-2)" stroke-width="4"/><path d="M4 4l16 16M20 4 4 20" stroke="currentColor" stroke-width="2"/></g></svg></button>
           <button type="button" id="btnHideSidebar" class="icon-btn" title="메뉴 접기" aria-label="메뉴 접기" aria-controls="gameSidebar" aria-expanded="true" onclick="setSidebarCollapsed(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
         </div>
       </div>
@@ -1552,7 +1552,6 @@
           <button type="button" id="btnReset" class="btn btn-sub" title="현재 명단과 이전 저장 명단 초기화" onclick="clearParticipants()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5"/></svg>초기화</button>
           <button type="button" id="btnShare" class="btn btn-sub" onclick="copyShareLink()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>링크 복사</button>
         </div>
-        <div class="bet-title-row"><label for="betTitleInput">내기 내용 <small>(선택)</small></label><input id="betTitleInput" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="예: 오늘 커피 살 사람" oninput="onBetTitleInput()"/></div>
         </div>
       </div>
       <div class="settings-section fold-card" id="foldCardExtra" hidden>
@@ -1665,7 +1664,7 @@
         <label class="mix-row" for="fxVolume">효과음 <output id="fxValue" for="fxVolume"></output>
           <input id="fxVolume" type="range" min="0" max="100" step="1" oninput="setVolume('fx',this.valueAsNumber)">
         </label>
-        <button type="button" id="muteAll" onclick="toggleSound()"></button>
+        <button type="button" id="muteAll" onclick="toggleSound()" oncontextmenu="event.preventDefault();openSoundDialog()"></button>
       </dialog>
       <dialog id="recordDialog" class="record-dialog" aria-labelledby="recordTitle">
         <div class="record-heading"><h2 id="recordTitle">경기 녹화</h2><button type="button" class="icon-btn" aria-label="닫기" onclick="closeRecordDialog()">×</button></div>
@@ -2787,20 +2786,16 @@
       if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{resizeArena();(value?show:hide).focus({preventScroll:true});});
     }
 
-    // Reserve measured HUD space and a commentary strip; use the stage midpoint whenever it fits.
+    // The deck reaches y=351 and the rim ornaments extend beyond the play area.
+    const platformExtent = 360;
+    function platformScale(w,h){
+      const safeY=w>=h*1.55&&h<530?8:Math.min(52,h*.095);
+      return Math.max(.01,Math.min(w/2-5,h/2-safeY)/platformExtent);
+    }
     function mobileArenaGeometry(w,h,hudBottom){
-      const baseRadius=Math.min(w,h)*.45;
-      if(h<420 && w>=h*1.55){
-        return {center:h*.535,radius:baseRadius,top:h*.11,bottom:h*.96,toastBottom:10};
-      }
-      const reserve=h<420?48:60;
-      const top=Math.min(h*.48,Math.max(0,hudBottom)+reserve);
-      const bottom=Math.max(top+2,h-(h<420?44:56));
-      const radius=Math.max(1,baseRadius);
-      // Prefer a lower center without shrinking the arena or clipping its boundary.
-      const minCenter=Math.max(radius,top+radius),maxCenter=Math.min(h-radius,bottom-radius);
-      const center=minCenter<=maxCenter?Math.max(minCenter,Math.min(h/2,maxCenter)):Math.max(radius,Math.min(h-radius,minCenter));
-      return {center,radius,top,bottom,toastBottom:Math.max(8,h-center-radius-48)};
+      const radius=platformScale(w,h)*WORLD_R,center=h/2;
+      const top=Math.min(Math.max(0,hudBottom),center-radius);
+      return {center,radius,top,bottom:h-top,toastBottom:Math.max(8,h-center-radius-48)};
     }
     let mobileArenaBounds=null, lastToastBottom=null;
     function setToastBottom(px){
@@ -2814,7 +2809,7 @@
         mobileArenaBounds=mobileArenaGeometry(viewW,viewH,hudBottom);
         arenaCenterY=mobileArenaBounds.center;worldScale=mobileArenaBounds.radius/WORLD_R;
       }else{
-        mobileArenaBounds=null;arenaCenterY=viewH/2;worldScale=Math.min(viewW,viewH)*.45/WORLD_R;
+        mobileArenaBounds=null;arenaCenterY=viewH/2;worldScale=platformScale(viewW,viewH);
       }
       stageArea.style.setProperty('--arena-center-y',arenaCenterY+'px');
       setToastBottom(mobileArenaBounds?.toastBottom??12);
@@ -3815,7 +3810,7 @@
     function showPrizes(){
       if(!prizesReady())return;
       const names=selectedRanks.map(r=>eliminatedOrder[fighters.length-r].name);
-      const title=(matchTitle?matchTitle+' · ':'')+prizeLabel(selectedRanks,fighters.length);
+      const title=prizeLabel(selectedRanks,fighters.length);
       setText('prizeHeading',title);
       setText('prizeNames',names.join(' · '));
       const copy=$('copyPrize');
@@ -5321,9 +5316,7 @@
     const STORE_KEY = 'arenaRoyale.last';
     let matchShareUrl=SITE_URL;
     // Optional bet description ("오늘 커피 살 사람"): shown on the result, copied text and image. Never sent to analytics.
-    let betTitle='',matchTitle='',matchSample=true;
-    function cleanBetTitle(v){return Array.from(String(v||'').replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,24).join('');}
-    function onBetTitleInput(){betTitle=cleanBetTitle($('betTitleInput')?.value);}
+    let matchSample=true;
     function openPrivacy(){
       $('analyticsPreference').disabled=false;
       let off=Boolean(window['ga-disable-G-1NFV73M985']);try{off=localStorage.getItem('arenaRoyale.analytics')==='off';}catch(_){}
@@ -5351,7 +5344,6 @@
       q.set('n', namesForShare());
       q.set('m', gameMode);
       q.set('map', mapChoice);
-      if (betTitle) q.set('t', betTitle);
       if (gameMode === 'rank') { if(followLast)q.set('last','1'); q.set('rs',selectedRanks.join('.')); q.set('c',String(winCount)); }
       if (gameMode === 'team' && teamPickMode === 'manual') {
         const names = effectiveNames();
@@ -5397,12 +5389,11 @@
         // Continue supporting legacy query-string share links.
         const hash = new URLSearchParams(location.hash.slice(1));
         const q = hash.has('n') ? hash : new URLSearchParams(location.search);
-        if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), last:q.get('last')==='1', rank: q.get('r'), ranks: q.has('rs') ? q.get('rs').split('.').filter(Boolean).map(Number) : null, count: q.get('c'), tm: q.get('tm'), ta: q.get('ta'), title: q.get('t'), fromUrl: true };
+        if (q.get('n')) cfg = { names: q.get('n').split(',').map((x) => x.trim()).filter(Boolean).join(', '), mode: q.get('m'), map: q.get('map'), last:q.get('last')==='1', rank: q.get('r'), ranks: q.has('rs') ? q.get('rs').split('.').filter(Boolean).map(Number) : null, count: q.get('c'), tm: q.get('tm'), ta: q.get('ta'), fromUrl: true };
       } catch (_) {}
       const ta = $('participantsInput');
       // Do not let browser form restoration substitute a previous roster on a fresh visit.
       if(ta){ta.value=boundedRosterInput(cfg?.fromUrl&&typeof cfg.names==='string'?cfg.names:'');acceptedRosterInput=ta.value;}
-      const bt=$('betTitleInput');betTitle=cfg?.fromUrl?cleanBetTitle(cfg.title):'';if(bt)bt.value=betTitle;
       sampleOrder=SAMPLE_NAMES.slice();
       if (!cfg || typeof cfg !== 'object') return;
       if (cfg.map && (Object.prototype.hasOwnProperty.call(MAP_CONFIGS, cfg.map) || cfg.map === 'random')) selectMap(cfg.map);
@@ -5509,13 +5500,15 @@
       // A sample round must not overwrite the user's previous real participant list.
       if (!isSampleInput()) saveSettings();
       matchShareUrl=buildShareUrl();
-      matchTitle=betTitle;matchSample=isSampleInput();
+      matchSample=isSampleInput();
       if (mapChoice === 'random') {
         const pool = MAP_ORDER.filter((k) => k !== lastPlayedMap);
         applyMap(pool[secureRandomInt(pool.length)]);
         setHudMap(MAP_CONFIGS[currentMapKey].name, currentMapKey);
       }
       setMobileSettings(false);closeMobileMenu();
+      $('gameLayout')?.scrollIntoView?.({block:'start',behavior:'instant'});
+      resizeArena();
       beginMatchInternal(names, { fromUI: true });
       if(running)setOpenSettingCards([]);
       if (running && recordState === 'armed') startRecording();
@@ -5615,7 +5608,7 @@
       running = false;
       paused=false;
       slowMoScale = 1;
-      res.mapKey=currentMapKey;res.startSim=matchStartSim;res.shareUrl=matchShareUrl;res.title=headlessMode?'':matchTitle;res.sample=headlessMode?true:matchSample;
+      res.mapKey=currentMapKey;res.startSim=matchStartSim;res.shareUrl=matchShareUrl;res.sample=headlessMode?true:matchSample;
       lastResult = res;
       fieldItems = []; projectiles = [];
       clearCombatVfx();
@@ -5816,8 +5809,8 @@
       if($('gameLayout')?.classList.contains('settings-open'))setMobileSettings(false);
       closeMobileMenu();
       card.textContent='';card.classList.remove('details-open');card.classList.add('result-unified');card.classList.toggle('wide',res.rankingFighters.length>8);card.classList.toggle('rankmode',res.mode==='rank');
-      const closeBtn=el('button','r-close','✕');closeBtn.type='button';closeBtn.setAttribute('aria-label','결과 창 닫기');closeBtn.onclick=closeResult;card.appendChild(closeBtn);
-      $('btnReopen')?.classList.remove('show');const title=el('div','result-title',res.title?'🎯 '+res.title:'경기 결과');
+      const closeBtn=el('button','r-close','✕');closeBtn.type='button';closeBtn.setAttribute('aria-label','결과 창 닫기');closeBtn.onclick=returnToSettings;card.appendChild(closeBtn);
+      $('btnReopen')?.classList.remove('show');const title=el('div','result-title','경기 결과');
       title.tabIndex=-1;card.appendChild(title);
       clearTimeout(showToast._t);showToast._sticky=false;showToast._until=0;
       $('toastBanner')?.classList.remove('show');
@@ -5885,6 +5878,18 @@
       title.focus({preventScroll:true});
     }
 
+    function returnToSettings(){
+      closeResult();
+      const show=()=>{
+        if($('gameLayout').classList.contains('sidebar-collapsed'))setSidebarCollapsed(false);
+        setOpenSettingCards(['Roster']);
+        setMobileSettings(true);
+      };
+      if(isFullscreen()){
+        document.addEventListener(document.webkitFullscreenElement&&!document.fullscreenElement?'webkitfullscreenchange':'fullscreenchange',show,{once:true});
+        toggleFullscreen();
+      }else show();
+    }
     function closeResult() {
       const modal = $('resultModal');
       if (!modal || !modal.classList.contains('show')) return;
@@ -5937,7 +5942,7 @@
       if (res.mode === 'team') { const w = res.teams.winner; headline = `${TEAM_INFO[w].name} 팀 승리: ${res.teams[w].join(', ')}`; }
       else if (res.mode === 'rank') headline = `${prizeLabel(resultRanks(res),res.ranking.length)}: ${res.winners.join(', ')}`;
       else headline = `챔피언: ${res.winners[0]}`;
-      const title = clipText(res.title ? `${res.title} · ${headline}` : headline, 60);
+      const title = clipText(headline, 60);
       const description = clipText(`순위 ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`, 90);
       if (kakaoShareSupported()) {
         try {
@@ -5967,7 +5972,6 @@
       } else {
         text = `[아레나 배틀로얄] 챔피언: ${res.winners[0]}\n순위: ${res.ranking.map((n, i) => `${i + 1}.${n}`).join(' ')}`;
       }
-      if (res.title) text = text.replace('[아레나 배틀로얄] ', `[아레나 배틀로얄] ${res.title}\n`);
       const ok=await copyText(`${text}\n\n같은 참가자로 다시 하기: ${res.shareUrl||SITE_URL}`,'결과를 복사했습니다');
       if(ok)track('copy_result',{game_mode:res.mode});return ok;
     }
@@ -6000,7 +6004,7 @@
       g.fillText(`${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`, W - P, P + 26);
       g.textAlign = 'center';
       g.fillStyle = '#cbd5e1'; g.font = `600 34px ${FONT}`;
-      g.fillText(fit(res.title || (team ? '팀 대결 결과' : res.mode === 'rank' ? '순위 지정' : '최후의 1인'), W - P * 2), W / 2, 160);
+      g.fillText(fit((team ? '팀 대결 결과' : res.mode === 'rank' ? '순위 지정' : '최후의 1인'), W - P * 2), W / 2, 160);
       g.fillStyle = accent; g.font = `800 30px ${FONT}`;
       g.fillText(fit(team ? 'TEAM VICTORY' : res.mode === 'rank' ? prizeLabel(resultRanks(res),n) : 'CHAMPION',W-P*2), W / 2, 214);
       g.fillStyle = '#f8fafc'; g.font = `800 66px ${FONT}`;
@@ -6514,7 +6518,7 @@
         if(shards) {
           for(let k=-3;k<=3;k++){
             const v=(Math.sin(i*82+k*17)+1)*0.5;
-            const len=(key==='ice'?68:32)*(0.31+0.69*v), x=k*17;
+            const len=(key==='ice'?32:30)*(0.31+0.69*v), x=k*17;
             const tip=x+Math.sin(i+k)*len*0.35;
             const surface=key==='ice'?'#177994':key==='lava'?'#34232a':'#6a4930';
             facet(g,[x-16,13,x-13,-len*0.55,tip,-len,x+11,-len*0.48,x+16,10],surface,rgba(light,0.74));
@@ -6789,6 +6793,10 @@
         ctx.save();ctx.globalAlpha=fade;
         ctx.drawImage(entry.soft,-12,-12,viewW+24,viewH+24);
         ctx.restore();
+      }
+      if(currentMapKey==='neon'){
+        ctx.fillStyle='rgba(1,5,15,.32)';
+        ctx.fillRect(0,0,viewW,viewH);
       }
     }
     function buildFloor() {
@@ -9138,35 +9146,13 @@
       const impulse = cameraImpulse(now);
       const sx = impulse.x, sy = impulse.y;
       labelTopPx = (parseFloat(stageArea.style.getPropertyValue('--hud-bottom')) || 0) + 4;
-      // Reserve a steady strip for titles above the arena throughout the match.
-      const inset = running && !mobileArenaBounds ? Math.min(viewH*0.24,labelTopPx+46) : 0;
-      const baseScale = inset ? Math.min(worldScale,(viewH-inset-10)/(2*WORLD_R)) : worldScale;
-      const baseY = Math.max(arenaCenterY,inset+WORLD_R*baseScale);
-      let s = baseScale * (cam.z + impulse.z);
-      let centerY = baseY + sy - cam.y * s;
-      if(mobileArenaBounds){
-        // Keep vertical cinematic zoom inside the reserved UI space, including the final duel.
-        s=Math.min(s,(mobileArenaBounds.bottom-mobileArenaBounds.top)/(2*WORLD_R));
-        const extent=WORLD_R*s;
-        centerY=Math.max(mobileArenaBounds.top+extent,Math.min(arenaCenterY+sy-cam.y*s,mobileArenaBounds.bottom-extent));
-        const toastBottom=Math.max(8,Math.min(viewH-centerY-extent-48,mobileArenaBounds.toastBottom));
-        setToastBottom(toastBottom);
-      }
-      // Retain a margin for every living player and their label during a zoom.
-      let centerX = viewW / 2 + sx - cam.x * s;
-      if (running && !winner && alive.length) {
-        let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-        for (const f of alive) {
-          left = Math.min(left, f.x - f.r); right = Math.max(right, f.x + f.r);
-          top = Math.min(top, f.y - f.r); bottom = Math.max(bottom, f.y + f.r);
-        }
-        const edge = Math.min(18, viewW * 0.035);
-        const hi = mobileArenaBounds?.top ?? 0, lo = mobileArenaBounds?.bottom ?? viewH;
-        s = Math.min(s, Math.max(baseScale, Math.min((viewW - 2*edge) / (right-left), (lo-hi-2*edge) / (bottom-top))));
-        centerX = Math.max(edge - left*s, Math.min(centerX, viewW - edge - right*s));
-        if (!mobileArenaBounds) centerY = Math.max(inset - top*s, Math.min(centerY, viewH - 7 - bottom*s));
-        else centerY = Math.max(hi + WORLD_R*s, Math.min(centerY, lo - WORLD_R*s));
-      }
+      // Fit the whole platform (including the 1.08R rail) in every game state.
+      const rim = platformExtent;
+      const s = Math.min(worldScale * (cam.z + impulse.z), (Math.min(viewW,viewH)/2-1)/rim);
+      const limit = rim * s + 1;
+      const centerX = Math.max(limit, Math.min(viewW-limit,viewW/2+sx-cam.x*s));
+      const centerY = Math.max(limit, Math.min(viewH-limit,arenaCenterY+sy-cam.y*s));
+      if(mobileArenaBounds)setToastBottom(Math.max(8,viewH-centerY-WORLD_R*s-48));
       ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * centerX, dpr * centerY);
 
       const hopTop=((mobileArenaBounds?.top ?? labelTopPx)-centerY)/s+48/Math.max(worldScale,.45);
@@ -9780,7 +9766,10 @@
       $('recordDialog')?.addEventListener('cancel',e=>{e.preventDefault();closeRecordDialog();});
       $('recordSaveDialog')?.addEventListener('cancel',e=>{e.preventDefault();closeRecordingSaveDialog();});
       $('recordDialog')?.addEventListener('close',()=>{if(recordState==='picking')closeRecordDialog();});
-      $('resultModal')?.addEventListener('click', (e) => { if (e.target === $('resultModal')) closeResult(); });
+      $('gameSidebar')?.addEventListener('click',e=>{
+        if($('resultModal').classList.contains('show')&&!e.target.closest('button,input,a,summary,textarea,select,label'))returnToSettings();
+      });
+      $('resultModal')?.addEventListener('click', (e) => { if (e.target === $('resultModal')) returnToSettings(); });
     }
 
     resetHazards();
