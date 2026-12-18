@@ -1173,7 +1173,8 @@
     @media (max-height: 680px) {.result .r-card.result-unified{gap:8px;}.hero-emblem{width:80px;height:80px;}.hero-name{font-size:24px;}.result-ranks{max-height:150px;}.result-unified .result-support{min-height:40px;padding:10px 6px;}}
     @media (max-width: 420px) {.result{--rk-pad:6px;--rk-place:31px;--rk-gap:5px;}.result-rank{grid-template-columns:var(--rk-place) 20px minmax(min(6em,44%),1fr) minmax(0,auto);}.result-unified .r-actions .btn{min-height:44px;}.result-rank .rank-note{font-size:11px;}.result-stats td,.result-stats th{padding:7px 5px;}}
     .sidebar #btnSupport{background:transparent;border:0;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;line-height:1.4;}
-    .sidebar #btnSupport svg,.result-unified .result-support svg{display:block;flex:none;transform-origin:50% 65%;animation:coffee-wiggle var(--coffee-cycle,2s) ease-in-out infinite;}
+    .sidebar #btnSupport svg,.result-unified .result-support svg{display:block;flex:none;position:relative;top:-1.25px;transform-origin:50% 50%;animation:coffee-wiggle var(--coffee-cycle,2s) ease-in-out infinite;}
+    .sidebar #btnSupport .ext-mark,.result-unified .result-support .ext-mark{position:relative;top:-1px;}
     .sidebar #btnSupport:hover:not(:disabled){filter:none;color:#fff0c9;}
 
     @keyframes coffee-wiggle {
@@ -4161,12 +4162,51 @@
     }
 
     // ================= 전투 =================
+    // Only committed HP loss drives this cue. Repeated ticks renew one marker.
+    function markEnvironmentHit(f, now, label){
+      if(headlessMode)return;
+      const hit=f.envHit;
+      if(hit && now-hit.at<240 && hit.label===label){hit.at=now;return;}
+      f.envHit={start:now,at:now,label,color:label==='붕괴'||label==='용암'?'#ff973f':'#ff405b'};
+    }
+    function environmentFade(f,now){
+      const hit=f.envHit;
+      if(!hit||!f.alive||pendingResult||!running||now<f.shieldUntil||
+         (hit.label==='붕괴'&&now<f.hoverUntil)||now<hit.at)return 0;
+      return Math.max(0,1-Math.max(0,now-hit.at-80)/180);
+    }
+    function drawEnvironmentCue(f,now){
+      const fade=environmentFade(f,now);
+      if(!fade)return;
+      const hit=f.envHit,still=calmMotion(),unit=1/Math.max(worldScale,.45);
+      const phase=still?0:((now-hit.start)%640)/640, wave=still?.5:Math.sin(Math.PI*phase);
+      const r=f.r+3*unit, x=f.x,y=fighterScreenY(f,now);
+      ctx.save();ctx.translate(x,y);ctx.globalAlpha=fade;
+      if(!stageArea.classList.contains('visual-lite')&&!still)
+        lightAt(0,r*.7,r*3.6,r*2,hit.color,.35+.28*wave);
+      // Two side arcs stay clear of names and shields. A downward notch indicates loss.
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.beginPath();
+      for(const side of [0,Math.PI]){
+        const radius=r+wave*1.7*unit;
+        ctx.moveTo(Math.cos(side-.73)*radius,Math.sin(side-.73)*radius);
+        ctx.arc(0,0,radius,side-.73,side+.73);
+      }
+      const v=Math.min(5*unit,r*.38),base=r+(still?1:phase*4)*unit;
+      ctx.moveTo(-v,base);ctx.lineTo(0,base+.72*v);ctx.lineTo(v,base);
+      ctx.strokeStyle='#360616';ctx.lineWidth=4.7*unit;ctx.stroke();
+      ctx.strokeStyle=hit.color;ctx.lineWidth=2.6*unit;ctx.stroke();
+      ctx.strokeStyle='#fff0cb';ctx.lineWidth=unit;ctx.stroke();
+      ctx.restore();
+    }
     function envDamage(f, amount, now, label, color) {
       // The result is fixed once scheduleFinish runs; the finish replay must not change who survives.
       if (!f.alive || pendingResult || now < f.shieldUntil) return;
       const mult = (gameMode !== 'team' && crown.id === f.id) ? 1.15 : 1;
       const armor = label === '자기장' && now < f.steelUntil ? 0.45 : 1;
+      const before=f.hp;
       f.hp -= amount * mult * duelScale * armor;
+      if(f.hp<before && f.hp>0)markEnvironmentHit(f,now,label);
       if (f.hp < f.minHp) f.minHp = f.hp;
       if (f.hp <= 0) {
         const knocked = label === '자기장' && f.knockBy && now - f.knockAt < 1500;
@@ -6452,8 +6492,8 @@
       g.globalAlpha = 1;
       const wash = g.createRadialGradient(0, -R * 0.12, 0, 0, 0, R);
       wash.addColorStop(0, rgba(map.ring, key === 'space' ? 0.04 : 0.105));
-      wash.addColorStop(0.68, 'rgba(2,6,19,0.12)');
-      wash.addColorStop(1, 'rgba(2,5,14,0.33)');
+      wash.addColorStop(0.68, key==='neon'?'rgba(2,6,19,.22)':'rgba(2,6,19,0.12)');
+      wash.addColorStop(1, key==='neon'?'rgba(2,5,14,.48)':'rgba(2,5,14,0.33)');
       g.fillStyle = wash;
       g.fillRect(-R, -R, 2 * R, 2 * R);
       // Recessed perimeter and soft light spilling from the rail.
@@ -6662,7 +6702,7 @@
       for(let i=0;i<n;i++){
         ctx.save();atEdge(ctx,(i+0.5)/n,313);
         const c=key==='neon' && i%2?'#ff43d8':key==='rift'&&i%2?'#ef64fb':map.ring;
-        const alpha=(0.35+0.55*(0.5+0.5*Math.sin(i*1.27+t*3)))*(1-0.33*combatFade(now));
+        const alpha=(0.35+0.55*(0.5+0.5*Math.sin(i*1.27+t*3)))*(1-0.33*combatFade(now))*(key==='neon'?.52:1);
         const size=key==='lava'?134:106, glow=glowSprite(c);
         if(glow){
           ctx.globalAlpha=alpha;
@@ -6784,7 +6824,8 @@
       // A smaller filtered copy is cached once. The lobby keeps the original art.
       if(fade && !entry.soft){
         const soft=document.createElement('canvas');
-        soft.width=Math.ceil(entry.sky.width/3);soft.height=Math.ceil(entry.sky.height/3);
+        const downscale=currentMapKey==='neon'?5:3;
+        soft.width=Math.ceil(entry.sky.width/downscale);soft.height=Math.ceil(entry.sky.height/downscale);
         const g=soft.getContext('2d');
         if(g){g.imageSmoothingQuality='high';g.drawImage(entry.sky,0,0,soft.width,soft.height);entry.soft=soft;}
       }
@@ -6795,7 +6836,7 @@
         ctx.restore();
       }
       if(currentMapKey==='neon'){
-        ctx.fillStyle='rgba(1,5,15,.32)';
+        ctx.fillStyle='rgba(1,5,15,.55)';
         ctx.fillRect(0,0,viewW,viewH);
       }
     }
@@ -7046,7 +7087,7 @@
         } else {
           x = a.x * viewW; y = a.y * viewH; alpha = 0.25 + 0.45 * Math.abs(Math.sin(t * 0.8 * a.sp + a.ph)); size = a.s; color = '#c7d2fe';
         }
-        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.globalAlpha = Math.max(0, alpha)*(currentMapKey==='neon'?.52:1);
         ctx.fillStyle = color;
         ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
       });
@@ -8619,7 +8660,7 @@
       ctx.restore();
 
       // 빈사 경고: 체력 25% 미만이면 붉은 맥박
-      if (running && !pendingResult && f.alive && f.hp < f.maxHp * 0.25 && !headlessMode) {
+      if (running && !pendingResult && f.alive && f.hp < f.maxHp * 0.25 && !headlessMode && !environmentFade(f,now)) {
         const t = (now % 900) / 900;
         ctx.save();
         ctx.strokeStyle = `rgba(251,113,133,${0.7 * (1 - t)})`; ctx.lineWidth = 2.5;
@@ -8744,6 +8785,14 @@
       roundRect(x - bw / 2, by, bw * shown, bh, 2 * lab); ctx.fill();
       ctx.fillStyle = ratio > 0.5 ? '#34d399' : ratio > 0.25 ? '#facc15' : '#fb7185';
       roundRect(x - bw / 2, by, bw * ratio, bh, 2 * lab); ctx.fill();
+      const loss=environmentFade(f,now);
+      if(loss){
+        ctx.save();ctx.globalAlpha*=loss;
+        ctx.strokeStyle=f.envHit.color;ctx.lineWidth=1.4*lab;
+        roundRect(x-bw/2-lab,by-lab,bw+2*lab,bh+2*lab,3*lab);ctx.stroke();
+        ctx.fillStyle='#fff2d7';ctx.fillRect(x-bw/2+Math.max(0,bw*ratio-2*lab),by,1.8*lab,bh);
+        ctx.restore();
+      }
 
       ctx.font = `650 ${(small?14:13.5)*lab}px 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
       ctx.textAlign = 'center';
@@ -9113,12 +9162,14 @@
       ctx.restore();
     }
 
+    // Dim only the backdrop. Telegraphs and the arena are drawn afterwards.
+    const skyDim={neon:.39,lava:.49,ice:.54,space:.43,rift:.50,collapse:.43,prison:.54,compress:.35};
     function renderArena(now) {
       if (!ctx || typeof ctx.setTransform !== 'function') return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawBackground(now);
       if(running){
-        ctx.fillStyle=rgba('#020617',combatFade(now)*(currentMapKey==='ice'||currentMapKey==='lava'?0.42:0.35));
+        ctx.fillStyle=rgba('#020617',combatFade(now)*(skyDim[currentMapKey]??.35));
         ctx.fillRect(0,0,viewW,viewH);
       }
 
@@ -9196,6 +9247,7 @@
       if(!pendingResult)drawItemLabels(layout.tags);
 
       if(duel || watched)list.forEach(f=>drawFocus(f,now,duel));
+      for(const f of list)drawEnvironmentCue(f,now);
       for(const f of list)if(f!==watched)drawFighterLabel(f,now);
       if(watched)drawFighterLabel(watched,now);
       drawHealthTags(now,layout);

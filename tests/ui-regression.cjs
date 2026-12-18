@@ -705,6 +705,34 @@ async function checkRules(browser, url) {
     });
     assert.deepEqual(items,[27,27,8,true,true]);
     console.log('PASS items');
+    await page.evaluate(() => {
+      resetMatch();
+      ArenaTest.start({mode:'champion',names:['A','B','C','D'],map:'collapse',headless:true,ranks:[1]});
+      headlessMode=false;
+      const [f,o]=fighters, now=countdownUntil+500;
+      simTime=now;currentPhase=1;zoneR=WORLD_R;
+      f.x=-122; f.y=-28;
+      hz.tiles=[{...tileOf(f.x,f.y),state:'fallen',warnAt:now-2300,fallAt:now-1100,restoreAt:now+3100}];
+      const hp=f.hp, otherHp=o.hp;
+      f.hoverUntil=now+1000;
+      updateHazards(now,[f],1/60);
+      if(f.hp!==hp || environmentFade(f,now)) throw Error('false collapse damage during hover');
+      f.hoverUntil=0;
+      updateHazards(now,[f],1/60);
+      if(!(f.hp<hp) || f.envHit?.label!=='붕괴' || !environmentFade(f,now)) throw Error('missing collapse cue');
+      o.shieldUntil=now+500;
+      const tick=t=>envDamage(o,13/60,t,'자기장','#fb7185');
+      tick(now);
+      if(o.hp!==otherHp || o.envHit) throw Error('false zone damage through shield');
+      o.shieldUntil=0; tick(now);
+      const mark=o.envHit;
+      if(!(o.hp<otherHp) || mark?.label!=='자기장' || !environmentFade(o,now)) throw Error('missing zone cue');
+      tick(now+40);
+      if(o.envHit!==mark || mark.at!==now+40 || environmentFade(o,now+320)) throw Error('zone cue lifetime');
+      renderArena(now+40);
+      resetMatch();
+    });
+    console.log('PASS environmental damage');
     console.log('PASS rules');
   } finally { await context.close(); }
 }
